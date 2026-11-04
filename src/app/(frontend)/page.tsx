@@ -7,7 +7,10 @@ import { SectionWave } from '@/frontend/components/artwork'
 import { ServiceScene } from '@/frontend/components/service-scene'
 import { ButtonLink, MediaImage, ProjectCard } from '@/frontend/components/ui'
 import { ContactForm } from '@/frontend/components/contact-form'
-import { homeSEO, localizedPageMeta } from '@/frontend/lib/seo'
+import { homeSEO, localizedPageMeta, serviceAreas, siteURL } from '@/frontend/lib/seo'
+import { StructuredData } from '@/frontend/components/structured-data'
+import { getLocale } from '@/frontend/lib/locale'
+import { localizedPath, translate } from '@/shared/i18n'
 import { DivisionStructure } from '@/frontend/components/division-structure'
 import { TechnologyLogos } from '@/frontend/components/technology-logos'
 import { teamContacts } from '@/shared/contacts'
@@ -18,6 +21,8 @@ import { VideoPortfolio } from '@/frontend/components/video-portfolio'
 export async function generateMetadata() { return localizedPageMeta(homeSEO.title, homeSEO.description, '/') }
 
 export default async function Home() {
+  const locale = await getLocale()
+  const url = `${siteURL()}${localizedPath('/', locale)}`
   const [settings, services, projects, testimonials, team, videos] = await Promise.all([getSettings(), getServices(), getProjects(), getTestimonials(), getTeam(), getVideoLibrary()])
   const featured = projects.docs.filter(p => p.featured).slice(0, 8)
   const contacts = teamContacts(team.docs)
@@ -29,12 +34,16 @@ export default async function Home() {
     : typeof heroImage === 'object' && /konsep/i.test(`${heroImage?.caption || ''} ${heroImage?.alt || ''}`) ? 'Konsep eksplorasi' : null
 
   return <ServerTranslation>{<>
+    <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: `Wasla Informatika | ${translate(homeSEO.title, locale)}`, description: translate(homeSEO.description, locale), inLanguage: locale === 'en' ? 'en-US' : 'id-ID', isPartOf: { '@id': `${siteURL()}/#website` }, about: { '@id': `${siteURL()}/#organization` }, mainEntity: { '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service` } },
+      { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(homeSEO.title, locale), description: translate(homeSEO.introduction, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
+    ] }}/>
     <section className="hero">
       <div className="hero-backdrop" data-hero-art><MediaImage media={heroImage} className="hero-stage-image" priority sizes="100vw"/></div>
       <div className="wrap hero-main"><div className="hero-copy">
-        <h1>{settings.heroTitle}</h1>
-        <div className="hero-descriptor"><span className="descriptor-icon"><Arrow diagonal/></span><strong>Jasa pembuatan website & IT consultant Jabodetabek.</strong></div>
-        <p className="hero-caption">{settings.heroCopy}</p>
+        <h1>{homeSEO.title}</h1>
+        <div className="hero-descriptor"><span className="descriptor-icon"><Arrow diagonal/></span><strong>Website bisnis, company profile, dan aplikasi web.</strong></div>
+        <p className="hero-caption">{homeSEO.introduction}</p>
         <ButtonLink href="/kontak" variant="button-outline-light">Mulai konsultasi</ButtonLink>
       </div></div>
       {heroConceptLabel && <span className="concept-tag hero-concept-label">{heroConceptLabel}</span>}

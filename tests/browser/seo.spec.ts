@@ -1,14 +1,20 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 
 test.use({ storageState: process.env.TEST_STORAGE_STATE })
+
+async function dismissIntroduction(page: Page) {
+  await page.evaluate(() => document.fonts.ready)
+  const skip = page.getByRole('button', { name: /^(Lewati intro|Skip intro)$/ })
+  if (await skip.isVisible()) await skip.click()
+}
 
 test('search crawlers receive canonical metadata, visible local content, and structured data', async ({ browser }) => {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, javaScriptEnabled: false, storageState: process.env.TEST_STORAGE_STATE })
   const page = await context.newPage()
   try {
     for (const [path, title, type] of [
-      ['/', 'Jasa Pembuatan Website Jabodetabek & IT Consultant', 'Organization'],
+      ['/', 'Wasla Informatika \\| Jasa Pembuatan Website di Jabodetabek', 'Organization'],
       ['/layanan/website-development', 'Jasa Pembuatan Website di Jabodetabek', 'Service'],
       ['/layanan/it-consultation', 'Jasa IT Consultant di Jabodetabek', 'Service'],
       ['/cara-membuat-website', 'Cara Membuat Website untuk Bisnis', 'TechArticle'],
@@ -30,6 +36,20 @@ test('search crawlers receive canonical metadata, visible local content, and str
       expect(nodes.some(node => node['@type'] === type), path).toBe(true)
       const organization = nodes.find(node => node['@type'] === 'Organization')
       expect(organization.areaServed.map((area: { name: string }) => area.name)).toEqual(['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi'])
+      const origin = new URL(canonical!).origin
+      expect(organization.logo.url).toBe(`${origin}/icons/icon-512.png`)
+      const website = nodes.find(node => node['@type'] === 'WebSite')
+      expect(website.name).toBe('Wasla Informatika')
+      expect(website.url).toBe(`${origin}/`)
+      if (path === '/') {
+        await expect(page).toHaveTitle('Wasla Informatika | Jasa Pembuatan Website di Jabodetabek')
+        await expect(page.locator('h1')).toHaveText('Jasa Pembuatan Website di Jabodetabek')
+        await expect(page.locator('.hero-caption')).toContainText('Wasla Informatika menyediakan jasa pembuatan website di Jabodetabek')
+        const webpage = nodes.find(node => node['@type'] === 'WebPage')
+        const service = nodes.find(node => node['@type'] === 'Service')
+        expect(webpage.mainEntity['@id']).toBe(service['@id'])
+        expect(service.provider['@id']).toBe(organization['@id'])
+      }
     }
   } finally { await context.close() }
 })
@@ -60,6 +80,49 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
   await page.goto('/')
   await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1)
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png')
+  const iconLinks = await page.locator('link[rel="icon"]').evaluateAll(links => links.map(link => link.getAttribute('href')!))
+  for (const href of iconLinks) {
+    expect(href).not.toMatch(/^\/api(?:\/|$)/)
+    expect((await request.get(href)).status()).toBe(200)
+  }
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest')
+  const manifest = await (await request.get('/site.webmanifest')).json()
+  expect(manifest.name).toBe('Wasla Informatika')
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200)
+  const logo = await request.get('/icons/icon-512.png')
+  const png = await logo.body()
+  expect(png.readUInt32BE(16)).toBe(512)
+  expect(png.readUInt32BE(20)).toBe(512)
+})
+
+test('homepage brand and service remain clear on mobile, desktop, and English pages', async ({ page }) => {
+  await mkdir('.local/seo-review', { recursive: true })
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await dismissIntroduction(page)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    const logo = page.locator('.brand img')
+    await expect(logo).toBeVisible()
+    await expect(logo).toHaveAttribute('alt', 'Logo Wasla Informatika')
+    expect(await logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect(logo).toHaveCSS('filter', 'none')
+    await page.screenshot({ path: `.local/seo-review/home-brand-${width}.png` })
+    await page.evaluate(() => window.scrollTo(0, 1000))
+    await expect(page.locator('.site-header')).toHaveClass(/header-scrolled/)
+    await expect(logo).toHaveCSS('filter', 'none')
+  }
+  await page.goto('/en')
+  await dismissIntroduction(page)
+  await expect(page).toHaveTitle('Wasla Informatika | Website Development in Greater Jakarta')
+  await expect(page.locator('h1')).toHaveText('Website Development in Greater Jakarta')
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
+  expect(new URL(canonical!).pathname).toBe('/en')
+  const origin = new URL(canonical!).origin
+  const graphs = await page.locator('script[type="application/ld+json"]').allTextContents()
+  const nodes = graphs.flatMap(text => { const data = JSON.parse(text); return data['@graph'] || [data] })
+  expect(nodes.find(node => node['@type'] === 'WebSite').url).toBe(`${origin}/`)
+  expect(nodes.find(node => node['@type'] === 'Service').url).toBe(`${origin}/en/layanan/website-development`)
 })
 
 test('guide is readable on mobile and its navigation leads to the right service', async ({ page }) => {
@@ -69,7 +132,7 @@ test('guide is readable on mobile and its navigation leads to the right service'
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/cara-membuat-website')
-    await page.evaluate(() => document.fonts.ready)
+    await dismissIntroduction(page)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.screenshot({ path: `.local/seo-review/guide-${width}.png` })
   }
@@ -81,9 +144,11 @@ test('guide is readable on mobile and its navigation leads to the right service'
   await page.getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
   await expect(page.locator('#service')).toHaveValue('Website Development')
   await page.goto('/layanan/it-consultation')
+  await dismissIntroduction(page)
   await page.getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
   await expect(page.locator('#service')).toHaveValue('IT Consultation')
   await page.goto('/insights')
+  await dismissIntroduction(page)
   await page.getByRole('link', { name: 'Baca cara membuat website', exact: true }).click()
   await expect(page).toHaveURL(/\/cara-membuat-website$/)
   expect(errors).toEqual([])

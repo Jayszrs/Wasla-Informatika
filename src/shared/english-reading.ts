@@ -1,4 +1,8 @@
 export const englishReading: Record<string, string> = {
+  'Wasla Informatika adalah jasa pembuatan website di Jabodetabek: Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Landing page, company profile, dan aplikasi web untuk bisnis.': 'Wasla Informatika provides website development in Greater Jakarta: Jakarta, Bogor, Depok, Tangerang, and Bekasi. Landing pages, company websites, and web applications for businesses.',
+  'Wasla Informatika menyediakan jasa pembuatan website di Jabodetabek, meliputi Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Kami membuat landing page, website company profile, dan aplikasi web sesuai kebutuhan bisnis Anda.': 'Wasla Informatika provides website development in Greater Jakarta, serving Jakarta, Bogor, Depok, Tangerang, and Bekasi. We build landing pages, company websites, and web applications around your business needs.',
+  'Website bisnis, company profile, dan aplikasi web.': 'Business websites, company websites, and web applications.',
+  'Logo Wasla Informatika': 'Wasla Informatika logo',
   'Jasa Pembuatan Website di Jabodetabek': 'Website Development in Greater Jakarta',
   'Jasa IT Consultant di Jabodetabek': 'IT Consulting in Greater Jakarta',
   'Jasa pembuatan website dan IT consultant di Jakarta, Bogor, Depok, Tangerang, Bekasi. Buat website bisnis, company profile, dan aplikasi web bersama Wasla Informatika.': 'Website development and IT consulting in Jakarta, Bogor, Depok, Tangerang, and Bekasi. Build business websites, company profiles, and web applications with Wasla Informatika.',

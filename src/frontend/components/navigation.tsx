@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useRef, useState, useEffect } from 'react'
 import type { Navigation, SiteSetting } from '@/shared/content-types'
@@ -39,6 +40,7 @@ export function NavigationBar({ navigation }: { settings: SiteSetting; navigatio
     <Translation><header className={`site-header ${onHome ? 'header-home' : 'header-inner-page'} ${scrolled ? 'header-scrolled' : ''}`}>
       <div className="header-inner wrap">
         <Link className="brand" href="/" onClick={close} aria-label="Wasla Informatika, beranda">
+          <Image src="/icons/icon-192.png" alt="Logo Wasla Informatika" width={44} height={44} priority/>
           <span>wasla<span className="brand-sub">informatika</span><span className="brand-period">.</span></span>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">

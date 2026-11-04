@@ -1,5 +1,7 @@
 # SEO Wasla: website dan IT consultant Jabodetabek
 
+Pembaruan terbaru: [SEO dan logo, 4 November 2026](seo-brand-20261104.md). Catatan di bawah merupakan riwayat rilis 26 Oktober 2026.
+
 Perubahan 26 Oktober 2026 menargetkan kebutuhan pencarian yang berbeda melalui halaman yang sesuai:
 
 | Halaman | Fokus |

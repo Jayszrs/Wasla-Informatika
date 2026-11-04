@@ -3,10 +3,11 @@ import { getLocale } from './locale'
 import { localizedPath, translate } from '@/shared/i18n'
 export const siteURL = () => new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wasla.my.id').origin
 export const serviceAreas = ['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi']
-export const seoContentUpdatedAt = '2026-10-26'
+export const seoContentUpdatedAt = '2026-11-04'
 export const homeSEO = {
-  title: 'Jasa Pembuatan Website Jabodetabek & IT Consultant',
-  description: 'Jasa pembuatan website dan IT consultant di Jakarta, Bogor, Depok, Tangerang, Bekasi. Buat website bisnis, company profile, dan aplikasi web bersama Wasla Informatika.',
+  title: 'Jasa Pembuatan Website di Jabodetabek',
+  description: 'Wasla Informatika adalah jasa pembuatan website di Jabodetabek: Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Landing page, company profile, dan aplikasi web untuk bisnis.',
+  introduction: 'Wasla Informatika menyediakan jasa pembuatan website di Jabodetabek, meliputi Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Kami membuat landing page, website company profile, dan aplikasi web sesuai kebutuhan bisnis Anda.',
 }
 export const serviceSEO: Record<string, { title: string; description: string }> = {
   'website-development': {
@@ -19,9 +20,11 @@ export const serviceSEO: Record<string, { title: string; description: string }> 
   },
 }
 export function pageMeta(title: string, description: string, pathname: string, image?: string | null): Metadata {
-  return { metadataBase: new URL(siteURL()), title, description, alternates: { canonical: pathname },
-    openGraph: { title: `${title} | Wasla Informatika`, description, url: pathname, locale: 'id_ID', type: 'website', images: image ? [image] : ['/opengraph-image'] },
-    twitter: { card: 'summary_large_image', title: `${title} | Wasla Informatika`, description, images: image ? [image] : ['/opengraph-image'] },
+  const isHome = pathname === '/' || pathname === '/en'
+  const fullTitle = isHome ? `Wasla Informatika | ${title}` : `${title} | Wasla Informatika`
+  return { metadataBase: new URL(siteURL()), title: { absolute: fullTitle }, description, alternates: { canonical: pathname },
+    openGraph: { title: fullTitle, description, url: pathname, locale: 'id_ID', type: 'website', siteName: 'Wasla Informatika', images: image ? [image] : ['/opengraph-image'] },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: image ? [image] : ['/opengraph-image'] },
   }
 }
 
