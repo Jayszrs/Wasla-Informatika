@@ -6,7 +6,7 @@ import { DeviceScene } from './device-scene'
 
 type Screen = { src: string; alt: string; width: number; height: number }
 export function DeviceFrame({ image, device = 'laptop', priority = false }: { image: Screen; device?: 'laptop' | 'tablet' | 'phone'; priority?: boolean }) {
-  return <div className={`device-frame device-${device}`}><div className="device-display"><Image src={image.src} alt={image.alt} width={image.width} height={image.height} preload={priority} sizes={device === 'phone' ? '(max-width: 767px) 22vw, 240px' : '(max-width: 767px) 90vw, 900px'}/></div>{device === 'laptop' && <div className="device-base" aria-hidden="true"/>}</div>
+  return <div className={`device-frame device-${device}`}><div className="device-display"><Image src={image.src} alt={image.alt} width={image.width} height={image.height} quality={90} draggable={false} preload={priority} sizes={device === 'phone' ? '(max-width: 767px) 40vw, 480px' : '(max-width: 767px) 100vw, 1200px'}/></div>{device === 'laptop' && <div className="device-base" aria-hidden="true"/>}</div>
 }
 function screen(media: Media, alt: string): Screen {
   return { src: mediaSource(media.url!), alt, width: media.width || 1440, height: media.height || 1000 }

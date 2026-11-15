@@ -17,7 +17,7 @@ test('all public routes, metadata, portfolio filters, FAQ and service conversion
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   for (const [path, heading] of [
-    ['/', 'Jasa Pembuatan Website di Jabodetabek'], ['/layanan', 'Layanan'], ['/layanan/website-development', 'Jasa Pembuatan Website di Jabodetabek'],
+    ['/', 'Jasa Pembuatan Website & Software'], ['/layanan', 'Layanan'], ['/layanan/website-development', 'Jasa Pembuatan Website di Jabodetabek'],
     ['/portofolio', 'Project'], ['/portofolio/catatan-mengaji-bani-saleh', 'Catatan Mengaji'],
     ['/insights', 'Artikel'], ['/insights/website-atau-aplikasi-web', 'Website atau aplikasi'],
     ['/tentang-kami', 'Tentang Wasla'], ['/kontak', 'Mari terhubung.'], ['/privasi', 'Informasi Anda,'],

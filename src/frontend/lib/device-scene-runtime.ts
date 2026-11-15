@@ -64,7 +64,7 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
     const keyboard = new T.MeshStandardMaterial({ color: '#536373', metalness: .32, roughness: .4 })
     resources.push(silver, edge, keyboard)
     function box(parent: T.Group, size: [number, number, number], position: [number, number, number], material: T.Material, radius = .06) {
-      const geometry = new RoundedBoxGeometry(...size, 2, radius); resources.push(geometry)
+      const geometry = new RoundedBoxGeometry(...size, 4, radius); resources.push(geometry)
       const mesh = new T.Mesh(geometry, material); mesh.position.set(...position); parent.add(mesh); return mesh
     }
     function plate(parent: T.Group, size: [number, number, number], position: [number, number, number], material: T.Material, radius: number) {
@@ -75,18 +75,19 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
       shape.lineTo(x, y - r); shape.quadraticCurveTo(x, y, x - r, y)
       shape.lineTo(-x + r, y); shape.quadraticCurveTo(-x, y, -x, y - r)
       shape.lineTo(-x, -y + r); shape.quadraticCurveTo(-x, -y, -x + r, -y)
-      const geometry = new T.ExtrudeGeometry(shape, { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 5, steps: 1 })
+      const geometry = new T.ExtrudeGeometry(shape, { depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 12, steps: 1 })
       geometry.translate(0, 0, -(depth - bevel * 2) / 2); resources.push(geometry)
       const mesh = new T.Mesh(geometry, material); mesh.position.set(...position); parent.add(mesh); return mesh
     }
     async function texture(screen: DeviceScreen, ratio: number, index: number) {
       const source = bitmaps[index]
       if (!alive()) return null
-      const maximum = innerWidth < 768 ? 1024 : 1536
+      const maximum = innerWidth < 768 ? 1536 : 2048
       const width = Math.floor(Math.min(spec.brand ? 720 : source.naturalWidth, maximum, maximum * ratio))
       const height = Math.round(width / ratio)
       const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height
       const context = canvas.getContext('2d'); if (!context) throw Error('Texture canvas unavailable')
+      context.imageSmoothingQuality = 'high'
       context.beginPath(); context.roundRect(0, 0, width, height, Math.round(width * (spec.device === 'phone' || index === 1 ? .055 : .012))); context.clip()
       const sourceRatio = source.naturalWidth / source.naturalHeight
       let cropWidth = source.naturalWidth, cropHeight = source.naturalHeight
@@ -156,11 +157,19 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
     const main = await device(spec.device, spec.screen, 0)
     if (!alive()) { cleanup(); return }
     model.add(main)
+    let deviceGap: number | undefined
     if (spec.mobile) {
       main.position.set(-.45, .08, -.15); main.rotation.y = -.05
       const mobile = await device('phone', spec.mobile, 1)
       if (!alive()) { cleanup(); return }
-      mobile.position.set(2.12, -.45, .75); mobile.rotation.set(.02, -.13, -.06); mobile.scale.setScalar(.84); model.add(mobile)
+      mobile.position.z = .65; mobile.rotation.set(.02, -.13, -.06); mobile.scale.setScalar(.84)
+      // Keep the entire phone, including its buttons, clear of the laptop deck.
+      const laptopBounds = new T.Box3().setFromObject(main), phoneBounds = new T.Box3().setFromObject(mobile)
+      mobile.position.x = laptopBounds.max.x - phoneBounds.min.x + .22
+      mobile.position.y = laptopBounds.min.y - phoneBounds.min.y + .03
+      const positionedPhone = new T.Box3().setFromObject(mobile)
+      deviceGap = positionedPhone.min.x - laptopBounds.max.x
+      model.add(mobile)
     }
     if (spec.brand) { main.rotation.z = -.16; main.rotation.y = -.1 }
     const bounds = new T.Box3().setFromObject(model), center = bounds.getCenter(new T.Vector3())
@@ -178,6 +187,7 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
     canvas.className = 'device3d-canvas'; canvas.setAttribute('aria-hidden', 'true'); canvas.dataset.device3d = spec.device; canvas.dataset.texturedScreens = spec.mobile ? '2' : '1'
     canvas.dataset.physicalDetail = 'beveled-chassis'; canvas.dataset.interaction = 'hover-drag-keyboard'
     canvas.dataset.textureSourceSizes = bitmaps.map(source => `${source.naturalWidth}x${source.naturalHeight}`).join(',')
+    if (deviceGap !== undefined) canvas.dataset.deviceGap = deviceGap.toFixed(3)
     host.append(canvas)
     function draw() {
       frame = 0; if (stopped || !alive() || !visible || document.hidden) return
@@ -199,6 +209,8 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
       camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); render()
     }
     const pointerSurface = host.closest('a') || host
+    const originalTouchAction = pointerSurface.style.touchAction
+    pointerSurface.style.touchAction = 'pan-y pinch-zoom'
     const originalTabIndex = host.getAttribute('tabindex')
     const originalShortcuts = pointerSurface.getAttribute('aria-keyshortcuts')
     const originalDescription = pointerSurface.getAttribute('aria-describedby')
@@ -212,7 +224,7 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y
         if (!drag.moved && Math.hypot(dx, dy) < 6) return
         // Horizontal touch gestures rotate; vertical gestures remain native page scrolling.
-        if (!drag.moved && event.pointerType === 'touch' && Math.abs(dy) >= Math.abs(dx)) return
+        if (!drag.moved && event.pointerType === 'touch' && Math.abs(dy) >= Math.abs(dx)) { pointerUp(event); return }
         if (!drag.moved) {
           drag.moved = true; pinned = true; suppressClick = true; host.dataset.deviceDragging = 'true'
           try { pointerSurface.setPointerCapture(event.pointerId) } catch { /* The browser may cancel a pointer during a navigation. */ }
@@ -230,8 +242,12 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
     }
     function pointerDown(event: PointerEvent) {
       if (!visible || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey) return
+      if (!event.isPrimary) { cancelPointer(); return }
       suppressClick = false
       drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, rotationX: currentX, rotationY: currentY, moved: false }
+      // Capture before the gesture threshold so touch input survives leaving
+      // the screen edge; native vertical panning can still cancel the stream.
+      try { pointerSurface.setPointerCapture(event.pointerId) } catch { /* A cancelled pointer has no capture target. */ }
     }
     function pointerUp(event?: PointerEvent) {
       if (!drag || event && event.pointerId !== drag.pointerId) return
@@ -240,13 +256,14 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
     }
     function cancelPointer() { pointerUp(); suppressClick = false }
     function click(event: MouseEvent) {
-      if (!suppressClick || event.detail === 0) return
+      if (!suppressClick) return
       suppressClick = false; event.preventDefault(); event.stopImmediatePropagation()
     }
     function preventNativeDrag(event: DragEvent) { event.preventDefault() }
     function reset() { pinned = false; targetX = reduced.matches ? -.11 : rest.x; targetY = reduced.matches ? -.18 : rest.y; render() }
     function pointerLeave() { if (!drag && !pinned) reset() }
     function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Enter' || event.key === ' ') suppressClick = false
       if (event.altKey || event.ctrlKey || event.metaKey) return
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'Escape'].includes(event.key)) return
       event.preventDefault(); event.stopPropagation()
@@ -289,6 +306,7 @@ export async function mountDeviceScene(host: HTMLDivElement, spec: DeviceSceneSp
       pointerSurface.removeEventListener('keydown', handleKey as EventListener)
       window.removeEventListener('scroll', scroll); document.removeEventListener('visibilitychange', visibility); reduced.removeEventListener('change', reset)
       if (originalTabIndex === null) host.removeAttribute('tabindex'); else host.setAttribute('tabindex', originalTabIndex)
+      pointerSurface.style.touchAction = originalTouchAction
       if (originalShortcuts === null) pointerSurface.removeAttribute('aria-keyshortcuts'); else pointerSurface.setAttribute('aria-keyshortcuts', originalShortcuts)
       if (pointerSurface !== host) { if (originalDescription === null) pointerSurface.removeAttribute('aria-describedby'); else pointerSurface.setAttribute('aria-describedby', originalDescription) }
     })

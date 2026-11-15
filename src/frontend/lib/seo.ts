@@ -3,11 +3,11 @@ import { getLocale } from './locale'
 import { localizedPath, translate } from '@/shared/i18n'
 export const siteURL = () => new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wasla.my.id').origin
 export const serviceAreas = ['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi']
-export const seoContentUpdatedAt = '2026-11-04'
+export const seoContentUpdatedAt = '2026-11-15'
 export const homeSEO = {
-  title: 'Jasa Pembuatan Website di Jabodetabek',
-  description: 'Wasla Informatika adalah jasa pembuatan website di Jabodetabek: Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Landing page, company profile, dan aplikasi web untuk bisnis.',
-  introduction: 'Wasla Informatika menyediakan jasa pembuatan website di Jabodetabek, meliputi Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Kami membuat landing page, website company profile, dan aplikasi web sesuai kebutuhan bisnis Anda.',
+  title: 'Jasa Pembuatan Website & Software',
+  description: 'Jasa pembuatan website dan software custom untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Konsultasikan kebutuhan Anda bersama Wasla Informatika.',
+  introduction: 'Wasla Informatika menyediakan jasa pembuatan website dan jasa pembuatan software untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Kami merancang website, aplikasi web, dan sistem operasional sesuai kebutuhan tim Anda.',
 }
 export const serviceSEO: Record<string, { title: string; description: string }> = {
   'website-development': {
@@ -17,6 +17,10 @@ export const serviceSEO: Record<string, { title: string; description: string }> 
   'it-consultation': {
     title: 'Jasa IT Consultant di Jabodetabek',
     description: 'Konsultasi IT untuk pemilihan teknologi, perencanaan website, aplikasi, dan integrasi sistem. Diskusikan kebutuhan bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi.',
+  },
+  'custom-software': {
+    title: 'Jasa Pembuatan Software Custom di Jabodetabek',
+    description: 'Jasa pembuatan software custom untuk alur kerja, dashboard, dan integrasi bisnis di Jabodetabek. Bahas kebutuhan, tahapan pengembangan, dan estimasi bersama Wasla.',
   },
 }
 export function pageMeta(title: string, description: string, pathname: string, image?: string | null): Metadata {

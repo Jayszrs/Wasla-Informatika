@@ -30,9 +30,10 @@ export function createSceneSurface() {
   let onRestore: (() => void) | undefined
   return {
     canvas,
-    anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()),
+    anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()),
     resize(cssWidth: number, cssHeight: number) {
-      const ratio = Math.min(devicePixelRatio, 1.25, 1600 / cssWidth, 1200 / cssHeight)
+      const maximumRatio = innerWidth < 768 ? 3 : 2
+      const ratio = Math.min(devicePixelRatio || 1, maximumRatio, 3072 / cssWidth, 2048 / cssHeight, Math.sqrt(4_000_000 / (cssWidth * cssHeight)))
       width = Math.max(1, Math.round(cssWidth * ratio))
       height = Math.max(1, Math.round(cssHeight * ratio))
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }

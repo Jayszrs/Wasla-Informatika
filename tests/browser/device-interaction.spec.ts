@@ -1,4 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
+import { dismissIntroduction } from './helpers/introduction'
+import { scrollOverDevice } from './helpers/touch'
 
 async function dragDevice(page: Page, stage: Locator) {
   await stage.hover()
@@ -14,6 +16,7 @@ async function dragDevice(page: Page, stage: Locator) {
 test('dragging a project rotates its real mesh without navigating; a normal click still follows its link', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await dismissIntroduction(page)
   const stage = page.locator('.homepage-projects .device3d-stage').first()
   await stage.scrollIntoViewIfNeeded()
   const canvas = stage.locator('canvas[data-rendered3d=true]')
@@ -33,6 +36,7 @@ test('dragging a project rotates its real mesh without navigating; a normal clic
 test('tablet preview supports bounded drag and keyboard rotation while ordinary clicks enlarge the image', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/portofolio/sit-permata-hati-bekasi')
+  await dismissIntroduction(page)
   const stage = page.locator('.gallery-device-stage[data-device-kind=tablet]')
   await stage.scrollIntoViewIfNeeded()
   const canvas = stage.locator('canvas[data-rendered3d=true]')
@@ -60,20 +64,16 @@ test('touch scrolling over a device remains native and a tap still opens the gal
   const page = await context.newPage()
   try {
     await page.goto('/portofolio/sit-permata-hati-bekasi')
+    await dismissIntroduction(page)
     const stage = page.locator('.gallery-device-stage[data-device-kind=tablet]')
     await stage.scrollIntoViewIfNeeded()
     await expect(stage.locator('canvas[data-rendered3d=true]')).toBeVisible({ timeout: 30000 })
     const before = await page.evaluate(() => scrollY)
-    const bounds = await stage.boundingBox()
-    if (!bounds) throw Error('Tablet preview unavailable')
-    const session = await context.newCDPSession(page)
-    await session.send('Input.synthesizeScrollGesture', { x: Math.round(bounds.x + bounds.width / 2), y: Math.round(bounds.y + bounds.height / 2), yDistance: -230, speed: 700, gestureSourceType: 'touch' })
+    await scrollOverDevice(page, stage, 230)
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before)
     await expect(page.getByRole('dialog')).not.toBeVisible()
     await stage.scrollIntoViewIfNeeded()
-    const finalBounds = await stage.boundingBox()
-    if (!finalBounds) throw Error('Tablet preview unavailable after scrolling')
-    await page.touchscreen.tap(finalBounds.x + finalBounds.width / 2, finalBounds.y + finalBounds.height / 2)
+    await stage.tap()
     await expect(page.getByRole('dialog')).toBeVisible()
   } finally { await context.close() }
 })

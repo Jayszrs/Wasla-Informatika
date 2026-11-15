@@ -19,7 +19,7 @@ export default async function Page({ params }: Props) {
   const url = `${siteURL()}${localizedPath(`/layanan/${service.slug}`, locale)}`
   return <ServerTranslation>{<>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Service', '@id': `${url}#service`, name: translate(title, locale), description: translate(focus?.description || service.excerpt, locale), url, serviceType: translate(service.title, locale),
+      { '@type': 'Service', '@id': `${url}#service`, name: translate(title, locale), description: translate(focus?.description || service.excerpt, locale), url, serviceType: translate(service.slug === 'custom-software' ? 'Jasa Pembuatan Software' : service.title, locale),
         provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: translate('Beranda', locale), item: `${siteURL()}${localizedPath('/', locale)}` },
@@ -30,15 +30,26 @@ export default async function Page({ params }: Props) {
     <PageIntro title={title} copy={focus?.description || service.excerpt}><ButtonLink href={`/kontak?layanan=${encodeURIComponent(service.title)}`} arrow>Diskusikan kebutuhan</ButtonLink></PageIntro>
     <section className="wrap page-content"><div className="detail-grid"><aside className="detail-sidebar"><div><strong>Fokus layanan</strong>{service.category}</div><div className="service-detail-art"><ServiceScene service={service.slug}/></div></aside><div className="detail-body">
       <Content data={service.content}/>
-      {focus && <section className="prose"><h2>{service.slug === 'website-development' ? 'Buat website sesuai kebutuhan bisnis Anda' : 'Kapan bisnis membutuhkan IT consultant?'}</h2>
+      {focus && <section className="prose"><h2>{service.slug === 'website-development' ? 'Buat website sesuai kebutuhan bisnis Anda' : service.slug === 'custom-software' ? 'Software yang mengikuti alur kerja tim Anda' : 'Kapan bisnis membutuhkan IT consultant?'}</h2>
         {service.slug === 'website-development' ? <>
           <p>Landing page cocok untuk satu penawaran atau kampanye. Website company profile membantu calon pelanggan mengenal layanan dan menghubungi bisnis Anda. Jika staf perlu memperbarui konten sendiri, kita bisa membahas CMS; jika ada proses operasional khusus, pertimbangkan aplikasi web.</p>
           <p>Siapkan tujuan website, target pengguna, daftar halaman, materi tulisan dan foto, serta kebutuhan formulir atau integrasi. Alur kerja mencakup pembahasan kebutuhan, desain, pengembangan, pengujian, dan persiapan peluncuran. Jadwal, revisi, pengelolaan domain, hosting, serta pemeliharaan ditetapkan dalam penawaran.</p>
           <p>Lihat <Link href="/paket-website">paket dan harga pembuatan website</Link>, <Link href="/portofolio">contoh project Wasla</Link>, atau baca <Link href="/cara-membuat-website">panduan cara membuat website</Link> sebelum konsultasi.</p>
+          <p>Untuk kebutuhan proses internal dan integrasi data, pelajari <Link href="/layanan/custom-software">jasa pembuatan software</Link>.</p>
+        </> : service.slug === 'custom-software' ? <>
+          <p>Software custom dirancang ketika proses bisnis membutuhkan alur yang lebih khusus daripada website informasi. Contohnya pencatatan transaksi dan stok, penugasan tim, persetujuan dokumen, dashboard operasional, atau pertukaran data antarsistem. Fitur dan platform dipilih dari kebutuhan pengguna, bukan dari daftar teknologi semata.</p>
+          <h2>Apa yang perlu disiapkan sebelum membuat software?</h2>
+          <p>Ceritakan proses kerja saat ini, hambatan yang berulang, siapa yang memakai sistem, dan data yang perlu dikelola. Sertakan contoh formulir atau laporan, pembagian hak akses, aplikasi yang perlu dihubungkan, serta prioritas fitur. Hindari mengirim data pribadi atau kredensial pada konsultasi awal.</p>
+          <h2>Dari kebutuhan sampai pengujian dan peluncuran</h2>
+          <p>Kita menyepakati ruang lingkup dan alur pengguna, merancang antarmuka, lalu mengembangkan fungsi secara bertahap. Setiap tahap ditinjau bersama sebelum dilanjutkan. Pengujian mencakup alur utama, validasi masukan, serta pembatasan akses sesuai peran. Migrasi data, dokumentasi, pelatihan, dan pemeliharaan ditentukan dalam penawaran.</p>
+          <h2>Berapa biaya dan waktu pembuatan software?</h2>
+          <p>Estimasi bergantung pada jumlah alur kerja, peran pengguna, kebutuhan integrasi, kondisi data awal, dan tahapan rilis. Prioritas dapat dibagi menjadi versi awal dan pengembangan lanjutan. Biaya, jadwal, revisi, kepemilikan kode, serta dukungan setelah peluncuran dibahas sebelum pekerjaan dimulai.</p>
+          <p>Lihat konteks pekerjaan melalui <Link href="/portofolio/surat-pengantar-digital-cimuning">Surat Pengantar Digital Cimuning</Link> dan <Link href="/portofolio/dh-operation-command-center">DH Operation Command Center</Link>. Halaman portofolio menjelaskan cakupan dokumentasi publik masing-masing proyek.</p>
+          <p>Untuk sistem melalui browser, lihat <Link href="/layanan/web-application">pengembangan aplikasi web</Link>. Jika kebutuhannya profil bisnis dan halaman promosi, pelajari <Link href="/layanan/website-development">jasa pembuatan website</Link>.</p>
         </> : <>
           <p>Konsultasi membantu ketika Anda ingin membuat website atau aplikasi, memilih teknologi, menghubungkan sistem yang terpisah, atau menyusun prioritas pengembangan. Mulai dari masalah yang dialami tim, perangkat yang digunakan, batasan anggaran, dan hasil yang ingin dicapai.</p>
           <p>Kita membahas alur kerja saat ini, kebutuhan pengguna, pilihan solusi, dan tahapan implementasi. Kebutuhan akses, dokumentasi, serta hasil konsultasi disepakati sebelum pekerjaan dimulai. Pengembangan sistem dapat dibahas sebagai lingkup lanjutan.</p>
-          <p>Jika kebutuhannya sudah mengarah pada situs bisnis, lihat <Link href="/layanan/website-development">jasa pembuatan website</Link>. Untuk alur operasional khusus, pelajari <Link href="/layanan/web-application">pengembangan aplikasi web</Link>.</p>
+          <p>Jika kebutuhannya sudah mengarah pada situs bisnis, lihat <Link href="/layanan/website-development">jasa pembuatan website</Link>. Untuk alur operasional khusus, pelajari <Link href="/layanan/web-application">pengembangan aplikasi web</Link> atau <Link href="/layanan/custom-software">jasa pembuatan software</Link>.</p>
         </>}
         <h2>Melayani Jakarta, Bogor, Depok, Tangerang, dan Bekasi</h2>
         <p>Kami menerima kebutuhan project dari seluruh Jabodetabek. Sampaikan lokasi bisnis, target pengguna, dan ruang lingkup pekerjaan saat konsultasi agar cara koordinasi serta kebutuhan pertemuan dapat disepakati bersama.</p>

@@ -26,7 +26,7 @@ export default async function Home() {
   const [settings, services, projects, testimonials, team, videos] = await Promise.all([getSettings(), getServices(), getProjects(), getTestimonials(), getTeam(), getVideoLibrary()])
   const featured = projects.docs.filter(p => p.featured).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id).slice(0, 8)
   const contacts = teamContacts(team.docs)
-  const selectedServices = ['website-development', 'web-application', 'ui-ux-design', 'photography', 'video-editing', 'creative-editing'].map(slug => services.docs.find(s => s.slug === slug)).filter(s => s !== undefined)
+  const selectedServices = ['website-development', 'custom-software', 'web-application', 'photography', 'video-editing', 'creative-editing'].map(slug => services.docs.find(s => s.slug === slug)).filter(s => s !== undefined)
   const heroImage = settings.heroImage
   const heroImageID = typeof heroImage === 'object' ? heroImage?.id : heroImage
   const heroConcept = heroImageID && projects.docs.find(p => p.isConcept && (typeof p.thumbnail === 'object' ? p.thumbnail?.id : p.thumbnail) === heroImageID)
@@ -37,12 +37,13 @@ export default async function Home() {
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: `Wasla Informatika | ${translate(homeSEO.title, locale)}`, description: translate(homeSEO.description, locale), inLanguage: locale === 'en' ? 'en-US' : 'id-ID', isPartOf: { '@id': `${siteURL()}/#website` }, about: { '@id': `${siteURL()}/#organization` }, mainEntity: { '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service` } },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(homeSEO.title, locale), description: translate(homeSEO.introduction, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
+      { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
     ] }}/>
     <section className="hero">
       <div className="hero-backdrop" data-hero-art><MediaImage media={heroImage} className="hero-stage-image" priority sizes="100vw"/></div>
       <div className="wrap hero-main"><div className="hero-copy">
         <h1>{homeSEO.title}</h1>
-        <div className="hero-descriptor"><span className="descriptor-icon"><Arrow diagonal/></span><strong>Website bisnis, company profile, dan aplikasi web.</strong></div>
+        <div className="hero-descriptor"><span className="descriptor-icon"><Arrow diagonal/></span><strong>Website bisnis, aplikasi web, dan software custom.</strong></div>
         <p className="hero-caption">{homeSEO.introduction}</p>
         <ButtonLink href="/kontak" variant="button-outline-light">Mulai konsultasi</ButtonLink>
       </div></div>
@@ -78,7 +79,7 @@ export default async function Home() {
       <div className="agency-feature-visual"><BrandPhone/></div>
       <div className="agency-feature-copy">
         <article><div><h2>Jasa pembuatan website<br/>di Jabodetabek.</h2><p>Wasla Informatika membantu bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi membuat landing page, website company profile, serta aplikasi web. Desain responsif, pengelolaan konten, dan integrasi dibahas sesuai kebutuhan usaha Anda.</p><Link className="text-link" href="/layanan/website-development">Lihat jasa pembuatan website</Link><p>Baru mulai? Baca <Link href="/cara-membuat-website">cara membuat website</Link> untuk menyiapkan tujuan, konten, domain, dan anggaran sebelum memilih paket.</p></div></article>
-        <article><div><h2>IT consultant untuk<br/>keputusan teknologi Anda.</h2><p>Konsultasi IT dimulai dari kebutuhan bisnis dan pengguna. Kita membahas pilihan teknologi, prioritas pengembangan, serta integrasi dengan sistem yang sudah digunakan. Melayani kebutuhan bisnis di Jabodetabek; lingkup dan cara kolaborasi disepakati saat konsultasi.</p><Link className="text-link" href="/layanan/it-consultation">Diskusikan kebutuhan dengan IT consultant</Link></div></article>
+        <article><div><h2>Jasa pembuatan software<br/>untuk alur kerja bisnis.</h2><p>Ketika kebutuhan tim melampaui website informasi, software custom dapat membantu pencatatan, penugasan, persetujuan, dan integrasi data. Kita mulai dari proses yang ingin diperbaiki, pengguna, serta prioritas fitur, lalu menyusun tahapan pengembangan dan estimasi.</p><Link className="text-link" href="/layanan/custom-software">Lihat jasa pembuatan software</Link><p>Masih menentukan arah? Bahas pilihan dan prioritas bersama <Link href="/layanan/it-consultation">IT consultant</Link>.</p></div></article>
       </div>
     </section>
 

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-export const alt = 'Logo Wasla Informatika, jasa pembuatan website di Jabodetabek'
+export const alt = 'Wasla Informatika, jasa pembuatan website dan software di Jabodetabek'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export default async function Image() {
@@ -13,7 +13,7 @@ export default async function Image() {
       <img src={`data:image/png;base64,${logo.toString('base64')}`} alt="" width={100} height={100}/>
       <span>Wasla Informatika</span>
     </div>
-    <div style={{ display: 'flex', fontSize: 72, lineHeight: 1.1, maxWidth: 1000 }}>Jasa Pembuatan Website di Jabodetabek</div>
+    <div style={{ display: 'flex', fontSize: 72, lineHeight: 1.1, maxWidth: 1000 }}>Jasa Pembuatan Website &amp; Software</div>
     <div style={{ fontSize: 22, color: '#DCEAFF' }}>Jakarta / Bogor / Depok / Tangerang / Bekasi</div>
   </div>, size)
 }

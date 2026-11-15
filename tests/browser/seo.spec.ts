@@ -1,22 +1,18 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
+import { dismissIntroduction } from './helpers/introduction'
 
 test.use({ storageState: process.env.TEST_STORAGE_STATE })
-
-async function dismissIntroduction(page: Page) {
-  await page.evaluate(() => document.fonts.ready)
-  const skip = page.getByRole('button', { name: /^(Lewati intro|Skip intro)$/ })
-  if (await skip.isVisible()) await skip.click()
-}
 
 test('search crawlers receive canonical metadata, visible local content, and structured data', async ({ browser }) => {
   const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, javaScriptEnabled: false, storageState: process.env.TEST_STORAGE_STATE })
   const page = await context.newPage()
   try {
     for (const [path, title, type] of [
-      ['/', 'Wasla Informatika \\| Jasa Pembuatan Website di Jabodetabek', 'Organization'],
+      ['/', 'Wasla Informatika \\| Jasa Pembuatan Website & Software', 'Organization'],
       ['/layanan/website-development', 'Jasa Pembuatan Website di Jabodetabek', 'Service'],
       ['/layanan/it-consultation', 'Jasa IT Consultant di Jabodetabek', 'Service'],
+      ['/layanan/custom-software', 'Jasa Pembuatan Software Custom di Jabodetabek', 'Service'],
       ['/cara-membuat-website', 'Cara Membuat Website untuk Bisnis', 'TechArticle'],
     ]) {
       expect((await page.goto(path))?.status(), path).toBe(200)
@@ -24,7 +20,7 @@ test('search crawlers receive canonical metadata, visible local content, and str
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
       expect(new URL(canonical!).pathname).toBe(path)
       expect(new URL(canonical!).search).toBe('')
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /website|teknologi/i)
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /website|teknologi|software/i)
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/)
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical!)
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
@@ -42,13 +38,20 @@ test('search crawlers receive canonical metadata, visible local content, and str
       expect(website.name).toBe('Wasla Informatika')
       expect(website.url).toBe(`${origin}/`)
       if (path === '/') {
-        await expect(page).toHaveTitle('Wasla Informatika | Jasa Pembuatan Website di Jabodetabek')
-        await expect(page.locator('h1')).toHaveText('Jasa Pembuatan Website di Jabodetabek')
-        await expect(page.locator('.hero-caption')).toContainText('Wasla Informatika menyediakan jasa pembuatan website di Jabodetabek')
+        await expect(page).toHaveTitle('Wasla Informatika | Jasa Pembuatan Website & Software')
+        await expect(page.locator('h1')).toHaveText('Jasa Pembuatan Website & Software')
+        await expect(page.locator('.hero-caption')).toContainText('jasa pembuatan website dan jasa pembuatan software')
         const webpage = nodes.find(node => node['@type'] === 'WebPage')
         const service = nodes.find(node => node['@type'] === 'Service')
         expect(webpage.mainEntity['@id']).toBe(service['@id'])
         expect(service.provider['@id']).toBe(organization['@id'])
+        expect(nodes.some(node => node['@type'] === 'Service' && node.serviceType === 'Jasa Pembuatan Software')).toBe(true)
+      }
+      if (path === '/layanan/custom-software') {
+        await expect(page.locator('main')).toContainText('Apa yang perlu disiapkan sebelum membuat software?')
+        await expect(page.locator('main')).toContainText('Berapa biaya dan waktu pembuatan software?')
+        await expect(page.locator('main a[href="/portofolio/dh-operation-command-center"]')).toHaveCount(1)
+        expect(nodes.some(node => node['@type'] === 'Service' && node.serviceType === 'Jasa Pembuatan Software')).toBe(true)
       }
     }
   } finally { await context.close() }
@@ -58,7 +61,7 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
   const sitemap = await request.get('/sitemap.xml')
   expect(sitemap.status()).toBe(200)
   const xml = await sitemap.text()
-  for (const path of ['/cara-membuat-website', '/layanan/website-development', '/layanan/it-consultation']) expect(xml).toContain(`${path}</loc>`)
+  for (const path of ['/cara-membuat-website', '/layanan/website-development', '/layanan/it-consultation', '/layanan/custom-software', '/en/layanan/custom-software']) expect(xml).toContain(`${path}</loc>`)
   expect(xml).not.toMatch(/\/admin|\/preview/)
   const robots = await request.get('/robots.txt')
   expect(robots.status()).toBe(200)
@@ -114,8 +117,8 @@ test('homepage brand and service remain clear on mobile, desktop, and English pa
   }
   await page.goto('/en')
   await dismissIntroduction(page)
-  await expect(page).toHaveTitle('Wasla Informatika | Website Development in Greater Jakarta')
-  await expect(page.locator('h1')).toHaveText('Website Development in Greater Jakarta')
+  await expect(page).toHaveTitle('Wasla Informatika | Website & Software Development')
+  await expect(page.locator('h1')).toHaveText('Website & Software Development')
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
   expect(new URL(canonical!).pathname).toBe('/en')
   const origin = new URL(canonical!).origin
@@ -141,15 +144,37 @@ test('guide is readable on mobile and its navigation leads to the right service'
   await page.getByRole('link', { name: 'Konsultasikan pembuatan website', exact: true }).click()
   await expect(page).toHaveURL(/\/layanan\/website-development$/)
   await expect(page.locator('h1')).toHaveText('Jasa Pembuatan Website di Jabodetabek')
-  await page.getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
+  await page.locator('.page-intro').getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
   await expect(page.locator('#service')).toHaveValue('Website Development')
   await page.goto('/layanan/it-consultation')
   await dismissIntroduction(page)
-  await page.getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
+  await page.locator('.page-intro').getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
   await expect(page.locator('#service')).toHaveValue('IT Consultation')
   await page.goto('/insights')
   await dismissIntroduction(page)
   await page.getByRole('link', { name: 'Baca cara membuat website', exact: true }).click()
   await expect(page).toHaveURL(/\/cara-membuat-website$/)
   expect(errors).toEqual([])
+})
+
+test('software service is readable, translated, and leads to the software consultation', async ({ page }) => {
+  await mkdir('.local/seo-review', { recursive: true })
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/layanan/custom-software')
+    await dismissIntroduction(page)
+    await expect(page.locator('h1')).toHaveText('Jasa Pembuatan Software Custom di Jabodetabek')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.screenshot({ path: `.local/seo-review/software-${width}.png` })
+  }
+  await page.goto('/en/layanan/custom-software')
+  await dismissIntroduction(page)
+  await expect(page.locator('h1')).toHaveText('Custom Software Development in Greater Jakarta')
+  await expect(page.locator('main')).toContainText('What should you prepare before building software?')
+  await expect(page.locator('main')).toContainText('How much does software development cost and how long does it take?')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/layanan\/custom-software$/)
+  await expect(page.locator('link[hreflang="id-ID"]')).toHaveAttribute('href', /\/layanan\/custom-software$/)
+  await expect(page.locator('main a[href="/en/layanan/website-development"]')).toHaveCount(1)
+  await page.locator('.page-intro .button').click()
+  await expect(page.locator('#service')).toHaveValue('Custom Software')
 })
