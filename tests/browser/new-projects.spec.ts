@@ -1,0 +1,74 @@
+import { test, expect } from '@playwright/test'
+import projects from '../../src/shared/data/website-projects.json' with { type: 'json' }
+import { translate } from '../../src/shared/i18n'
+import { mkdir } from 'node:fs/promises'
+
+for (const width of [1440, 390]) {
+  for (const project of projects) {
+    test(`${project.slug}: detail, mockups and gallery at ${width}px`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const response = await page.goto(`/portofolio/${project.slug}`)
+      expect(response?.status()).toBe(200)
+      await expect(page.locator('h1')).toHaveText(project.title)
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/portofolio/${project.slug}$`))
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`${project.slug}-desktop`))
+      await expect(page.getByRole('link', { name: 'Kunjungi website', exact: true })).toHaveAttribute('href', project.externalLink)
+      await expect(page.locator('.detail-body')).toContainText(project.results)
+      await expect(page.locator('.detail-visual .device-laptop img')).toHaveAttribute('src', new RegExp(`${project.slug}-desktop`))
+      await expect(page.locator('.detail-visual .device-phone img')).toHaveAttribute('src', new RegExp(`${project.slug}-mobile`))
+      const gallery = page.locator('.gallery-grid figure')
+      await expect(gallery).toHaveCount(project.screens.length)
+      for (const [index, screen] of project.screens.entries()) {
+        await expect(gallery.nth(index).locator('figcaption')).toHaveText(screen.caption)
+        await gallery.nth(index).scrollIntoViewIfNeeded()
+        await expect.poll(() => gallery.nth(index).locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      }
+      await page.getByRole('link', { name: /^Perbesar gambar 1:/ }).click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible()
+      await expect.poll(() => dialog.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      await expect(dialog.locator('.gallery-controls p')).toContainText(`1 / ${project.screens.length}`)
+      await page.keyboard.press('ArrowLeft')
+      await expect(dialog.locator('.gallery-controls p')).toContainText(`${project.screens.length} / ${project.screens.length}`)
+      await page.keyboard.press('ArrowRight')
+      await expect(dialog.locator('.gallery-controls p')).toContainText(`1 / ${project.screens.length}`)
+      await page.keyboard.press('Escape')
+      await expect(dialog).not.toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await mkdir('.local/new-project-review', { recursive: true })
+      await page.locator('.detail-visual').scrollIntoViewIfNeeded()
+      await page.screenshot({ path: `.local/new-project-review/${project.slug}-${width}.png` })
+      expect(errors).toEqual([])
+    })
+  }
+}
+
+test('all projects appear in the listing, latest work, English pages and sitemap', async ({ page, request }) => {
+  test.setTimeout(180000)
+  await page.goto('/portofolio')
+  await expect(page.locator('.project-card')).toHaveCount(14)
+  for (const project of projects) await expect(page.locator('.project-card').filter({ has: page.getByRole('heading', { name: project.title, exact: true }) })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Website Komunitas', exact: true }).click()
+  await expect(page.locator('.project-card')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Semua', exact: true }).click()
+  await expect(page.locator('.project-card')).toHaveCount(14)
+  await page.goto('/')
+  await expect(page.locator('.homepage-projects .project-card')).toHaveCount(8)
+  for (const project of projects) await expect(page.locator('.homepage-projects').getByRole('heading', { name: project.title, exact: true })).toHaveCount(1)
+  for (const project of projects) {
+    expect((await page.goto(`/en/portofolio/${project.slug}`))?.status()).toBe(200)
+    await expect(page.locator('h1')).toHaveText(translate(project.title, 'en'))
+    await expect(page.locator('.intro-bottom')).toContainText(translate(project.excerpt, 'en'))
+    await expect(page.locator('.detail-body')).toContainText(translate(project.results, 'en'))
+  }
+  const sitemap = await request.get('/sitemap.xml')
+  expect(sitemap.ok()).toBe(true)
+  const xml = await sitemap.text()
+  for (const project of projects) {
+    expect(xml).toContain(`/portofolio/${project.slug}</loc>`)
+    expect(xml).toContain(`/en/portofolio/${project.slug}</loc>`)
+  }
+})

@@ -1,0 +1,113 @@
+[
+  {
+    "title": "Danau Cipeucang",
+    "slug": "danau-cipeucang",
+    "category": "Company Profile",
+    "excerpt": "Website profil destinasi Danau Cipeucang di Cimuning, dengan informasi kawasan, daya tarik, peta, dan galeri.",
+    "challenge": "Informasi destinasi perlu membantu pengunjung mengenal Danau Cipeucang sekaligus memahami konteks kawasan dan fungsi resapan airnya. Sumber informasi, kondisi kunjungan, dan status visual perlu disampaikan dengan jelas.",
+    "solution": "Profil disusun dalam bagian tentang danau, daya tarik, informasi pengunjung, fasilitas dan peta, galeri, serta sumber rujukan. Navigasi bagian dan akses rute membantu pengunjung menelusuri informasi dari desktop maupun ponsel.",
+    "results": "Halaman profil menyatukan informasi awal destinasi dan tautan rujukan publik. Website menjelaskan bahwa halaman ini bukan situs resmi pengelola; visual generatif ditandai sebagai ilustrasi AI, bukan dokumentasi lokasi.",
+    "externalLink": "https://cipeucang.cimuning.com/",
+    "screens": [
+      { "name": "desktop", "caption": "Beranda profil Danau Cipeucang pada desktop; gambar danau ditandai sebagai ilustrasi AI oleh situs sumber." },
+      { "name": "daya-tarik", "target": "#daya-tarik", "caption": "Bagian daya tarik dan konteks informasi destinasi." },
+      { "name": "galeri", "target": "#galeri", "caption": "Galeri ilustrasi dengan penjelasan sumber dan status visual." },
+      { "name": "mobile", "mobile": true, "caption": "Beranda Danau Cipeucang pada layar ponsel." }
+    ]
+  },
+  {
+    "title": "ARKA — Kasir UMKM Cimuning",
+    "slug": "arka-kasir-umkm",
+    "category": "Landing Page",
+    "excerpt": "Halaman unduhan aplikasi kasir ARKA untuk Android, bagian dari ekosistem digitalisasi UMKM Cimuning.",
+    "challenge": "Pelaku UMKM membutuhkan jalur yang jelas untuk mendapatkan aplikasi ARKA dan memahami langkah pemasangannya di Android. Informasi unduhan perlu mudah ditemukan tanpa mengalihkan perhatian dari tujuan utama halaman.",
+    "solution": "Halaman menempatkan pengenalan ARKA dan tombol unduh APK di bagian utama, dilanjutkan panduan tiga langkah pemasangan dan informasi file. Tautan ke direktori usaha dan E-Modul menghubungkan halaman dengan Cimuning Digital Hub.",
+    "results": "Pengunjung dapat mengenal aplikasi, menemukan unduhan APK, dan membaca panduan pemasangan dari satu halaman responsif. Mockup menampilkan website distribusi ARKA; antarmuka di dalam aplikasi Android tidak termasuk dalam dokumentasi ini.",
+    "externalLink": "https://kasir.cimuning.com/",
+    "screens": [
+      { "name": "desktop", "caption": "Halaman pengenalan ARKA dan akses unduhan APK untuk Android." },
+      { "name": "pemasangan", "text": "Tiga langkah pemasangan", "caption": "Panduan pemasangan ARKA dalam tiga langkah." },
+      { "name": "mobile", "mobile": true, "caption": "Halaman unduh ARKA pada layar ponsel." }
+    ]
+  },
+  {
+    "title": "E-Modul Cimuning Digital Hub",
+    "slug": "e-modul-cimuning",
+    "category": "Aplikasi Web",
+    "excerpt": "Pembaca E-Modul digitalisasi UMKM dan koperasi Cimuning dengan navigasi halaman, pengaturan zoom, dan akses PDF.",
+    "challenge": "Materi pembelajaran digitalisasi UMKM dan koperasi perlu dapat dibaca langsung melalui browser. Pembaca membutuhkan cara berpindah halaman dan menyesuaikan ukuran tampilan tanpa harus mengunduh dokumen terlebih dahulu.",
+    "solution": "Website menyediakan pembaca PDF dengan nomor halaman, tombol sebelumnya dan berikutnya, zoom, mode pas, layar penuh, serta tautan membuka dan mengunduh PDF. Sampul Modul Smart Society dan isi materi ditampilkan dalam ruang baca khusus.",
+    "results": "E-Modul 56 halaman dapat ditelusuri melalui antarmuka pembaca di desktop dan ponsel. Dokumentasi memperlihatkan sampul, halaman isi, serta kontrol pembacaan yang tersedia pada website.",
+    "externalLink": "https://modul.cimuning.com/",
+    "screens": [
+      { "name": "desktop", "caption": "Sampul Modul Smart Society dalam pembaca PDF desktop." },
+      { "name": "isi", "pageNumber": 5, "caption": "Halaman isi E-Modul dan kontrol perpindahan halaman." },
+      { "name": "materi", "pageNumber": 12, "caption": "Materi pembelajaran dalam pembaca E-Modul." },
+      { "name": "mobile", "mobile": true, "caption": "Pembaca E-Modul pada layar ponsel." }
+    ]
+  },
+  {
+    "title": "Profil RW 024 Cimuning",
+    "slug": "rw-024-cimuning",
+    "category": "Website Komunitas",
+    "excerpt": "Website profil lingkungan RW 024 Cimuning dengan struktur pengurus, panduan layanan, fasilitas, galeri, dan kontak.",
+    "challenge": "Informasi lingkungan, pengurus, dan layanan warga perlu tersusun dalam satu profil yang mudah ditelusuri. Rancangan juga perlu memberi ruang untuk panduan administrasi, fasilitas bersama, dan dokumentasi kegiatan.",
+    "solution": "Navigasi menghubungkan beranda, profil, pengurus, panduan, fasilitas, galeri, dan kontak. Struktur pengurus serta daftar RT disajikan terpisah dari panduan layanan, dengan galeri berkategori dan formulir penyusunan pesan WhatsApp.",
+    "results": "Rancangan website menyediakan struktur informasi untuk profil RW 024. Situs sumber menandai seluruh konten sebagai data demo; angka penduduk, nama, fasilitas, serta kontak pada mockup merupakan contoh rancangan dan bukan data warga yang diverifikasi.",
+    "externalLink": "https://rw24.cimuning.com/",
+    "screens": [
+      { "name": "desktop", "caption": "Beranda RW 024; situs sumber menandai kontennya sebagai data demo." },
+      { "name": "pengurus", "target": "#pengurus", "caption": "Struktur pengurus dan daftar RT dalam rancangan profil RW 024; data demo." },
+      { "name": "galeri", "target": "#galeri", "caption": "Galeri lingkungan dengan filter kegiatan; konten contoh dari situs sumber." },
+      { "name": "mobile", "mobile": true, "caption": "Rancangan beranda RW 024 pada ponsel; data demo." }
+    ]
+  },
+  {
+    "title": "Profil RW 007 Cimuning",
+    "slug": "rw-007-cimuning",
+    "category": "Website Komunitas",
+    "excerpt": "Website komunitas RW 007 Cimuning untuk memperkenalkan wilayah, pengurus, layanan lingkungan, dan kegiatan warga.",
+    "challenge": "Profil lingkungan perlu mempertemukan informasi wilayah dengan kebutuhan praktis warga, seperti mengenal pengurus, menyiapkan dokumen, dan menemukan jalur komunikasi. Informasi tersebut perlu terbaca pada layar kecil maupun besar.",
+    "solution": "Website menyusun profil wilayah, pengurus dan RT, panduan layanan, fasilitas dan lokasi, galeri, serta kontak dalam satu alur. Filter galeri membantu penelusuran kegiatan; formulir kontak menyiapkan pesan untuk dilanjutkan melalui WhatsApp.",
+    "results": "Rancangan profil RW 007 memperlihatkan alur penelusuran informasi dan kontak lingkungan. Konten identitas, statistik, fasilitas, kegiatan, dan kontak pada situs diperlakukan sebagai data contoh rancangan, bukan informasi resmi yang telah diverifikasi.",
+    "externalLink": "https://rw7.cimuning.com/",
+    "screens": [
+      { "name": "desktop", "caption": "Beranda rancangan profil RW 007 Cimuning; konten contoh." },
+      { "name": "panduan", "target": "#panduan", "caption": "Panduan layanan administrasi dan kebutuhan warga pada rancangan RW 007." },
+      { "name": "galeri", "target": "#galeri", "caption": "Galeri kegiatan warga dengan pilihan kategori; konten contoh dari situs sumber." },
+      { "name": "mobile", "mobile": true, "caption": "Rancangan profil RW 007 pada layar ponsel; konten contoh." }
+    ]
+  },
+  {
+    "title": "Surat Pengantar Digital Cimuning",
+    "slug": "surat-pengantar-digital-cimuning",
+    "category": "Aplikasi Web",
+    "excerpt": "Platform surat pengantar digital untuk warga RT 01–04 / RW 019 Cimuning, dengan pengenalan layanan dan panduan pengajuan.",
+    "challenge": "Warga membutuhkan penjelasan mengenai jenis surat, persyaratan, dan urutan pengajuan sebelum masuk ke layanan administrasi. Akses warga, pengurus, dan administrator juga perlu dipisahkan agar tujuan setiap pengguna jelas.",
+    "solution": "Halaman publik memperkenalkan pilihan surat, panduan bertahap, pendaftaran warga, dan akses akun. Penjelasan layanan menguraikan pengiriman berkas, pemeriksaan RT hingga RW, serta pemantauan status. Panduan cepat membantu pengguna baru mengenali alurnya.",
+    "results": "Website menyediakan pintu masuk dan panduan layanan surat pengantar digital untuk wilayah yang dicantumkan pada situs. Galeri mendokumentasikan halaman publik dan akses warga; proses pemeriksaan, data pribadi, serta dashboard setelah login tidak ditampilkan.",
+    "externalLink": "https://spdcimuning.wuaze.com/",
+    "screens": [
+      { "name": "desktop", "caption": "Beranda Surat Pengantar Digital Cimuning setelah panduan awal ditutup." },
+      { "name": "layanan", "path": "/layanan", "caption": "Halaman pilihan layanan surat pengantar digital." },
+      { "name": "panduan", "path": "/panduan", "caption": "Panduan publik untuk menyiapkan dan mengajukan surat." },
+      { "name": "login", "path": "/warga/login", "caption": "Halaman masuk warga tanpa data akun pribadi." },
+      { "name": "mobile", "mobile": true, "caption": "Beranda Surat Pengantar Digital pada layar ponsel." }
+    ]
+  },
+  {
+    "title": "DH Operation Command Center",
+    "slug": "dh-operation-command-center",
+    "category": "Aplikasi Web",
+    "excerpt": "Portal akses DH OCC untuk sistem penugasan operator dan pengecekan harian operasional site.",
+    "challenge": "Sistem operasional site membutuhkan pintu masuk yang menjelaskan tujuan aplikasi dan memberi akses akun secara terarah. Halaman pengenalan perlu menyampaikan konteks penugasan operator tanpa membuka informasi operasional internal.",
+    "solution": "Halaman login memadukan visual operasional dengan formulir username dan password, tautan pemulihan akun, serta arahan menghubungi administrator site. Pengenalan aplikasi menyebut Line Up, Mine Dispatch, dan bukti FTW sebagai konteks pengelolaan operasional.",
+    "results": "Portal menyediakan halaman masuk dan pemulihan akses yang dapat dibuka secara publik. Mockup hanya menampilkan halaman publik tersebut pada desktop dan ponsel; fitur dashboard dan data operasional setelah login tidak diperlihatkan atau diklaim telah diuji.",
+    "externalLink": "https://dhocc.vercel.app/login",
+    "screens": [
+      { "name": "desktop", "caption": "Halaman login DH OCC dengan pengenalan sistem penugasan operator." },
+      { "name": "pemulihan", "path": "/forgot-password", "caption": "Halaman pemulihan akses DH OCC tanpa mengirim permintaan reset." },
+      { "name": "mobile", "mobile": true, "caption": "Halaman login DH OCC pada layar ponsel; dashboard memerlukan akun." }
+    ]
+  }
+]

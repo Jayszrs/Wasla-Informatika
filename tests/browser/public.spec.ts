@@ -17,7 +17,7 @@ test('all public routes, metadata, portfolio filters, FAQ and service conversion
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   for (const [path, heading] of [
-    ['/', 'Software House'], ['/layanan', 'Layanan'], ['/layanan/website-development', 'Jasa Pembuatan Website di Jabodetabek'],
+    ['/', 'Jasa Pembuatan Website di Jabodetabek'], ['/layanan', 'Layanan'], ['/layanan/website-development', 'Jasa Pembuatan Website di Jabodetabek'],
     ['/portofolio', 'Project'], ['/portofolio/catatan-mengaji-bani-saleh', 'Catatan Mengaji'],
     ['/insights', 'Artikel'], ['/insights/website-atau-aplikasi-web', 'Website atau aplikasi'],
     ['/tentang-kami', 'Tentang Wasla'], ['/kontak', 'Mari terhubung.'], ['/privasi', 'Informasi Anda,'],
@@ -31,9 +31,9 @@ test('all public routes, metadata, portfolio filters, FAQ and service conversion
   await page.goto('/portofolio')
   await page.getByRole('button', { name: 'E-Katalog', exact: true }).click()
   await expect(page.locator('.project-card')).toHaveCount(1)
-  await expect(page.getByRole('status')).toContainText('1 project')
+  await expect(page.locator('#website-portfolio').getByRole('status')).toContainText('1 project')
   await page.getByRole('button', { name: 'Semua', exact: true }).click()
-  await expect(page.locator('.project-card')).toHaveCount(7)
+  await expect(page.locator('.project-card')).toHaveCount(14)
   await expect(page.locator('.concept-tag')).toHaveCount(0)
   await page.goto('/insights')
   await page.getByRole('button', { name: 'Teknologi', exact: true }).click()
@@ -53,7 +53,7 @@ test('all public routes, metadata, portfolio filters, FAQ and service conversion
   await summary.focus(); await page.keyboard.press('Enter')
   await expect(summary.locator('..')).not.toHaveAttribute('open')
   await page.goto('/layanan/website-development')
-  await page.getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
+  await page.locator('.page-intro').getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
   await expect(page.locator('#service')).toHaveValue('Website Development')
   await page.goto('/layanan/tidak-ada')
   await expect(page.locator('h1')).toContainText('belum ditemukan')
@@ -177,11 +177,13 @@ test('contact validation, persistence and server protections', async ({ page, re
   } finally { await admin.dispose() }
 })
 
-test('seven real project destinations and four WhatsApp recipient summaries', async ({ page, request }) => {
+test('fourteen project destinations and four WhatsApp recipient summaries', async ({ page, request }) => {
   await resetTestRateLimit()
   const expectedProjects = [
     'https://ngajiyuk.sdilbanisalehsetu.com/', 'https://ipnubekasi.my.id/', 'https://www.batualamsupplier.com/',
     'https://www.fazmastone.com/', 'https://cimuning.com/', 'https://mahamerubaja.vercel.app/', 'https://sitpermatahati.up.railway.app/',
+    'https://cipeucang.cimuning.com/', 'https://kasir.cimuning.com/', 'https://modul.cimuning.com/',
+    'https://rw24.cimuning.com/', 'https://rw7.cimuning.com/', 'https://spdcimuning.wuaze.com/', 'https://dhocc.vercel.app/login',
   ]
   await page.goto('/portofolio')
   const live = await page.locator('.project-live').evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href))

@@ -1,0 +1,272 @@
+[
+  {
+    "project": "arka-kasir-umkm",
+    "name": "desktop",
+    "sourceURL": "https://kasir.cimuning.com/",
+    "url": "/images/projects/new/arka-kasir-umkm-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman pengenalan ARKA dan akses unduhan APK untuk Android.",
+    "capturedAt": "2026-11-15T11:55:58.155Z"
+  },
+  {
+    "project": "arka-kasir-umkm",
+    "name": "pemasangan",
+    "sourceURL": "https://kasir.cimuning.com/",
+    "url": "/images/projects/new/arka-kasir-umkm-pemasangan.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Panduan pemasangan ARKA dalam tiga langkah.",
+    "capturedAt": "2026-11-15T11:55:58.557Z"
+  },
+  {
+    "project": "arka-kasir-umkm",
+    "name": "mobile",
+    "sourceURL": "https://kasir.cimuning.com/",
+    "url": "/images/projects/new/arka-kasir-umkm-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Halaman unduh ARKA pada layar ponsel.",
+    "capturedAt": "2026-11-15T11:55:58.750Z"
+  },
+  {
+    "project": "danau-cipeucang",
+    "name": "desktop",
+    "sourceURL": "https://cipeucang.cimuning.com/",
+    "url": "/images/projects/new/danau-cipeucang-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda profil Danau Cipeucang pada desktop; gambar danau ditandai sebagai ilustrasi AI oleh situs sumber.",
+    "capturedAt": "2026-11-15T11:56:01.158Z"
+  },
+  {
+    "project": "danau-cipeucang",
+    "name": "daya-tarik",
+    "sourceURL": "https://cipeucang.cimuning.com/",
+    "url": "/images/projects/new/danau-cipeucang-daya-tarik.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Bagian daya tarik dan konteks informasi destinasi.",
+    "capturedAt": "2026-11-15T11:56:01.578Z"
+  },
+  {
+    "project": "danau-cipeucang",
+    "name": "galeri",
+    "sourceURL": "https://cipeucang.cimuning.com/",
+    "url": "/images/projects/new/danau-cipeucang-galeri.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Galeri ilustrasi dengan penjelasan sumber dan status visual.",
+    "capturedAt": "2026-11-15T11:56:10.906Z"
+  },
+  {
+    "project": "danau-cipeucang",
+    "name": "mobile",
+    "sourceURL": "https://cipeucang.cimuning.com/",
+    "url": "/images/projects/new/danau-cipeucang-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Beranda Danau Cipeucang pada layar ponsel.",
+    "capturedAt": "2026-11-15T11:56:11.283Z"
+  },
+  {
+    "project": "rw-024-cimuning",
+    "name": "desktop",
+    "sourceURL": "https://rw24.cimuning.com/",
+    "url": "/images/projects/new/rw-024-cimuning-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda RW 024; situs sumber menandai kontennya sebagai data demo.",
+    "capturedAt": "2026-11-15T11:56:13.128Z"
+  },
+  {
+    "project": "rw-024-cimuning",
+    "name": "pengurus",
+    "sourceURL": "https://rw24.cimuning.com/",
+    "url": "/images/projects/new/rw-024-cimuning-pengurus.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Struktur pengurus dan daftar RT dalam rancangan profil RW 024; data demo.",
+    "capturedAt": "2026-11-15T11:56:13.774Z"
+  },
+  {
+    "project": "rw-024-cimuning",
+    "name": "galeri",
+    "sourceURL": "https://rw24.cimuning.com/",
+    "url": "/images/projects/new/rw-024-cimuning-galeri.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Galeri lingkungan dengan filter kegiatan; konten contoh dari situs sumber.",
+    "capturedAt": "2026-11-15T11:56:34.327Z"
+  },
+  {
+    "project": "rw-024-cimuning",
+    "name": "mobile",
+    "sourceURL": "https://rw24.cimuning.com/",
+    "url": "/images/projects/new/rw-024-cimuning-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Rancangan beranda RW 024 pada ponsel; data demo.",
+    "capturedAt": "2026-11-15T11:56:35.227Z"
+  },
+  {
+    "project": "e-modul-cimuning",
+    "name": "desktop",
+    "sourceURL": "https://modul.cimuning.com/",
+    "url": "/images/projects/new/e-modul-cimuning-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Sampul Modul Smart Society dalam pembaca PDF desktop.",
+    "capturedAt": "2026-11-15T11:59:02.319Z"
+  },
+  {
+    "project": "e-modul-cimuning",
+    "name": "isi",
+    "sourceURL": "https://modul.cimuning.com/?halaman=4",
+    "url": "/images/projects/new/e-modul-cimuning-isi.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman isi E-Modul dan kontrol perpindahan halaman.",
+    "capturedAt": "2026-11-15T11:59:04.160Z"
+  },
+  {
+    "project": "rw-007-cimuning",
+    "name": "desktop",
+    "sourceURL": "https://rw7.cimuning.com/",
+    "url": "/images/projects/new/rw-007-cimuning-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda rancangan profil RW 007 Cimuning; konten contoh.",
+    "capturedAt": "2026-11-15T11:58:33.436Z"
+  },
+  {
+    "project": "rw-007-cimuning",
+    "name": "panduan",
+    "sourceURL": "https://rw7.cimuning.com/",
+    "url": "/images/projects/new/rw-007-cimuning-panduan.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Panduan layanan administrasi dan kebutuhan warga pada rancangan RW 007.",
+    "capturedAt": "2026-11-15T11:58:34.497Z"
+  },
+  {
+    "project": "rw-007-cimuning",
+    "name": "galeri",
+    "sourceURL": "https://rw7.cimuning.com/",
+    "url": "/images/projects/new/rw-007-cimuning-galeri.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Galeri kegiatan warga dengan pilihan kategori; konten contoh dari situs sumber.",
+    "capturedAt": "2026-11-15T11:59:14.222Z"
+  },
+  {
+    "project": "rw-007-cimuning",
+    "name": "mobile",
+    "sourceURL": "https://rw7.cimuning.com/",
+    "url": "/images/projects/new/rw-007-cimuning-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Rancangan profil RW 007 pada layar ponsel; konten contoh.",
+    "capturedAt": "2026-11-15T11:59:14.876Z"
+  },
+  {
+    "project": "e-modul-cimuning",
+    "name": "materi",
+    "sourceURL": "https://modul.cimuning.com/?halaman=12",
+    "url": "/images/projects/new/e-modul-cimuning-materi.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Materi pembelajaran dalam pembaca E-Modul.",
+    "capturedAt": "2026-11-15T11:59:38.983Z"
+  },
+  {
+    "project": "e-modul-cimuning",
+    "name": "mobile",
+    "sourceURL": "https://modul.cimuning.com/",
+    "url": "/images/projects/new/e-modul-cimuning-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Pembaca E-Modul pada layar ponsel.",
+    "capturedAt": "2026-11-15T12:00:15.979Z"
+  },
+  {
+    "project": "dh-operation-command-center",
+    "name": "desktop",
+    "sourceURL": "https://dhocc.vercel.app/login",
+    "url": "/images/projects/new/dh-operation-command-center-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman login DH OCC dengan pengenalan sistem penugasan operator.",
+    "capturedAt": "2026-11-15T12:00:18.032Z"
+  },
+  {
+    "project": "dh-operation-command-center",
+    "name": "pemulihan",
+    "sourceURL": "https://dhocc.vercel.app/forgot-password",
+    "url": "/images/projects/new/dh-operation-command-center-pemulihan.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman pemulihan akses DH OCC tanpa mengirim permintaan reset.",
+    "capturedAt": "2026-11-15T12:00:19.141Z"
+  },
+  {
+    "project": "dh-operation-command-center",
+    "name": "mobile",
+    "sourceURL": "https://dhocc.vercel.app/login",
+    "url": "/images/projects/new/dh-operation-command-center-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Halaman login DH OCC pada layar ponsel; dashboard memerlukan akun.",
+    "capturedAt": "2026-11-15T12:00:19.942Z"
+  },
+  {
+    "project": "surat-pengantar-digital-cimuning",
+    "name": "desktop",
+    "sourceURL": "https://spdcimuning.wuaze.com/?i=1",
+    "url": "/images/projects/new/surat-pengantar-digital-cimuning-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda Surat Pengantar Digital Cimuning setelah panduan awal ditutup.",
+    "capturedAt": "2026-11-15T12:01:50.120Z"
+  },
+  {
+    "project": "surat-pengantar-digital-cimuning",
+    "name": "layanan",
+    "sourceURL": "https://spdcimuning.wuaze.com/layanan",
+    "url": "/images/projects/new/surat-pengantar-digital-cimuning-layanan.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman pilihan layanan surat pengantar digital.",
+    "capturedAt": "2026-11-15T12:01:52.562Z"
+  },
+  {
+    "project": "surat-pengantar-digital-cimuning",
+    "name": "panduan",
+    "sourceURL": "https://spdcimuning.wuaze.com/panduan",
+    "url": "/images/projects/new/surat-pengantar-digital-cimuning-panduan.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Panduan publik untuk menyiapkan dan mengajukan surat.",
+    "capturedAt": "2026-11-15T12:01:54.241Z"
+  },
+  {
+    "project": "surat-pengantar-digital-cimuning",
+    "name": "login",
+    "sourceURL": "https://spdcimuning.wuaze.com/warga/login",
+    "url": "/images/projects/new/surat-pengantar-digital-cimuning-login.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman masuk warga tanpa data akun pribadi.",
+    "capturedAt": "2026-11-15T12:01:55.896Z"
+  },
+  {
+    "project": "surat-pengantar-digital-cimuning",
+    "name": "mobile",
+    "sourceURL": "https://spdcimuning.wuaze.com/",
+    "url": "/images/projects/new/surat-pengantar-digital-cimuning-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Beranda Surat Pengantar Digital pada layar ponsel.",
+    "capturedAt": "2026-11-15T12:01:57.410Z"
+  }
+]

@@ -17,6 +17,8 @@
     "setup:env": "node scripts/setup-env.mjs",
     "seed": "tsx scripts/setup-studio.ts",
     "db:video-gallery": "tsx scripts/seed-video-library.ts",
+    "db:projects": "tsx scripts/add-new-projects.ts",
+    "capture:projects": "node scripts/capture-new-projects.mjs",
     "test": "tsx --test tests/unit.test.ts tests/video-media.test.ts",
     "test:e2e": "playwright test",
     "db:import-legacy": "tsx scripts/migrate-studio.ts"

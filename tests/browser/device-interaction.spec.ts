@@ -1,11 +1,13 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
 
 async function dragDevice(page: Page, stage: Locator) {
+  await stage.hover()
   const bounds = await stage.boundingBox()
   if (!bounds) throw Error('Device preview unavailable')
   await page.mouse.move(bounds.x + bounds.width * .45, bounds.y + bounds.height * .45)
   await page.mouse.down()
   await page.mouse.move(bounds.x + bounds.width * .7, bounds.y + bounds.height * .58, { steps: 12 })
+  await expect(stage).toHaveAttribute('data-device-dragging', 'true')
   await page.mouse.up()
 }
 

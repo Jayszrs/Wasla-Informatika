@@ -1,6 +1,7 @@
 import { englishCopy } from './english-copy'
 import { englishReading } from './english-reading'
-Object.assign(englishCopy, englishReading)
+import { englishProjects } from './english-projects'
+Object.assign(englishCopy, englishReading, englishProjects)
 export type Locale = 'id' | 'en'
 
 export function withoutLocale(path: string) {

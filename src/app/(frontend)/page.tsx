@@ -24,7 +24,7 @@ export default async function Home() {
   const locale = await getLocale()
   const url = `${siteURL()}${localizedPath('/', locale)}`
   const [settings, services, projects, testimonials, team, videos] = await Promise.all([getSettings(), getServices(), getProjects(), getTestimonials(), getTeam(), getVideoLibrary()])
-  const featured = projects.docs.filter(p => p.featured).slice(0, 8)
+  const featured = projects.docs.filter(p => p.featured).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id).slice(0, 8)
   const contacts = teamContacts(team.docs)
   const selectedServices = ['website-development', 'web-application', 'ui-ux-design', 'photography', 'video-editing', 'creative-editing'].map(slug => services.docs.find(s => s.slug === slug)).filter(s => s !== undefined)
   const heroImage = settings.heroImage

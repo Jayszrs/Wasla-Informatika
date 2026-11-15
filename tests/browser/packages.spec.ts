@@ -28,7 +28,7 @@ test('six approved packages form three columns and reach the correct consultatio
   await page.goto('/')
   await expect(page.locator('.website-packages .package-card')).toHaveCount(6)
   const projects = page.locator('.homepage-projects .project-card')
-  await expect(projects).toHaveCount(7)
+  await expect(projects).toHaveCount(8)
   for (const card of await projects.all()) {
     await expect(card.getByRole('link', { name: 'Lihat project', exact: true })).toHaveAttribute('href', /^\/portofolio\/.+/)
     await expect(card.getByRole('link', { name: /Buka website/ })).toHaveAttribute('href', /^https:\/\//)
