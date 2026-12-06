@@ -3,7 +3,12 @@ import { getLocale } from './locale'
 import { localizedPath, translate } from '@/shared/i18n'
 export const siteURL = () => new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wasla.my.id').origin
 export const serviceAreas = ['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi']
-export const seoContentUpdatedAt = '2026-11-15'
+export const seoContentUpdatedAt = '2026-12-06'
+export const bekasiWebsiteSEO = {
+  title: 'Jasa Pembuatan Website Bekasi',
+  description: 'Pembuatan website company profile, landing page, dan katalog untuk bisnis serta organisasi di Kota dan Kabupaten Bekasi. Lihat contoh project dan paket Wasla.',
+  path: '/jasa-pembuatan-website-bekasi',
+}
 export const homeSEO = {
   title: 'Jasa Pembuatan Website & Software',
   description: 'Jasa pembuatan website dan software custom untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Konsultasikan kebutuhan Anda bersama Wasla Informatika.',

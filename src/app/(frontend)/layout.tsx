@@ -46,7 +46,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const [settings, nav, team, services] = await Promise.all([getSettings(), getNavigation(), getTeam(), getServices()])
   const contacts = teamContacts(team.docs)
   const publicLinks = nav.links?.filter(l => l.enabled && validPublicLink(l.href)) || []
-  const footerServices = [['website-development', 'Jasa Pembuatan Website'], ['custom-software', 'Jasa Pembuatan Software'], ['it-consultation', 'Jasa IT Consultant'], ['web-application', 'Pembuatan Aplikasi'], ['ui-ux-design', 'Desain UI/UX'], ['photography', 'Fotografi Wedding & Wisuda'], ['video-editing', 'Video Editing'], ['creative-editing', 'Desain Grafis & Photo Editing']].filter(([slug]) => services.docs.some(service => service.slug === slug))
+  const footerServices = [['website-development', 'Jasa Pembuatan Website'], ['custom-software', 'Jasa Pembuatan Software'], ['network-cyber-security', 'Network & Cyber Security'], ['it-consultation', 'Jasa IT Consultant'], ['web-application', 'Pembuatan Aplikasi'], ['ui-ux-design', 'Desain UI/UX'], ['photography', 'Fotografi Wedding & Wisuda'], ['video-editing', 'Video Editing'], ['creative-editing', 'Desain Grafis & Photo Editing']].filter(([slug]) => services.docs.some(service => service.slug === slug))
   return <html lang={locale} className={poppins.variable} id="top"><body><LocaleProvider locale={locale}>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
       { '@type': 'Organization', '@id': `${siteURL()}/#organization`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, description: translate(homeSEO.description, locale),

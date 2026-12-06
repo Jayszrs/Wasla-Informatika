@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test'
+import { dismissIntroduction } from './helpers/introduction'
 
 test('provided LinkedIn profiles remain independently clickable on both card faces', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    await dismissIntroduction(page)
     for (const [name, profile] of [
       ['Jaelani Surya Saputra', 'jayszrs'],
       ['Al Hafiz Taufikur Rohman', 'alhafiztaufikurrohman'],
@@ -16,7 +18,7 @@ test('provided LinkedIn profiles remain independently clickable on both card fac
         await expect(link).toHaveAttribute('href', `https://www.linkedin.com/in/${profile}/`)
         await expect(link).toHaveAttribute('target', '_blank')
         await link.scrollIntoViewIfNeeded()
-        expect(await link.evaluate(el => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') === el })).toBe(true)
+        await expect.poll(() => link.evaluate(el => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') === el })).toBe(true)
         await link.evaluate(el => el.addEventListener('click', event => event.preventDefault(), { once: true }))
         await link.click()
       }

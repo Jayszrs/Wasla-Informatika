@@ -62,6 +62,10 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
   expect(sitemap.status()).toBe(200)
   const xml = await sitemap.text()
   for (const path of ['/cara-membuat-website', '/layanan/website-development', '/layanan/it-consultation', '/layanan/custom-software', '/en/layanan/custom-software']) expect(xml).toContain(`${path}</loc>`)
+  for (const path of ['/jasa-pembuatan-website-bekasi', '/layanan/network-cyber-security', '/tentang-kami/subandri']) {
+    expect(xml).toContain(`${path}</loc>`)
+    expect(xml).toContain(`/en${path}</loc>`)
+  }
   expect(xml).not.toMatch(/\/admin|\/preview/)
   const robots = await request.get('/robots.txt')
   expect(robots.status()).toBe(200)
@@ -96,6 +100,40 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
   const png = await logo.body()
   expect(png.readUInt32BE(16)).toBe(512)
   expect(png.readUInt32BE(20)).toBe(512)
+})
+
+test('Bekasi landing page exposes local examples and metadata in rendered HTML', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, javaScriptEnabled: false })
+  try {
+    const page = await context.newPage()
+    for (const [prefix, heading] of [['', 'Jasa Pembuatan Website Bekasi'], ['/en', 'Website Development in Bekasi']]) {
+      const path = `${prefix}/jasa-pembuatan-website-bekasi`
+      expect((await page.goto(path))?.status()).toBe(200)
+      await expect(page.locator('h1')).toHaveText(heading)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`))
+      await expect(page.locator('link[hreflang="en-US"]')).toHaveAttribute('href', /\/en\/jasa-pembuatan-website-bekasi$/)
+      await expect(page.locator(`main a[href="${prefix}/portofolio/sit-permata-hati-bekasi"]`)).toBeVisible()
+      const graphs = await page.locator('script[type="application/ld+json"]').allTextContents()
+      const service = graphs.flatMap(text => JSON.parse(text)['@graph'] || []).find(node => node['@type'] === 'Service')
+      expect(service.areaServed.map((area: { name: string }) => area.name)).toEqual(['Kota Bekasi', 'Kabupaten Bekasi'])
+    }
+  } finally { await context.close() }
+})
+
+test('cyber security consultation, portfolio and profile link to the published offer', async ({ page }) => {
+  await page.goto('/layanan/network-cyber-security')
+  await dismissIntroduction(page)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jasa Network & Cyber Security')
+  await expect(page.locator('.detail-body')).toContainText('Firewall, VPN, dan kontrol akses')
+  await page.locator('.page-intro').getByRole('link', { name: 'Diskusikan kebutuhan', exact: true }).click()
+  await expect(page.locator('#service')).toHaveValue('Network & Cyber Security')
+  await page.goto('/portofolio')
+  await dismissIntroduction(page)
+  await page.getByRole('link', { name: 'Lihat pengalaman & kontak' }).click()
+  await expect(page).toHaveURL(/\/tentang-kami\/subandri$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Subandri')
+  await expect(page.locator('main')).toContainText('CCNA Security, NSE 1, NSE 2, dan CSA')
+  await expect(page.getByRole('link', { name: 'Lihat layanan Network & Cyber Security' })).toHaveAttribute('href', '/layanan/network-cyber-security')
 })
 
 test('homepage brand and service remain clear on mobile, desktop, and English pages', async ({ page }) => {

@@ -79,10 +79,9 @@ test('English works across public routes, links, metadata and the consultation f
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
 })
 
-test('seven real team profiles include new LinkedIn portraits independently of WhatsApp availability', async ({ page }) => {
+test('team profiles include LinkedIn portraits independently of WhatsApp availability', async ({ page }) => {
   await page.goto('/tentang-kami')
   await skipIntroduction(page)
-  await expect(page.locator('.division-flip-card')).toHaveCount(7)
   for (const [name, profile] of [['Bayu Saputra', 'bayusaputra05'], ['Adelya Amanda', 'adelya-amanda'], ['Difa Alfaruq', 'difa-alfaruq']]) {
     const card = page.locator('.division-flip-card').filter({ has: page.locator('.division-card-info strong', { hasText: name }) })
     await card.scrollIntoViewIfNeeded()

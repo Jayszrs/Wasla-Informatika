@@ -1,6 +1,6 @@
 import { ServerTranslation } from '@/frontend/components/server-translation'
 import { notFound } from 'next/navigation'
-import { serviceBySlug } from '@/backend/cms'
+import { getTeam, serviceBySlug } from '@/backend/cms'
 import { PageIntro, Content, CTA, ButtonLink } from '@/frontend/components/ui'
 import { ServiceScene } from '@/frontend/components/service-scene'
 import { localizedPageMeta, serviceSEO, serviceAreas, siteURL } from '@/frontend/lib/seo'
@@ -9,13 +9,16 @@ import Link from 'next/link'
 import { seoImageSource } from '@/shared/media'
 import { getLocale } from '@/frontend/lib/locale'
 import { localizedPath, translate } from '@/shared/i18n'
+import { networkSecuritySlug, subandri, subandriPath } from '@/shared/network-security'
 type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props) { const { slug } = await params; const s = await serviceBySlug(slug); return s ? localizedPageMeta(s.seo?.title || serviceSEO[s.slug]?.title || s.title, s.seo?.description || serviceSEO[s.slug]?.description || s.excerpt, `/layanan/${s.slug}`, seoImageSource(s.seo?.image)) : {} }
 export default async function Page({ params }: Props) {
   const locale = await getLocale()
   const service = await serviceBySlug((await params).slug); if (!service) notFound()
   const focus = serviceSEO[service.slug]
-  const title = focus?.title || service.title
+  const isNetworkSecurity = service.slug === networkSecuritySlug
+  const specialist = isNetworkSecurity && (await getTeam()).docs.find(person => person.name.trim().toLowerCase() === subandri.name.toLowerCase())
+  const title = focus?.title || (isNetworkSecurity ? 'Jasa Network & Cyber Security' : service.title)
   const url = `${siteURL()}${localizedPath(`/layanan/${service.slug}`, locale)}`
   return <ServerTranslation>{<>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
@@ -35,6 +38,7 @@ export default async function Page({ params }: Props) {
           <p>Landing page cocok untuk satu penawaran atau kampanye. Website company profile membantu calon pelanggan mengenal layanan dan menghubungi bisnis Anda. Jika staf perlu memperbarui konten sendiri, kita bisa membahas CMS; jika ada proses operasional khusus, pertimbangkan aplikasi web.</p>
           <p>Siapkan tujuan website, target pengguna, daftar halaman, materi tulisan dan foto, serta kebutuhan formulir atau integrasi. Alur kerja mencakup pembahasan kebutuhan, desain, pengembangan, pengujian, dan persiapan peluncuran. Jadwal, revisi, pengelolaan domain, hosting, serta pemeliharaan ditetapkan dalam penawaran.</p>
           <p>Lihat <Link href="/paket-website">paket dan harga pembuatan website</Link>, <Link href="/portofolio">contoh project Wasla</Link>, atau baca <Link href="/cara-membuat-website">panduan cara membuat website</Link> sebelum konsultasi.</p>
+          <p><Link href="/jasa-pembuatan-website-bekasi">Jasa pembuatan website Bekasi dan contoh project lokal</Link></p>
           <p>Untuk kebutuhan proses internal dan integrasi data, pelajari <Link href="/layanan/custom-software">jasa pembuatan software</Link>.</p>
         </> : service.slug === 'custom-software' ? <>
           <p>Software custom dirancang ketika proses bisnis membutuhkan alur yang lebih khusus daripada website informasi. Contohnya pencatatan transaksi dan stok, penugasan tim, persetujuan dokumen, dashboard operasional, atau pertukaran data antarsistem. Fitur dan platform dipilih dari kebutuhan pengguna, bukan dari daftar teknologi semata.</p>
@@ -55,6 +59,11 @@ export default async function Page({ params }: Props) {
         <p>Kami menerima kebutuhan project dari seluruh Jabodetabek. Sampaikan lokasi bisnis, target pengguna, dan ruang lingkup pekerjaan saat konsultasi agar cara koordinasi serta kebutuhan pertemuan dapat disepakati bersama.</p>
       </section>}
       {!!service.deliverables?.length && <section><h2>Ruang lingkup yang bisa dibahas.</h2><ul className="deliverables">{service.deliverables.map(d => <li key={d.id}>{d.item}</li>)}</ul><p>Rincian hasil kerja disepakati sesuai konteks dan kebutuhan proyek.</p></section>}
+      {specialist && <section className="prose">
+        <h2><Link href={subandriPath}>{specialist.name}</Link></h2>
+        <p>{specialist.biography}</p>
+        <Link href={subandriPath}>Lihat pengalaman & kontak</Link>
+      </section>}
     </div></div></section><CTA title="Mari temukan bentuk solusi Anda."/>
   </>}</ServerTranslation>
 }

@@ -47,6 +47,7 @@ export default async function Page() {
           <p>Website builder menyediakan editor visual dan hosting dalam satu layanan. CMS membantu Anda mengatur halaman dan artikel dengan tema atau plugin. Pengembangan khusus memberi ruang untuk alur kerja dan integrasi yang lebih spesifik, tetapi membutuhkan pemeliharaan kode.</p>
           <p>Buat sendiri masuk akal jika kebutuhan sederhana dan Anda punya waktu mempelajari alatnya. Pertimbangkan jasa pembuatan website jika butuh bantuan menyusun konten, desain, pengembangan, atau integrasi. Sebelum memilih, cek biaya perpanjangan, akses pengelola, kemampuan ekspor data, dan siapa yang menangani pembaruan.</p>
           <p>Jika belum yakin dengan pilihan teknologi, Anda dapat membahasnya melalui <Link href="/layanan/it-consultation">jasa IT consultant</Link>.</p>
+          <p><Link href="/jasa-pembuatan-website-bekasi">Jasa pembuatan website Bekasi dan contoh project lokal</Link></p>
         </section>
         <section id="domain"><h2>3. Siapkan domain, hosting, dan kepemilikan akses</h2>
           <p>Domain adalah alamat website, sedangkan hosting menjalankan dan menyimpan situs. Pilih nama domain yang mudah dibaca dan sesuai identitas usaha. Sebagian platform sudah menyertakan hosting, sehingga Anda tidak perlu membeli layanan yang sama dua kali.</p>

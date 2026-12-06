@@ -11,7 +11,7 @@ import { localizedPageMeta } from '@/frontend/lib/seo'
 import { getLocale } from '@/frontend/lib/locale'
 import { translate } from '@/shared/i18n'
 
-export async function generateMetadata() { return localizedPageMeta('Kontak & Konsultasi', 'Hubungi divisi Software Engineering, Project Management, Web Development dan Full Stack Engineering Wasla Informatika.', '/kontak') }
+export async function generateMetadata() { return localizedPageMeta('Kontak & Konsultasi', 'Diskusikan pembuatan website, pengembangan software, serta network dan cyber security dengan tim Wasla Informatika.', '/kontak') }
 export default async function Page({ searchParams }: { searchParams: Promise<{ layanan?: string; paket?: string }> }) {
   const locale = await getLocale()
   const [services, settings, team, params] = await Promise.all([getServices(), getSettings(), getTeam(), searchParams])

@@ -1,0 +1,44 @@
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 720px);
+  gap: clamp(28px, 6vw, 80px);
+  align-items: start;
+}
+
+.contact {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.contact img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #e6edf5;
+  border-radius: 20px;
+  margin-bottom: 8px;
+}
+
+.email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.summary { font-size: 1.12rem; }
+.profile .experience { display: grid; gap: 18px; margin-block: 0 32px; padding: 0; list-style: none; }
+.experience > li { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.profile .experience h3 { color: var(--navy); font-size: 1rem; font-weight: 600; margin: 0; }
+.profile .experience p { margin: 4px 0 0; }
+
+@media (max-width: 767px) {
+  .profile { grid-template-columns: minmax(0, 1fr); }
+  .contact { max-width: 280px; }
+}

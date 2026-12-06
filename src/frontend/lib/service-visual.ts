@@ -4,6 +4,7 @@ const visuals: Record<string, ServiceVisual> = {
   'website-development': 'website', 'web-application': 'application',
   'custom-software': 'software', 'e-commerce': 'commerce', 'ui-ux-design': 'design',
   'it-consultation': 'consultation', 'it-infrastructure': 'infrastructure',
+  'network-cyber-security': 'infrastructure',
   'it-infrastructure-support': 'infrastructure', 'maintenance-support': 'maintenance',
   'systems-integration': 'integration', 'database-digital-solutions': 'database',
   photography: 'photography', fotografi: 'photography', 'photography-events': 'photography',

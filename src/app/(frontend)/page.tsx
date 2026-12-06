@@ -17,6 +17,7 @@ import { teamContacts } from '@/shared/contacts'
 import { BrandPhone } from '@/frontend/components/device-mockup'
 import { BrandFilmShowcase } from '@/frontend/components/brand-films'
 import { VideoPortfolio } from '@/frontend/components/video-portfolio'
+import { networkSecuritySlug } from '@/shared/network-security'
 
 export async function generateMetadata() { return localizedPageMeta(homeSEO.title, homeSEO.description, '/') }
 
@@ -27,6 +28,7 @@ export default async function Home() {
   const featured = projects.docs.filter(p => p.featured).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id).slice(0, 8)
   const contacts = teamContacts(team.docs)
   const selectedServices = ['website-development', 'custom-software', 'web-application', 'photography', 'video-editing', 'creative-editing'].map(slug => services.docs.find(s => s.slug === slug)).filter(s => s !== undefined)
+  const networkSecurity = services.docs.find(service => service.slug === networkSecuritySlug)
   const heroImage = settings.heroImage
   const heroImageID = typeof heroImage === 'object' ? heroImage?.id : heroImage
   const heroConcept = heroImageID && projects.docs.find(p => p.isConcept && (typeof p.thumbnail === 'object' ? p.thumbnail?.id : p.thumbnail) === heroImageID)
@@ -69,6 +71,10 @@ export default async function Home() {
         <h3><Link href={`/layanan/${s.slug}`}>{s.title}</Link></h3><p>{s.excerpt}</p>
         <ButtonLink href={`/layanan/${s.slug}`} variant="button-outline-light">Pelajari layanan</ButtonLink>
       </article>)}</div>
+      {networkSecurity && <article className="home-service-feature">
+        <div><h3><Link href={`/layanan/${networkSecurity.slug}`}>{networkSecurity.title}</Link></h3><p>{networkSecurity.excerpt}</p></div>
+        <ButtonLink href={`/layanan/${networkSecurity.slug}`} variant="button-outline-light">Lihat layanan keamanan jaringan</ButtonLink>
+      </article>}
       <div className="section-action"><Link className="all-services" href="/layanan">Jelajahi seluruh layanan</Link></div>
     </div></section>
     <SectionWave/>
@@ -78,7 +84,7 @@ export default async function Home() {
     <section className="agency-feature wrap">
       <div className="agency-feature-visual"><BrandPhone/></div>
       <div className="agency-feature-copy">
-        <article><div><h2>Jasa pembuatan website<br/>di Jabodetabek.</h2><p>Wasla Informatika membantu bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi membuat landing page, website company profile, serta aplikasi web. Desain responsif, pengelolaan konten, dan integrasi dibahas sesuai kebutuhan usaha Anda.</p><Link className="text-link" href="/layanan/website-development">Lihat jasa pembuatan website</Link><p>Baru mulai? Baca <Link href="/cara-membuat-website">cara membuat website</Link> untuk menyiapkan tujuan, konten, domain, dan anggaran sebelum memilih paket.</p></div></article>
+        <article><div><h2>Jasa pembuatan website<br/>di Jabodetabek.</h2><p>Wasla Informatika membantu bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi membuat landing page, website company profile, serta aplikasi web. Desain responsif, pengelolaan konten, dan integrasi dibahas sesuai kebutuhan usaha Anda.</p><Link className="text-link" href="/layanan/website-development">Lihat jasa pembuatan website</Link><Link className="text-link" href="/jasa-pembuatan-website-bekasi">Jasa pembuatan website Bekasi</Link><p>Baru mulai? Baca <Link href="/cara-membuat-website">cara membuat website</Link> untuk menyiapkan tujuan, konten, domain, dan anggaran sebelum memilih paket.</p></div></article>
         <article><div><h2>Jasa pembuatan software<br/>untuk alur kerja bisnis.</h2><p>Ketika kebutuhan tim melampaui website informasi, software custom dapat membantu pencatatan, penugasan, persetujuan, dan integrasi data. Kita mulai dari proses yang ingin diperbaiki, pengguna, serta prioritas fitur, lalu menyusun tahapan pengembangan dan estimasi.</p><Link className="text-link" href="/layanan/custom-software">Lihat jasa pembuatan software</Link><p>Masih menentukan arah? Bahas pilihan dan prioritas bersama <Link href="/layanan/it-consultation">IT consultant</Link>.</p></div></article>
       </div>
     </section>

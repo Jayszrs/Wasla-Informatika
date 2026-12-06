@@ -1,0 +1,20 @@
+.content { padding-block: clamp(24px, 5vw, 64px); }
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(22px, 6vw, 90px);
+  padding-block: clamp(30px, 6vw, 70px);
+}
+
+.split + .split { border-top: 1px solid var(--line); }
+.split h2 { font-size: clamp(24px, 3.3vw, 38px); line-height: 1.25; text-wrap: balance; }
+.options, .examples { display: grid; gap: 20px; margin: 0; padding: 0; }
+.options dt, .examples a { color: var(--navy); font-weight: 600; }
+.options dd, .examples p { margin: 6px 0 0; line-height: 1.7; color: var(--slate); }
+.examples { list-style: none; }
+.examples a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 767px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+}

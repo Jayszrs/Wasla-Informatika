@@ -1,33 +1,37 @@
 import { expect, test } from '@playwright/test'
+import { dismissIntroduction } from './helpers/introduction'
 
-test('Ahmad leads Bayu with all five remaining members on the same level on home and about pages', async ({ page }) => {
+test('Subandri is beside Ahmad above the team on home and about pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   for (const path of ['/', '/tentang-kami']) {
     await page.goto(path)
-    await page.getByRole('button', { name: 'Lewati intro', exact: true }).click()
+    await dismissIntroduction(page)
     const chart = page.getByRole('list', { name: 'Struktur organisasi Wasla' })
     const leader = chart.locator(':scope > li')
     const deputy = chart.locator(':scope > li > div > ul > li')
     const members = chart.locator(':scope > li > div > ul > li > div > ul > li')
     await expect(leader).toHaveCount(1)
-    await expect(leader.locator('.division-card-info strong').first()).toHaveText('Ahmad Suroso')
+    await expect(leader.locator('.division-card-info strong').nth(0)).toHaveText('Ahmad Suroso')
+    await expect(leader.locator('.division-card-info strong').nth(1)).toHaveText('Subandri')
     await expect(deputy).toHaveCount(1)
     await expect(deputy.locator('.division-card-info strong').first()).toHaveText('Bayu Saputra')
     await expect(members).toHaveCount(5)
     await expect(members.locator('.division-card-info strong')).toHaveText(['Jaelani Surya Saputra', 'Al Hafiz Taufikur Rohman', 'Muhammad Lakchamana', 'Adelya Amanda', 'Difa Alfaruq'])
     const cards = await chart.locator('.division-flip-card').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
-    expect(cards[0].top).toBeLessThan(cards[1].top)
+    expect(cards[0].top).toBe(cards[1].top)
+    expect(cards[1].left).toBeGreaterThanOrEqual(cards[0].right)
     expect(cards[1].bottom).toBeLessThan(cards[2].top)
-    for (const card of cards.slice(2)) expect(Math.abs(card.top - cards[2].top)).toBeLessThan(1)
-    for (let index = 3; index < cards.length; index++) expect(cards[index].left).toBeGreaterThanOrEqual(cards[index - 1].right)
+    expect(cards[2].bottom).toBeLessThan(cards[3].top)
+    for (const card of cards.slice(3)) expect(Math.abs(card.top - cards[3].top)).toBeLessThan(1)
+    for (let index = 4; index < cards.length; index++) expect(cards[index].left).toBeGreaterThanOrEqual(cards[index - 1].right)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   }
 })
 
-test('phone organisation keeps hierarchy and lets the member row scroll without widening the page', async ({ page }) => {
+test('phone layout keeps team members accessible without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/tentang-kami')
-  await page.getByRole('button', { name: 'Lewati intro', exact: true }).click()
+  await dismissIntroduction(page)
   const chart = page.getByRole('list', { name: 'Struktur organisasi Wasla' })
   const members = chart.locator(':scope > li > div > ul > li > div > ul > li')
   const difa = members.last().locator('.division-flip-card')
