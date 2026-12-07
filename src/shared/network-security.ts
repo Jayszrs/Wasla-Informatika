@@ -4,7 +4,7 @@ export const subandriPath = '/tentang-kami/subandri'
 
 export const subandri = {
   name: 'Subandri',
-  role: 'Mitra Network & Cyber Security',
+  role: 'Network & Cybersecurity Engineer',
   biography: 'Network engineer dan dosen Universitas Bani Saleh. Berpengalaman merancang jaringan hybrid dan WAN berbasis cloud, mengelola routing dan switching, serta memisahkan lalu lintas jaringan dengan VLAN.',
 }
 
