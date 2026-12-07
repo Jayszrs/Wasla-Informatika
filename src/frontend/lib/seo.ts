@@ -6,9 +6,11 @@ export const serviceAreas = ['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi']
 export const seoContentUpdatedAt = '2026-12-06'
 export const bekasiWebsiteSEO = {
   title: 'Jasa Pembuatan Website Bekasi',
-  description: 'Pembuatan website company profile, landing page, dan katalog untuk bisnis serta organisasi di Kota dan Kabupaten Bekasi. Lihat contoh project dan paket Wasla.',
+  description: 'Jasa pembuatan website untuk Kota dan Kabupaten Bekasi. Lihat harga landing page, website company profile dengan CMS, dan contoh proyek lokal.',
   path: '/jasa-pembuatan-website-bekasi',
+  updatedAt: '2026-12-07',
 }
+export const bekasiWebsiteProjects = ['sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 export const homeSEO = {
   title: 'Jasa Pembuatan Website & Software',
   description: 'Jasa pembuatan website dan software custom untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Konsultasikan kebutuhan Anda bersama Wasla Informatika.',

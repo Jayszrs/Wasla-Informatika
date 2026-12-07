@@ -113,9 +113,16 @@ test('Bekasi landing page exposes local examples and metadata in rendered HTML',
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`))
       await expect(page.locator('link[hreflang="en-US"]')).toHaveAttribute('href', /\/en\/jasa-pembuatan-website-bekasi$/)
       await expect(page.locator(`main a[href="${prefix}/portofolio/sit-permata-hati-bekasi"]`)).toBeVisible()
+      const pricing = page.locator('main section').filter({
+        has: page.getByRole('heading', { name: prefix ? 'Website development pricing' : 'Harga pembuatan website', exact: true }),
+      })
+      await expect(pricing.locator('dd').first()).toContainText('Rp')
+      await expect(pricing.locator(`a[href="${prefix}/paket-website"]`)).toBeVisible()
       const graphs = await page.locator('script[type="application/ld+json"]').allTextContents()
       const service = graphs.flatMap(text => JSON.parse(text)['@graph'] || []).find(node => node['@type'] === 'Service')
       expect(service.areaServed.map((area: { name: string }) => area.name)).toEqual(['Kota Bekasi', 'Kabupaten Bekasi'])
+      await page.goto(`${prefix}/portofolio/sit-permata-hati-bekasi`)
+      await expect(page.locator(`main a[href="${path}"]`)).toBeVisible()
     }
   } finally { await context.close() }
 })

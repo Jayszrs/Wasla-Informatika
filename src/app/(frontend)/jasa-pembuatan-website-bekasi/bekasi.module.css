@@ -15,6 +15,14 @@
 .examples { list-style: none; }
 .examples a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 
+.prices { margin: 0 0 12px; }
+.prices > div { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.prices > div:first-child { padding-top: 0; }
+.prices dt { font-weight: 600; overflow-wrap: anywhere; }
+.prices dd { margin: 0; text-align: end; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.prices span { display: block; margin-top: 3px; color: var(--slate); font-weight: 400; font-size: .875em; }
+.packagesLink { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+
 @media (max-width: 767px) {
   .split { grid-template-columns: minmax(0, 1fr); }
 }

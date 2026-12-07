@@ -1,24 +1,25 @@
 import Link from 'next/link'
-import { getProjects, serviceBySlug } from '@/backend/cms'
+import { getProjects, getSettings, serviceBySlug } from '@/backend/cms'
 import { ServerTranslation } from '@/frontend/components/server-translation'
 import { StructuredData } from '@/frontend/components/structured-data'
 import { ButtonLink, PageIntro } from '@/frontend/components/ui'
 import { getLocale } from '@/frontend/lib/locale'
-import { bekasiWebsiteSEO, localizedPageMeta, siteURL } from '@/frontend/lib/seo'
+import { bekasiWebsiteProjects, bekasiWebsiteSEO, localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { localizedPath, translate } from '@/shared/i18n'
+import { formatRupiah, websitePackages } from '@/shared/website-packages'
 import styles from './bekasi.module.css'
 
 const { title, description, path } = bekasiWebsiteSEO
-const localProjects = ['sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 
 export async function generateMetadata() {
   return localizedPageMeta(title, description, path)
 }
 
 export default async function Page() {
-  const [locale, projects, service] = await Promise.all([getLocale(), getProjects(), serviceBySlug('website-development')])
+  const [locale, projects, service, settings] = await Promise.all([getLocale(), getProjects(), serviceBySlug('website-development'), getSettings()])
   const url = `${siteURL()}${localizedPath(path, locale)}`
-  const examples = localProjects.flatMap(slug => projects.docs.find(project => project.slug === slug && !project.isConcept) ?? [])
+  const examples = bekasiWebsiteProjects.flatMap(slug => projects.docs.find(project => project.slug === slug && !project.isConcept) ?? [])
+  const plans = (settings.websitePackages ?? websitePackages).filter(plan => ['Website Development', 'Web Application'].includes(plan.service))
   const consultationHref = service ? `/kontak?layanan=${encodeURIComponent(service.title)}` : '/kontak'
 
   return <ServerTranslation><>
@@ -45,6 +46,16 @@ export default async function Page() {
           <div><dt>Katalog produk dan toko online</dt><dd>Susun kategori, foto dan spesifikasi produk. Integrasi keranjang, pembayaran, atau pemesanan dibahas sesuai alur penjualan Anda.</dd></div>
         </dl>
       </section>
+      {plans.length > 0 && <section className={styles.split}>
+        <h2>Harga pembuatan website</h2>
+        <div>
+          <dl className={styles.prices}>{plans.map(plan => <div key={plan.slug}>
+            <dt>{plan.name}<span>{plan.cms}</span></dt>
+            <dd>{plan.startingPrice && <span>Mulai dari</span>}<strong>{formatRupiah(plan.price)}</strong>{plan.priceUnit && <span>{plan.priceUnit}</span>}</dd>
+          </div>)}</dl>
+          <Link className={styles.packagesLink} href="/paket-website">Lihat rincian paket website</Link>
+        </div>
+      </section>}
       {examples.length > 0 && <section className={styles.split}>
         <h2>Contoh website di Bekasi</h2>
         <ul className={styles.examples}>{examples.map(project => <li key={project.id}>
@@ -53,12 +64,12 @@ export default async function Page() {
         </li>)}</ul>
       </section>}
       <section className={styles.split}>
-        <h2>Biaya, persiapan, dan peluncuran</h2>
+        <h2>Persiapan dan peluncuran website</h2>
         <div className="prose">
           <p>Biaya pembuatan website mengikuti jumlah halaman, kesiapan materi, kebutuhan CMS, serta integrasi. Domain, hosting dan pemeliharaan dibahas dalam penawaran. Siapkan tujuan, contoh referensi, dan materi yang sudah tersedia untuk konsultasi awal.</p>
           <p>Dalam persiapan peluncuran, kita membahas pengujian tampilan ponsel, kepemilikan akses, dan SEO dasar seperti judul halaman, tautan internal, dan sitemap.</p>
           <ul>
-            <li><Link href="/paket-website">Lihat paket dan harga pembuatan website</Link></li>
+            {!plans.length && <li><Link href="/paket-website">Lihat paket dan harga pembuatan website</Link></li>}
             <li><Link href="/layanan/website-development">Pelajari cakupan pengembangan website</Link></li>
             <li><Link href="/cara-membuat-website">Baca panduan cara membuat website</Link></li>
           </ul>
