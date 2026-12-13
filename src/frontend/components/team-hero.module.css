@@ -82,6 +82,8 @@
   .direction { top: 42%; }
   .previous { left: 10px; }
   .next { right: 10px; }
+}
+@media (max-width: 750px) {
   .players { left: 50%; bottom: 69px; transform: translateX(-50%); }
   .offer { left: 12px; bottom: 121px; }
   .carousel:has(#hero-team[data-active=true]) .offer { left: 12px; bottom: 69px; }
