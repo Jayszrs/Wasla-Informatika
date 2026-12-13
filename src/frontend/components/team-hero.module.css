@@ -82,9 +82,11 @@
   .direction { top: 42%; }
   .previous { left: 10px; }
   .next { right: 10px; }
-  .players { left: 12px; bottom: 17px; }
-  .offer, .carousel:has(#hero-team[data-active=true]) .offer { left: 12px; bottom: 69px; }
-  .filmProject { right: 12px; bottom: 69px; }
+  .players { left: 50%; bottom: 69px; transform: translateX(-50%); }
+  .offer { left: 12px; bottom: 121px; }
+  .carousel:has(#hero-team[data-active=true]) .offer { left: 12px; bottom: 69px; }
+  .filmProject { right: 12px; bottom: 121px; }
+  .offer, .filmProject { min-height: 44px; padding-inline: 10px; font-size: 12px; }
 }
 @media (max-width: 660px) and (orientation: portrait) {
   .film { background-image: url('/videos/wasla-sales-reel.jpg'); }
