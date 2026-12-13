@@ -5,6 +5,7 @@ import { RichText } from './rich-text'
 import { Arrow, Plus, Icon, categoryIcon, type IconName } from './icons'
 import { ConceptVisual, SectionWave } from './artwork'
 import { CharacterIcon } from './character-icon'
+import { StudioIllustration, studioSubjectForService } from './studio-illustration'
 import { mediaSource } from '@/shared/media'
 import { teamContacts } from '@/shared/contacts'
 import { DivisionStructure } from './division-structure'
@@ -128,9 +129,12 @@ function PostCardBase({ post, index = 0, locale = 'id' }: { post: Post; index?: 
 }
 
 function ServiceRowBase({ service }: { service: Service; index?: number }) {
+  const subject = studioSubjectForService(service.slug)
   return (
     <article className="service-row our-service-item">
-      <div className="service-illustration" data-service={service.slug}><CharacterIcon subject={service.slug} motion/></div>
+      <div className="service-illustration" data-service={service.slug} data-scene={subject}>
+        {subject ? <StudioIllustration subject={subject} sizes="(max-width: 767px) 66vw, 36vw"/> : <CharacterIcon subject={service.slug} motion/>}
+      </div>
       <div className="our-service-content">
         <h3 className="our-service-title">{service.title}</h3>
         <p className="our-service-desc">{service.excerpt}</p>

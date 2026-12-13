@@ -117,6 +117,38 @@ export const showcases: Showcase[] = [
 export const showcaseSlugs = new Set(showcases.map(project => project.slug))
 export const showcaseArticleSlug = (slug: string) => showcases.find(project => project.slug === slug)?.articleSlug || 'studi-kasus-' + slug
 
+export const showcaseCreditsUpdatedAt = '2026-12-13T22:34:00+07:00'
+export const showcaseDeveloper = { name: 'Jaelani Surya Saputra', path: '/tentang-kami/jaelani-surya-saputra' }
+
+const developerNotes: Record<string, Copy> = {
+  'siak-mutiara-hikmah': [
+    'mengembangkan sistem akademik Mutiara Hikmah bersama Wasla Informatika. Tantangannya adalah menyatukan akses SD, SMP, dan SMA tanpa menghilangkan cara kerja tiap jenjang, dari pencatatan kelas hingga pengelolaan rapor.',
+    'developed the Mutiara Hikmah academic system with Wasla Informatika. The challenge was to give the elementary, junior high, and senior high schools a shared point of access while preserving each school’s classroom records and report card workflows.',
+  ],
+  'surat-pengantar-digital-cimuning': [
+    'mengembangkan aplikasi Surat Pengantar Digital Cimuning bersama Wasla Informatika. Alurnya menghubungkan pengajuan dari warga dengan pemeriksaan RT, tindak lanjut RW, dan dokumen yang bisa dicetak setelah proses selesai.',
+    'developed Cimuning’s digital referral letter application with Wasla Informatika. The workflow connects a resident’s request to RT review, RW follow-up, and a printable document at the end of the process.',
+  ],
+  'cbt-multi-sekolah': [
+    'mengembangkan platform CBT Multi-Sekolah bersama Wasla Informatika. Platform ini memberi pengelola pusat satu tempat untuk mengatur akses sambil menyediakan ruang kerja tiap sekolah untuk peserta, soal, jadwal, dan hasil ujian.',
+    'developed the multi-school testing platform with Wasla Informatika. It gives central operators one place to manage access while each school has its own workspace for participants, questions, schedules, and results.',
+  ],
+  'istiqlal-bilingual-school': [
+    'mengembangkan website dan alur pendaftaran Istiqlal Bilingual School bersama Wasla Informatika. Situs induk menghubungkan informasi SDIT, SMPIT, dan SMAIT dengan halaman PPDB, agar calon orang tua bisa menelusuri jenjang dan langkah pendaftaran dari satu tempat.',
+    'developed the Istiqlal Bilingual School website and admissions workflow with Wasla Informatika. The main site connects information for all three school levels to admissions so families can explore programmes and registration steps in one place.',
+  ],
+}
+
+export function showcaseDeveloperNote(projectSlug: string) {
+  return developerNotes[projectSlug]
+}
+
+export function showcaseArticleModified(slug: string, updatedAt: string) {
+  const assignment = showcases.find(project => (project.articleSlug || 'studi-kasus-' + project.slug) === slug)
+  return assignment && developerNotes[assignment.slug] && Date.parse(updatedAt) < Date.parse(showcaseCreditsUpdatedAt)
+    ? showcaseCreditsUpdatedAt : updatedAt
+}
+
 export const showcaseEnglish = Object.fromEntries(showcases.flatMap(project => [
   project.excerpt, project.challenge, project.solution, project.results, project.article,
 ]))

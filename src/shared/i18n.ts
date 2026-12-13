@@ -19,6 +19,10 @@ export function localizedPath(path: string, locale: Locale): string {
 }
 
 const english: Record<string, string> = {
+  'Lihat profil tim': 'Meet the team',
+  'Pengembangan website bisnis': 'Business website development',
+  'Pengembangan website sekolah': 'School website development',
+  'Pengembangan software custom': 'Custom software development',
   'Promo website akhir tahun': 'Year-end website offer',
   'Konsultasi promo': 'Ask about this offer',
   'Fokus pekerjaan': 'Areas of work',

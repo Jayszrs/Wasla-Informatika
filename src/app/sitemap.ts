@@ -3,6 +3,7 @@ import { getServices, getProjects, getPosts, getTeam } from '@/backend/cms'
 import { bekasiWebsiteProjects, bekasiWebsiteSEO, seoContentUpdatedAt, siteURL } from '@/frontend/lib/seo'
 import { localizedPath } from '@/shared/i18n'
 import { teamPath } from '@/shared/team-profiles'
+import { showcaseArticleModified } from '@/shared/showcase'
 export const dynamic = 'force-dynamic'
 const servicePageDates: Record<string, string> = {
   'website-development': seoContentUpdatedAt,
@@ -10,7 +11,7 @@ const servicePageDates: Record<string, string> = {
   'custom-software': '2026-11-15',
 }
 const pageDates: Record<string, string> = {
-  '': seoContentUpdatedAt,
+  '': '2026-12-13',
   '/cara-membuat-website': seoContentUpdatedAt,
   '/paket-website': bekasiWebsiteSEO.updatedAt,
   [bekasiWebsiteSEO.path]: bekasiWebsiteSEO.updatedAt,
@@ -28,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/portofolio/${p.slug}`,
       lastModified: !p.isConcept && bekasiWebsiteProjects.includes(p.slug) && Date.parse(p.updatedAt) < Date.parse(bekasiWebsiteSEO.updatedAt) ? bekasiWebsiteSEO.updatedAt : p.updatedAt,
     })),
-    ...posts.docs.map(p => ({ url: `${base}/insights/${p.slug}`, lastModified: p.updatedAt })),
+    ...posts.docs.map(p => ({ url: `${base}/insights/${p.slug}`, lastModified: showcaseArticleModified(p.slug, p.updatedAt) })),
   ]
   return pages.flatMap(page => {
     const path = new URL(page.url).pathname
