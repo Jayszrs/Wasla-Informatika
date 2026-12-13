@@ -13,8 +13,15 @@ type Document = Record<string, unknown>
 type Screen = { src: string; caption: string; width: number; height: number }
 
 async function mediaId(client: PoolClient, screen: Screen, blobURL?: string) {
-  const existing = await client.query("SELECT id FROM studio_documents WHERE collection='media' AND data->>'url'=$1 LIMIT 1", [screen.src])
-  if (existing.rows[0]) return Number(existing.rows[0].id)
+  const existing = await client.query("SELECT id, data->>'blobURL' AS blob_url FROM studio_documents WHERE collection='media' AND data->>'url'=$1 LIMIT 1", [screen.src])
+  const current = existing.rows[0]
+  if (current) {
+    if (blobURL && current.blob_url !== blobURL) {
+      const values = JSON.stringify({ blobURL, width: screen.width, height: screen.height })
+      await client.query("UPDATE studio_documents SET data=data||$2::jsonb,published=published||$2::jsonb,revision=revision+1,updated_at=now() WHERE collection='media' AND id=$1", [current.id, values])
+    }
+    return Number(current.id)
+  }
   const file = path.join(process.cwd(), 'public', screen.src)
   const info = await stat(file)
   const data = { alt: screen.caption, caption: screen.caption, filename: path.basename(file), url: screen.src,
