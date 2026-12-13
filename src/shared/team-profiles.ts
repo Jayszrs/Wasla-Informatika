@@ -57,6 +57,28 @@ const profiles: Record<string, ProfileDetails> = {
     stack: stack('PHP', 'MySQL', 'Bootstrap'),
     tools: stack('Git', 'GitHub', 'Laragon'),
   },
+  'adelya-amanda': {
+    experience: [
+      { title: 'App Developer Intern, BCA' },
+      { title: 'Pengalaman fungsional, PT Sinergi Informatika Semen Indonesia' },
+      { title: 'Asisten pengajar, Fakultas Ilmu Komputer Universitas Indonesia' },
+    ],
+    projects: [{
+      title: '180DC UI Casebook 2025',
+      detail: 'Memimpin pengembangan panduan studi kasus bersama tim 180 Degrees Consulting Universitas Indonesia.',
+      href: 'https://www.linkedin.com/posts/ova-kiara_proud-to-share-180dc-ui-casebook-2025-activity-7405959197009281024-_KVR',
+    }],
+    stack: stack('Python', 'Django', 'Java'),
+    tools: stack('Replit'),
+  },
+  'difa-alfaruq': {
+    experience: [
+      { title: 'Desain UI/UX, Wasla Informatika', detail: 'Perancangan alur pengguna dan struktur antarmuka.' },
+      { title: 'Operasional dan administrasi produksi', detail: 'Mendokumentasikan aktivitas operasional, mengolah data, dan membuat laporan persediaan.' },
+    ],
+    stack: stack('Cisco IOS', 'MikroTik RouterOS', 'Linux Ubuntu', 'Windows'),
+    tools: stack('Cisco Packet Tracer', 'Microsoft Excel', 'Microsoft Word', 'Microsoft PowerPoint'),
+  },
 }
 
 export function teamDetails(member: Team): ProfileDetails {
