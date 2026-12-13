@@ -9,7 +9,6 @@ import { teamContacts } from '@/shared/contacts'
 import { WhatsAppIcon } from '@/frontend/components/contact-cards'
 import { homeSEO, serviceAreas, siteURL } from '@/frontend/lib/seo'
 import { StructuredData } from '@/frontend/components/structured-data'
-import { HeroEnhancement } from '@/frontend/components/motion'
 import { SiteMeasurements } from '@/frontend/components/site-measurements'
 import { getLocale } from '@/frontend/lib/locale'
 import { LocaleProvider, Translation } from '@/frontend/components/locale-provider'
@@ -36,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: 'website', locale: locale === 'en' ? 'en_US' : 'id_ID', siteName: 'Wasla Informatika', images: ['/opengraph-image'] },
     twitter: { card: 'summary_large_image' }, robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
     icons: {
-      icon: [{ url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48 128x128' }, { url: '/images/brand/favicon-navy.png', type: 'image/png', sizes: '128x128' }, { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }],
+      icon: [{ url: '/favicon.ico', type: 'image/x-icon', sizes: '48x48' }, { url: '/images/brand/favicon-orbit.png', type: 'image/png', sizes: '128x128' }, { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }],
       apple: [{ url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' }],
     },
   }
@@ -59,11 +58,10 @@ export default async function Layout({ children }: { children: React.ReactNode }
     ] }}/>
     <Translation><a className="skip-link" href="#main">Langsung ke konten</a></Translation>
     <NavigationBar settings={settings} navigation={nav}/>
-    <HeroEnhancement/>
     <IntroductionFilm/>
     <main id="main">{children}</main>
     <Translation><footer className="site-footer"><div className="wrap">
-      <div className="footer-top"><div className="footer-statement"><Link className="footer-brand" href="/" aria-label="Wasla Informatika"><Image src="/icons/icon-192.png" alt="Logo Wasla Informatika" width={48} height={48}/><span className="footer-wordmark">wasla<span>informatika</span></span></Link><p>{homeSEO.introduction}</p>{settings.email && <a className="footer-email" href={`mailto:${settings.email}`}>{settings.email}</a>}{settings.address && <address>{settings.address}</address>}</div>
+      <div className="footer-top"><div className="footer-statement"><Link className="footer-brand" href="/" aria-label="Wasla Informatika"><Image src="/images/brand/wasla-orbit.webp" alt="" width={55} height={35}/><span className="footer-wordmark">wasla<span>informatika</span></span></Link><p>{homeSEO.introduction}</p>{settings.email && <a className="footer-email" href={`mailto:${settings.email}`}>{settings.email}</a>}{settings.address && <address>{settings.address}</address>}</div>
         <div className="footer-contact"><h2>Hubungi Kami</h2>{contacts.map(person => <a href={person.href} key={person.id} target="_blank" rel="noopener noreferrer"><strong>{person.name}</strong><span>{person.role}</span><span className="footer-phone">{person.phone}</span></a>)}</div>
         <nav className="footer-services" aria-label="Layanan footer"><h2>Layanan Kami</h2>{footerServices.map(([slug, label]) => <Link key={slug} href={`/layanan/${slug}`}>{label}</Link>)}<Link href="/layanan">Creative Digital Agency</Link><Link href="/paket-website">Paket Website</Link></nav>
         <nav className="footer-explore" aria-label="Navigasi footer"><h2>Jelajahi Wasla</h2><Link href="/">Beranda</Link>{publicLinks.map(l => <Link key={l.id || l.href} href={l.href}>{l.label}</Link>)}<Link href="/cara-membuat-website">Cara membuat website</Link>{!publicLinks.some(l => l.href === '/kontak') && <Link href="/kontak">Kontak</Link>}{!!settings.socials?.filter(s => validPublicLink(s.url)).length && <div className="footer-socials"><h2>Sosial Media Kami</h2>{settings.socials.filter(s => validPublicLink(s.url)).map(s => <a key={s.id || s.url} href={s.url} rel="noopener noreferrer">{s.label}</a>)}</div>}</nav>

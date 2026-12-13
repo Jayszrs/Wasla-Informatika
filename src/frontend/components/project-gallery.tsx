@@ -2,8 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { Arrow } from './icons'
-import { GalleryDevice } from './device-mockup'
+import { Arrow, Icon } from './icons'
 import { Translation } from './locale-provider'
 
 export type GalleryImage = { src: string; alt: string; caption: string; width: number; height: number }
@@ -27,15 +26,15 @@ export function ProjectGallery({ images }: { images: GalleryImage[] }) {
   const step = (direction: number) => setActive(value => value === null ? null : (value + direction + images.length) % images.length)
   if (!images.length) return null
   const image = active === null ? null : images[active]
-  return <Translation><section className="project-gallery" aria-labelledby="project-gallery-title">
+  return <Translation><section className="project-gallery flat-gallery" aria-labelledby="project-gallery-title">
     <div className="gallery-heading">
-      <h2 id="project-gallery-title">Lebih dekat dengan project ini.</h2>
+      <h2 id="project-gallery-title" className="heading-icon"><Icon name="image"/>Lebih dekat dengan project ini.</h2>
       <p>Jelajahi tampilan dan detailnya. Pilih gambar untuk melihat lebih besar.</p>
     </div>
     <div className="gallery-grid">{images.map((item, index) => <figure key={`${item.src}-${index}`}>
       <a href={item.src} target="_blank" rel="noopener noreferrer" onClick={event => { event.preventDefault(); setActive(index) }} aria-haspopup="dialog" aria-label={`Perbesar gambar ${index + 1}: ${item.alt}`}>
-        <GalleryDevice image={item} device={item.width / item.height < .8 ? 'phone' : index === 0 ? 'laptop' : 'tablet'}/>
-        <span className="gallery-enlarge" aria-hidden="true"><Arrow diagonal/></span>
+        <Image src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(max-width: 660px) 90vw, (max-width: 990px) 45vw, 360px"/>
+        <span className="gallery-enlarge" aria-hidden="true"><Icon name="expand"/></span>
       </a>
       <figcaption>{item.caption || item.alt}</figcaption>
     </figure>)}</div>
@@ -44,15 +43,15 @@ export function ProjectGallery({ images }: { images: GalleryImage[] }) {
       if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1) }
     }}>
       <div className="gallery-dialog-inner">
-        <button type="button" className="gallery-close" onClick={() => setActive(null)} autoFocus aria-label="Tutup galeri">Tutup <span aria-hidden="true">{'\u00d7'}</span></button>
+        <button type="button" className="gallery-close" onClick={() => setActive(null)} autoFocus aria-label="Tutup galeri">Tutup <Icon name="x"/></button>
         {image && <>
           <Image key={image.src} src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="(max-width: 767px) 94vw, 86vw" loading="eager" fetchPriority="high" onLoad={() => { setReady(image.src); setFailed(value => value === image.src ? '' : value) }} onError={() => setFailed(image.src)}/>
           {ready !== image.src && failed !== image.src && <span className="gallery-loading" role="status">Memuat gambar...</span>}
           {failed === image.src && <a className="gallery-loading" href={image.src} target="_blank" rel="noopener noreferrer">Gambar belum termuat. Buka gambar asli</a>}
           <div className="gallery-controls">
-            <button type="button" onClick={() => step(-1)} aria-label="Gambar sebelumnya">{'\u2190'}</button>
+            <button type="button" onClick={() => step(-1)} aria-label="Gambar sebelumnya"><Arrow className="gallery-previous"/></button>
             <p aria-live="polite">{active! + 1} / {images.length}<span>{image.caption || image.alt}</span></p>
-            <button type="button" onClick={() => step(1)} aria-label="Gambar berikutnya">{'\u2192'}</button>
+            <button type="button" onClick={() => step(1)} aria-label="Gambar berikutnya"><Arrow/></button>
           </div>
         </>}
       </div>

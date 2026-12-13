@@ -2,13 +2,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Media, Project, Post, Service, Team } from '@/shared/content-types'
 import { RichText } from './rich-text'
-import { Arrow, Plus } from './icons'
+import { Arrow, Plus, Icon, categoryIcon, serviceIcon, type IconName } from './icons'
 import { ConceptVisual, SectionWave } from './artwork'
-import { ServiceScene } from './service-scene'
 import { mediaSource } from '@/shared/media'
 import { teamContacts } from '@/shared/contacts'
 import { DivisionStructure } from './division-structure'
-import { ProjectMockup } from './device-mockup'
 import { withTranslation } from '@/frontend/lib/localize-tree'
 import type { Locale } from '@/shared/i18n'
 
@@ -16,6 +14,7 @@ function ButtonLinkBase({
   href,
   children,
   variant = '',
+  arrow = false,
 }: {
   href: string
   children: React.ReactNode
@@ -24,7 +23,7 @@ function ButtonLinkBase({
 }) {
   return (
     <Link className={`button btn ${variant}`} href={href}>
-      <span>{children}</span>
+      <span>{children}</span>{arrow && <Arrow diagonal/>}
     </Link>
   )
 }
@@ -32,16 +31,16 @@ function ButtonLinkBase({
 function TextLinkBase({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link className="text-link" href={href}>
-      <span>{children}</span>
+      <span>{children}</span><Arrow diagonal/>
     </Link>
   )
 }
 
-function PageIntroBase({ title, copy, children }: { title: string; copy: string; children?: React.ReactNode }) {
+function PageIntroBase({ title, copy, children, icon }: { title: string; copy: string; children?: React.ReactNode; icon?: IconName }) {
   return (
     <section className="page-intro">
       <div className="wrap page-intro-content">
-      <h1>{title}</h1>
+      <h1>{icon && <Icon name={icon} size={38}/>} {title}</h1>
       <div className="intro-bottom">
         <p>{copy}</p>
         {children}
@@ -75,31 +74,27 @@ function MediaImageBase({ media, className = '', priority = false, sizes = '(max
   )
 }
 
-function ProjectImageBase({ project, locale }: { project: Project; locale?: Locale }) {
-  return project.thumbnail && typeof project.thumbnail === 'object' && project.thumbnail.url ? (
-    <ProjectMockup project={project} locale={locale}/>
-  ) : project.isConcept ? (
-    <ConceptVisual variant={project.visual} />
-  ) : (
-    <div className="image-empty">Gambar proyek belum tersedia.</div>
-  )
+function ProjectImageBase({ project, priority = false }: { project: Project; priority?: boolean; locale?: Locale }) {
+  return project.thumbnail && typeof project.thumbnail === 'object' && project.thumbnail.url
+    ? <MediaImage media={project.thumbnail} priority={priority} sizes={priority ? '(max-width: 768px) 100vw, 1100px' : '(max-width: 600px) 100vw, 45vw'}/>
+    : project.isConcept ? <ConceptVisual variant={project.visual}/> : <div className="image-empty">Gambar proyek belum tersedia.</div>
 }
 
 function ProjectCardBase({ project, locale }: { project: Project; locale?: Locale }) {
   return (
-    <article className="project-card ft-work-item">
+    <article className="project-card ft-work-item flat-project">
       <Link className="project-image ft-work-media" href={`/portofolio/${project.slug}`} aria-label={`Lihat ${project.title}`}>
         <ProjectImage project={project} locale={locale}/>
         {project.isConcept && <span className="concept-tag">Konsep Eksplorasi</span>}
-        <div className="project-overlay" aria-hidden="true"><span>{project.category}</span><strong>{project.title}</strong><span className="project-view">Lihat project</span></div>
+        <span className="flat-project-arrow"><Arrow diagonal/></span>
       </Link>
       <div className="project-caption">
         <h3>
           <Link href={`/portofolio/${project.slug}`}>{project.title}</Link>
         </h3>
-        <span>{project.category}</span>
+        <span><Icon name={categoryIcon(project.category)} size={15}/>{project.category}</span>
       </div>
-      <div className="project-links"><Link href={`/portofolio/${project.slug}`}>Lihat project</Link>{project.externalLink?.startsWith('https://') && <a className="project-live" href={project.externalLink} target="_blank" rel="noopener noreferrer" aria-label={`Buka website ${project.title}`}>Kunjungi website</a>}</div>
+      <div className="project-links"><Link href={`/portofolio/${project.slug}`}><Icon name="image" size={15}/>Lihat project</Link>{project.externalLink?.startsWith('https://') && <a className="project-live" href={project.externalLink} target="_blank" rel="noopener noreferrer" aria-label={`Buka website ${project.title}`}><Icon name="globe" size={15}/>Kunjungi website</a>}</div>
     </article>
   )
 }
@@ -113,12 +108,12 @@ function PostCardBase({ post, index = 0, locale = 'id' }: { post: Post; index?: 
         ) : (
           <span aria-hidden="true" className="article-graphic">{post.title}</span>
         )}
-        <span className="post-cat-badge">{post.category}</span>
+        <span className="post-cat-badge"><Icon name={categoryIcon(post.category)} size={16}/>{post.category}</span>
         <span className="circle-arrow">
           <Arrow diagonal />
         </span>
       </Link>
-      <p className="post-meta">
+      <p className="post-meta"><Icon name="calendar" size={16}/>
         {new Date(post.publishedAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'id-ID', {
           day: 'numeric',
           month: 'long',
@@ -137,7 +132,7 @@ function PostCardBase({ post, index = 0, locale = 'id' }: { post: Post; index?: 
 function ServiceRowBase({ service }: { service: Service; index?: number }) {
   return (
     <article className="service-row our-service-item">
-      <div className="service-row-image"><ServiceScene service={service.slug}/></div>
+      <div className="service-row-image service-glyph"><Icon name={serviceIcon(service.slug)} size={52}/></div>
       <div className="our-service-content">
         <h3 className="our-service-title">{service.title}</h3>
         <p className="our-service-desc">{service.excerpt}</p>
@@ -179,7 +174,7 @@ function ProcessBase() {
           ['Luncurkan & rawat', 'Persiapan peluncuran, dokumentasi, dan dukungan sesuai lingkup proyek.'],
         ].map(([title, copy], i) => (
           <li key={title} className="process-item">
-            <span className="process-number">0{i + 1}</span>
+            <span className="process-number"><Icon name={(['search', 'pen', 'code', 'check'] as const)[i]} size={28}/></span>
             <h3>{title}</h3>
             <p>{copy}</p>
           </li>

@@ -2,7 +2,8 @@ import { englishCopy } from './english-copy'
 import { englishReading } from './english-reading'
 import { englishProjects } from './english-projects'
 import { englishSoftware } from './english-software'
-Object.assign(englishCopy, englishReading, englishProjects, englishSoftware)
+import { showcaseEnglish } from './showcase'
+Object.assign(englishCopy, englishReading, englishProjects, englishSoftware, showcaseEnglish)
 export type Locale = 'id' | 'en'
 
 export function withoutLocale(path: string) {
@@ -18,6 +19,25 @@ export function localizedPath(path: string, locale: Locale): string {
 }
 
 const english: Record<string, string> = {
+  'Tim Wasla Informatika': 'The Wasla Informatika team',
+  'Website, aplikasi web, dan software custom yang dirancang bersama tim Wasla Informatika.': 'Websites, web applications, and custom software designed with the Wasla Informatika team.',
+  'Jelajahi project': 'Explore projects',
+  'Lihat profil': 'View profile',
+  'Kembali ke tim': 'Back to the team',
+  'Pilih kartu untuk melihat pengalaman, project, dan kontak anggota tim.': 'Select a team member to see their experience, projects, and contact details.',
+  'Project yang ditangani': 'Project contributions',
+  'Software & alat': 'Software and tools',
+  'Daftar perangkat sedang dilengkapi.': 'Tool details are being updated.',
+  'Riwayat pengalaman sedang dilengkapi.': 'Experience details are being updated.',
+  'Riwayat project sedang dilengkapi.': 'Project history is being updated.',
+  'Kompetensi dan sertifikasi': 'Expertise and certifications',
+  'Kebutuhan pengguna': 'What users needed',
+  'Cara kerja solusi': 'How the solution works',
+  'Hasil dan dokumentasi': 'Results and documentation',
+  'Studi Kasus': 'Case Study',
+  'Baca studi kasus': 'Read the case study',
+  'Lihat galeri project': 'View the project gallery',
+  'Project unggulan': 'Featured projects',
   'Struktur organisasi Wasla': 'Wasla organisation structure',
   'Geser baris tim untuk melihat seluruh anggota.': 'Swipe the team row to see every member.',
   'Website, aplikasi, video, dan karya kreatif. Jelajahi project dan tonton hasil pengerjaannya.': 'Websites, applications, videos and creative work. Explore the projects and watch the results.',

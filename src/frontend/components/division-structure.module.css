@@ -70,3 +70,13 @@
   .card :global(.division-card-info strong) { font-size: 17px; }
   .card :global(.division-portrait) { height: 235px; }
 }
+
+.profileLink { display: grid; color: #071a33; text-align: left; overflow: hidden; border: 1px solid #dce5ef; border-radius: 16px; background: #fff; height: 100%; }
+.profileLink :global(.division-portrait) { display: grid; place-items: center; position: relative; aspect-ratio: 1.14; width: 100%; overflow: hidden; border-radius: 0; background: #e7eff8; }
+.profileLink :global(.division-portrait) img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.profileLink:hover, .profileLink:focus-visible { border-color: #1271ce; }
+.cardInfo { padding: 13px 14px; display: grid; gap: 5px; align-content: start; }
+.cardInfo small { color: #4a5970; font-size: 11px; }
+.cardInfo strong { font-size: clamp(13px, 1.35vw, 18px); line-height: 1.32; }
+.cardInfo > span { display: flex; gap: 6px; align-items: center; color: #105aa6; font-size: 11px; font-weight: 600; margin-top: 5px; }
+.cardInfo > span svg:last-child { width: 15px; height: 15px; margin-left: auto; }

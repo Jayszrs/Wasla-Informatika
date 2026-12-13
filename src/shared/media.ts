@@ -1,3 +1,5 @@
+import type { Project } from './content-types'
+
 export function publicBlobSource(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined
   try {
@@ -16,4 +18,12 @@ export function mediaSource(url: string) {
 }
 export function seoImageSource(image?: number | { url?: string | null } | null) {
   return image && typeof image === 'object' && image.url ? mediaSource(image.url) : undefined
+}
+export function projectGalleryImages(gallery: Project['gallery']) {
+  return (gallery || []).flatMap(item => typeof item.image === 'object' && item.image?.url
+    ? [{
+      src: mediaSource(item.image.url), alt: item.image.alt, caption: item.caption || '',
+      width: item.image.width || 1440, height: item.image.height || 1000,
+    }]
+    : [])
 }

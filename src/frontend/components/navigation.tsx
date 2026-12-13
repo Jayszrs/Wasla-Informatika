@@ -5,9 +5,11 @@ import { usePathname } from 'next/navigation'
 import { useRef, useState, useEffect } from 'react'
 import type { Navigation, SiteSetting } from '@/shared/content-types'
 import { validPublicLink } from '@/shared/validation'
-import { Arrow } from './icons'
+import { Arrow, Icon, type IconName } from './icons'
 import { Translation, useLocale } from './locale-provider'
 import { localizedPath, withoutLocale } from '@/shared/i18n'
+
+const navigationIcons: Record<string, IconName> = { '/tentang-kami': 'team', '/layanan': 'layers', '/portofolio': 'grid', '/insights': 'article', '/paket-website': 'package', '/kontak': 'mail' }
 
 export function NavigationBar({ navigation }: { settings: SiteSetting; navigation: Navigation }) {
   const pathname = usePathname()
@@ -40,16 +42,16 @@ export function NavigationBar({ navigation }: { settings: SiteSetting; navigatio
     <Translation><header className={`site-header ${onHome ? 'header-home' : 'header-inner-page'} ${scrolled ? 'header-scrolled' : ''}`}>
       <div className="header-inner wrap">
         <Link className="brand" href="/" onClick={close} aria-label="Wasla Informatika, beranda">
-          <Image src="/icons/icon-192.png" alt="Logo Wasla Informatika" width={44} height={44} priority/>
+          <Image src="/images/brand/wasla-orbit.webp" alt="" width={50} height={31} preload unoptimized/>
           <span>wasla<span className="brand-sub">informatika</span><span className="brand-period">.</span></span>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
           {links.map(l => (
             <Link key={l.id || l.href} href={l.href} aria-current={plainPath.startsWith(l.href) ? 'page' : undefined}>
-              <span>{l.label}</span>
+              <Icon name={navigationIcons[l.href] || 'globe'} size={15}/><span>{l.label}</span>
             </Link>
           ))}
-          {!links.some(l => l.href === '/kontak') && <Link href="/kontak">Kontak</Link>}
+          {!links.some(l => l.href === '/kontak') && <Link href="/kontak"><Icon name="mail" size={15}/>Kontak</Link>}
         </nav>
         <a className="header-language" href={localizedPath(plainPath, locale === 'id' ? 'en' : 'id')} hrefLang={locale === 'id' ? 'en' : 'id'} lang={locale === 'id' ? 'en' : 'id'} aria-label={locale === 'id' ? 'Switch to English' : 'Beralih ke Bahasa Indonesia'} onClick={event => {
           const target = localizedPath(window.location.pathname + window.location.search + window.location.hash, locale === 'id' ? 'en' : 'id')
@@ -86,7 +88,7 @@ export function NavigationBar({ navigation }: { settings: SiteSetting; navigatio
             <span className="menu-wordmark" aria-hidden="true">wasla<span>informatika</span></span>
             {links.map(l => (
               <Link key={l.id || l.href} onClick={close} href={l.href} aria-current={plainPath.startsWith(l.href) ? 'page' : undefined}>
-                {l.label}
+                <Icon name={navigationIcons[l.href] || 'globe'} size={19}/>{l.label}
               </Link>
             ))}
             <Link onClick={close} href="/kontak" className="mobile-cta-link">

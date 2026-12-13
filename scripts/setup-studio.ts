@@ -5,6 +5,7 @@ import initial from '../src/backend/data/initial-content.json'
 import { seedVideoLibrary } from './lib/seed-video-library'
 import { seedNewProjects } from './lib/seed-new-projects'
 import { seedNetworkSecurity } from './lib/seed-network-security'
+import { seedShowcase } from './lib/seed-showcase'
 await pool.query(schemaSQL)
 const client = await pool.connect()
 try {
@@ -28,6 +29,8 @@ try {
   console.log(`Added ${await seedNewProjects(client)} missing website projects.`)
   const networkSecurity = await seedNetworkSecurity(client)
   if (networkSecurity.length) console.log(`Published ${networkSecurity.join(' and ')}.`)
+  const showcase = await seedShowcase(client)
+  console.log(`Published ${showcase.projects} showcase project updates and ${showcase.articles} case studies.`)
   await client.query('COMMIT')
   console.log('Studio database ready. Existing content and users preserved.')
 } catch (error) { await client.query('ROLLBACK'); throw error } finally { client.release(); await pool.end() }

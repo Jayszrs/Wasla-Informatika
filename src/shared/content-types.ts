@@ -203,6 +203,10 @@ export interface Team {
   name: string;
   role: string;
   biography: string;
+  experience?: { id?: string | null; title: string; detail?: string | null }[] | null;
+  projects?: { id?: string | null; title: string; detail?: string | null; href?: string | null }[] | null;
+  stack?: { id?: string | null; name: string }[] | null;
+  tools?: { id?: string | null; name: string }[] | null;
   email?: string | null;
   photo?: (number | null) | Media;
   order?: number | null;

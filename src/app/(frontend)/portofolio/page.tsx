@@ -4,15 +4,16 @@ import { ButtonLink, PageIntro, CTA } from '@/frontend/components/ui'
 import { ProjectListing } from '@/frontend/components/listings'
 import { localizedPageMeta } from '@/frontend/lib/seo'
 import { PortfolioNavigation, VideoPortfolio } from '@/frontend/components/video-portfolio'
+import { showcaseOrder } from '@/shared/showcase'
 import { subandri, subandriPath } from '@/shared/network-security'
 export async function generateMetadata() { return localizedPageMeta('Project', 'Website, aplikasi, video, dan karya kreatif Wasla Informatika untuk bisnis, organisasi, dan pendidikan.', '/portofolio') }
 export default async function Page() {
   const [{ docs }, videos, team] = await Promise.all([getProjects(), getVideoLibrary(), getTeam()])
   const specialist = team.docs.find(person => person.name.trim().toLowerCase() === subandri.name.toLowerCase())
   return <ServerTranslation><>
-    <PageIntro title="Project" copy="Website, aplikasi, video, dan karya kreatif. Jelajahi project dan tonton hasil pengerjaannya."/>
+    <PageIntro icon="grid" title="Project" copy="Website, aplikasi, video, dan karya kreatif. Jelajahi project dan tonton hasil pengerjaannya."/>
     <PortfolioNavigation/>
-    <section id="website-portfolio" className="wrap page-content"><ProjectListing projects={docs}/></section>
+    <section id="website-portfolio" className="wrap page-content"><ProjectListing projects={[...docs].sort(showcaseOrder)}/></section>
     <VideoPortfolio items={videos}/>
     {specialist && <section className="wrap portfolio-expertise" aria-labelledby="portfolio-network">
       <div>

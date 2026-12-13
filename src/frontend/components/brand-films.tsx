@@ -79,7 +79,6 @@ export function IntroductionFilm() {
     phone.addEventListener('change', resize)
     document.addEventListener('visibilitychange', visibility)
     window.addEventListener('wasla:show-introduction', open)
-    open()
     return () => {
       attempt++
       window.removeEventListener('wasla:show-introduction', open)
@@ -94,7 +93,7 @@ export function IntroductionFilm() {
 
   return <dialog ref={dialog} className={styles.intro} aria-label={en ? 'A glimpse of Wasla.' : 'Sekilas tentang Wasla.'} onClick={() => dialog.current?.close()}>
     <button className={styles.introSurface} type="button" autoFocus aria-label={en ? 'Skip intro' : 'Lewati intro'} onClick={() => dialog.current?.close()}>
-      <video ref={video} playsInline preload="auto" disablePictureInPicture aria-label={en ? 'Wasla introduction film; click anywhere to close' : 'Film perkenalan Wasla; ketuk di mana saja untuk menutup'} onVolumeChange={event => setNeedsSound(event.currentTarget.muted || event.currentTarget.volume === 0)} onEnded={() => dialog.current?.close()} onError={() => dialog.current?.close()}/>
+      <video ref={video} playsInline preload="none" disablePictureInPicture aria-label={en ? 'Wasla introduction film; click anywhere to close' : 'Film perkenalan Wasla; ketuk di mana saja untuk menutup'} onVolumeChange={event => setNeedsSound(event.currentTarget.muted || event.currentTarget.volume === 0)} onEnded={() => dialog.current?.close()} onError={() => dialog.current?.close()}/>
     </button>
     {needsSound && <button className={styles.enableSound} type="button" onClick={event => {
       event.stopPropagation()

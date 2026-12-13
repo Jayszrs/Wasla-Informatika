@@ -1,0 +1,724 @@
+{
+  "mahameru-baja-indonesia": [
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-beranda.webp",
+      "caption": "Beranda di mahamerubaja.com",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-produk.webp",
+      "caption": "Katalog produk besi dan baja",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-layanan.webp",
+      "caption": "Layanan fabrikasi dan laser cutting",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-proyek.webp",
+      "caption": "Dokumentasi pekerjaan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-galeri.webp",
+      "caption": "Galeri proses dan hasil produksi",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-retail.webp",
+      "caption": "Kontak unit retail Tambun",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-trading.webp",
+      "caption": "Divisi trading dan kebutuhan proyek",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-penawaran.webp",
+      "caption": "Formulir permintaan penawaran",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-baja-indonesia-seluler.webp",
+      "caption": "Beranda pada ponsel",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "siak-mutiara-hikmah": [
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-yayasan-dashboard.webp",
+      "caption": "Dashboard pengelola yayasan — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-masuk.webp",
+      "caption": "Halaman masuk MH Academic",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sd-dashboard.webp",
+      "caption": "Dashboard guru SD — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-smp-dashboard.webp",
+      "caption": "Dashboard guru SMP — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sma-dashboard.webp",
+      "caption": "Dashboard guru SMA — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-pasang-aplikasi.webp",
+      "caption": "Panduan memasang MH Academic sebagai aplikasi",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-daftar-siswa.webp",
+      "caption": "Pendaftaran akun siswa",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-daftar-orang-tua.webp",
+      "caption": "Pendaftaran akun orang tua",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sma-jadwal.webp",
+      "caption": "Jadwal mengajar SMA — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-smp-jadwal.webp",
+      "caption": "Jadwal mengajar SMP — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sd-jadwal.webp",
+      "caption": "Jadwal mengajar SD — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sma-absensi.webp",
+      "caption": "Input absensi SMA — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-smp-absensi.webp",
+      "caption": "Input absensi SMP — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sd-absensi.webp",
+      "caption": "Input absensi SD — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sma-buku-nilai.webp",
+      "caption": "Buku nilai SMA — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-smp-buku-nilai.webp",
+      "caption": "Buku nilai SMP — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sd-buku-nilai.webp",
+      "caption": "Buku nilai SD — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sma-tahfidz.webp",
+      "caption": "Pemantauan tahfidz SMA — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-smp-tahfidz.webp",
+      "caption": "Pemantauan tahfidz SMP — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sd-tahfidz.webp",
+      "caption": "Pemantauan tahfidz SD — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sma-rapor.webp",
+      "caption": "Penyusunan rapor SMA — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-smp-rapor.webp",
+      "caption": "Penyusunan rapor SMP — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sd-rapor.webp",
+      "caption": "Penyusunan rapor SD — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sma-cbt.webp",
+      "caption": "Ulangan berbasis komputer SMA — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-smp-cbt.webp",
+      "caption": "Ulangan berbasis komputer SMP — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-sd-cbt.webp",
+      "caption": "Ulangan berbasis komputer SD — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/siak-mutiara-hikmah-aplikasi-ponsel.webp",
+      "caption": "Tampilan pemasangan aplikasi pada ponsel",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "surat-pengantar-digital-cimuning": [
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-beranda.webp",
+      "caption": "Beranda layanan surat pengantar",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-dashboard-warga.webp",
+      "caption": "Ruang warga, daftar pengajuan dan status — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-formulir.webp",
+      "caption": "Formulir pengajuan surat untuk warga — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-dashboard-rt.webp",
+      "caption": "Dashboard pengurus RT — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-periksa-rt.webp",
+      "caption": "Pemeriksaan berkas dan keputusan tingkat RT — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-dashboard-rw.webp",
+      "caption": "Dashboard pengurus RW — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-periksa-rw.webp",
+      "caption": "Persetujuan akhir pengajuan di akun RW — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-status.webp",
+      "caption": "Riwayat persetujuan RT dan RW — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-surat.webp",
+      "caption": "Hasil surat pengantar siap cetak — simulasi",
+      "width": 1440,
+      "height": 1912
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-layanan.webp",
+      "caption": "Pilihan jenis surat",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-panduan.webp",
+      "caption": "Panduan pengajuan surat",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-daftar-warga.webp",
+      "caption": "Pendaftaran akun warga",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-masuk-warga.webp",
+      "caption": "Portal masuk warga",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-masuk-pengurus.webp",
+      "caption": "Portal masuk pengurus RT dan RW",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-antrean-rt.webp",
+      "caption": "Antrean pengajuan di akun RT — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-antrean-rw.webp",
+      "caption": "Antrean pengajuan yang diteruskan ke RW — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-profil.webp",
+      "caption": "Halaman profil warga — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-riwayat-rw.webp",
+      "caption": "Riwayat keputusan pengurus RW — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-akun-warga.webp",
+      "caption": "Pemeriksaan pendaftaran warga oleh RT — simulasi",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "src": "/images/projects/showcase/surat-pengantar-digital-cimuning-keluarga.webp",
+      "caption": "Halaman anggota keluarga — simulasi",
+      "width": 1440,
+      "height": 1000
+    }
+  ],
+  "cbt-multi-sekolah": [
+    {
+      "src": "/images/projects/showcase/cbt-multi-sekolah-dashboard.webp",
+      "caption": "Dasbor admin pusat dan ringkasan sekolah",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "src": "/images/projects/showcase/cbt-multi-sekolah-sekolah-1-12.webp",
+      "caption": "Direktori CBT — sekolah 1–12",
+      "width": 1354,
+      "height": 1092
+    },
+    {
+      "src": "/images/projects/showcase/cbt-multi-sekolah-sekolah-13-24.webp",
+      "caption": "Direktori CBT — sekolah 13–24",
+      "width": 1354,
+      "height": 1092
+    },
+    {
+      "src": "/images/projects/showcase/cbt-multi-sekolah-sekolah-25-36.webp",
+      "caption": "Direktori CBT — sekolah 25–36",
+      "width": 1354,
+      "height": 1092
+    },
+    {
+      "src": "/images/projects/showcase/cbt-multi-sekolah-sekolah-37-48.webp",
+      "caption": "Direktori CBT — sekolah 37–48",
+      "width": 1354,
+      "height": 1092
+    },
+    {
+      "src": "/images/projects/showcase/cbt-multi-sekolah-sekolah-49-60.webp",
+      "caption": "Direktori CBT — sekolah 49–60",
+      "width": 1354,
+      "height": 1092
+    },
+    {
+      "src": "/images/projects/showcase/cbt-multi-sekolah-masuk.webp",
+      "caption": "Halaman masuk admin pusat CBT",
+      "width": 1440,
+      "height": 915
+    }
+  ],
+  "istiqlal-bilingual-school": [
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-beranda.webp",
+      "caption": "Beranda Istiqlal Bilingual School",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-profil.webp",
+      "caption": "Profil dan visi sekolah",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-unit.webp",
+      "caption": "Ringkasan tiga jenjang",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-sdit.webp",
+      "caption": "Website unit SDIT",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-smpit.webp",
+      "caption": "Website unit SMPIT",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-smait.webp",
+      "caption": "Website unit SMAIT",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-ppdb.webp",
+      "caption": "Informasi penerimaan peserta didik",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-form-ppdb.webp",
+      "caption": "Formulir PPDB",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-program.webp",
+      "caption": "Program pendidikan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-galeri.webp",
+      "caption": "Galeri sekolah",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-berita.webp",
+      "caption": "Berita dan kegiatan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-brosur.webp",
+      "caption": "Brosur penerimaan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-lokasi.webp",
+      "caption": "Lokasi dan kanal kontak",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/istiqlal-bilingual-school-karir.webp",
+      "caption": "Halaman karier",
+      "width": 1440,
+      "height": 940
+    }
+  ],
+  "mahameru-erp": [
+    {
+      "src": "/images/projects/showcase/mahameru-erp-dasbor.webp",
+      "caption": "Dasbor harian dan ringkasan indikator ERP",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-erp-transaksi-menu.webp",
+      "caption": "Menu transaksi ERP Mahameru",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-erp-master-menu.webp",
+      "caption": "Menu master ERP Mahameru",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-erp-laporan-menu.webp",
+      "caption": "Menu laporan ERP Mahameru",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-erp-pengaturan-menu.webp",
+      "caption": "Menu pengaturan ERP Mahameru",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/mahameru-erp-masuk.webp",
+      "caption": "Akses operator ERP Mahameru",
+      "width": 1440,
+      "height": 940
+    }
+  ],
+  "warta-id": [
+    {
+      "src": "/images/projects/showcase/warta-id-beranda.webp",
+      "caption": "Beranda dan sorotan redaksi",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/warta-id-terkini.webp",
+      "caption": "Berita terkini",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/warta-id-indeks.webp",
+      "caption": "Indeks berita",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/warta-id-teknologi.webp",
+      "caption": "Kanal teknologi",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/warta-id-artikel.webp",
+      "caption": "Detail artikel editorial",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/warta-id-cari.webp",
+      "caption": "Pencarian dan hasil berita",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/warta-id-tentang.webp",
+      "caption": "Tentang portal WARTA.ID",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/warta-id-seluler.webp",
+      "caption": "Beranda WARTA.ID pada ponsel",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "digital-multi-sinergy": [
+    {
+      "src": "/images/projects/showcase/digital-multi-sinergy-beranda.webp",
+      "caption": "Beranda Digital Multi Sinergy",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/digital-multi-sinergy-tentang.webp",
+      "caption": "Profil perusahaan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/digital-multi-sinergy-produk.webp",
+      "caption": "Produk dan solusi",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/digital-multi-sinergy-berita.webp",
+      "caption": "Berita perusahaan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/digital-multi-sinergy-karir.webp",
+      "caption": "Halaman karier",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/digital-multi-sinergy-kontak.webp",
+      "caption": "Kanal kontak",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/digital-multi-sinergy-seluler.webp",
+      "caption": "Beranda pada ponsel",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "kbihu-bani-saleh": [
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-beranda.webp",
+      "caption": "Beranda KBIHU Bani Saleh",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-umroh.webp",
+      "caption": "Katalog paket umroh",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-haji.webp",
+      "caption": "Bimbingan ibadah haji",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-jadwal.webp",
+      "caption": "Jadwal dan tahapan perjalanan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-program.webp",
+      "caption": "Detail program umroh reguler",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-panduan.webp",
+      "caption": "Panduan persiapan jamaah",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-tentang.webp",
+      "caption": "Profil KBIHU Bani Saleh",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-kontak.webp",
+      "caption": "Konsultasi dan kontak",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/kbihu-bani-saleh-seluler.webp",
+      "caption": "Beranda pada ponsel",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "penggajian-wasla": [
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-admin-dashboard.webp",
+      "caption": "Dasbor penggajian administrator — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-karyawan-dashboard.webp",
+      "caption": "Portal slip gaji karyawan — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-slip-ponsel.webp",
+      "caption": "Slip gaji pada ponsel — data demo",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-admin-laporan.webp",
+      "caption": "Rekap penggajian per bagian — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-masuk-karyawan.webp",
+      "caption": "Halaman masuk karyawan",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-masuk-admin.webp",
+      "caption": "Halaman masuk administrator",
+      "width": 1440,
+      "height": 940
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-karyawan-keamanan.webp",
+      "caption": "Pengaturan keamanan portal karyawan — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-admin-akun.webp",
+      "caption": "Pengelolaan akses akun karyawan — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-admin-transaksi.webp",
+      "caption": "Daftar transaksi gaji — data demo",
+      "width": 1440,
+      "height": 950
+    },
+    {
+      "src": "/images/projects/showcase/penggajian-wasla-admin-migrasi.webp",
+      "caption": "Ruang impor, ekspor, dan migrasi data — data demo",
+      "width": 1440,
+      "height": 950
+    }
+  ]
+}

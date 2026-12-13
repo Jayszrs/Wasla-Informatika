@@ -2,7 +2,7 @@ import { ServerTranslation } from '@/frontend/components/server-translation'
 import { notFound } from 'next/navigation'
 import { getTeam, serviceBySlug } from '@/backend/cms'
 import { PageIntro, Content, CTA, ButtonLink } from '@/frontend/components/ui'
-import { ServiceScene } from '@/frontend/components/service-scene'
+import { Icon, serviceIcon } from '@/frontend/components/icons'
 import { localizedPageMeta, serviceSEO, serviceAreas, siteURL } from '@/frontend/lib/seo'
 import { StructuredData } from '@/frontend/components/structured-data'
 import Link from 'next/link'
@@ -30,8 +30,8 @@ export default async function Page({ params }: Props) {
         { '@type': 'ListItem', position: 3, name: translate(title, locale), item: url },
       ] },
     ] }}/>
-    <PageIntro title={title} copy={focus?.description || service.excerpt}><ButtonLink href={`/kontak?layanan=${encodeURIComponent(service.title)}`} arrow>Diskusikan kebutuhan</ButtonLink></PageIntro>
-    <section className="wrap page-content"><div className="detail-grid"><aside className="detail-sidebar"><div><strong>Fokus layanan</strong>{service.category}</div><div className="service-detail-art"><ServiceScene service={service.slug}/></div></aside><div className="detail-body">
+    <PageIntro icon={serviceIcon(service.slug)} title={title} copy={focus?.description || service.excerpt}><ButtonLink href={`/kontak?layanan=${encodeURIComponent(service.title)}`} arrow>Diskusikan kebutuhan</ButtonLink></PageIntro>
+    <section className="wrap page-content"><div className="detail-grid"><aside className="detail-sidebar"><div><strong>Fokus layanan</strong>{service.category}</div><div className="service-glyph service-detail-glyph"><Icon name={serviceIcon(service.slug)} size={78}/></div></aside><div className="detail-body">
       <Content data={service.content}/>
       {focus && <section className="prose"><h2>{service.slug === 'website-development' ? 'Buat website sesuai kebutuhan bisnis Anda' : service.slug === 'custom-software' ? 'Software yang mengikuti alur kerja tim Anda' : 'Kapan bisnis membutuhkan IT consultant?'}</h2>
         {service.slug === 'website-development' ? <>

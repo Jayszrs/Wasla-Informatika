@@ -23,7 +23,7 @@ export default async function Page() {
         { '@type': 'ListItem', position: 2, name: translate('Cara membuat website', locale), item: url },
       ] },
     ] }}/>
-    <PageIntro title={title} copy="Ingin buat website tetapi belum tahu mulai dari mana? Panduan ini membantu Anda menyiapkan situs bisnis, baik dikerjakan sendiri maupun bersama pengembang.">
+    <PageIntro icon="pen" title={title} copy="Ingin buat website tetapi belum tahu mulai dari mana? Panduan ini membantu Anda menyiapkan situs bisnis, baik dikerjakan sendiri maupun bersama pengembang.">
       <ButtonLink href="/layanan/website-development">Konsultasikan pembuatan website</ButtonLink>
     </PageIntro>
     <article className="wrap page-content">
