@@ -43,7 +43,7 @@ export default async function Page(props: Props) {
   const [member, { docs: projects }, { docs: services }, locale] = await Promise.all([findMember(props), getProjects(), getServices(), getLocale()])
   if (!member) notFound()
   const [person] = teamProfiles([member])
-  const { experience, projects: assignments, stack, tools } = teamDetails(member)
+  const { experience, projects: assignments, stack, tools, focus, sources } = teamDetails(member)
   const isSubandri = teamPath(member) === '/tentang-kami/subandri'
   const hasService = isSubandri && services.some(service => service.slug === networkSecuritySlug)
   const photo = teamPortrait(member)
@@ -63,6 +63,10 @@ export default async function Page(props: Props) {
       </aside>
       <div className={styles.body}>
         <p className={styles.summary}>{member.biography}</p>
+        {!!focus?.length && <section className={styles.focus}>
+          <h2><Icon name="target"/>Fokus pekerjaan</h2>
+          <ul className={styles.tags}>{focus.map(item => <li key={item}><Icon name="check" size={15}/>{item}</li>)}</ul>
+        </section>}
         <section className={styles.section}>
           <h2><Icon name="case"/>Pengalaman profesional</h2>
           {experience?.length ? <ul className={styles.entries}>{experience.map(item => <li key={item.id || item.title}><h3>{item.title}</h3>{item.detail && item.detail !== member.biography && <p>{item.detail}</p>}</li>)}</ul> : <p>Riwayat pengalaman sedang dilengkapi.</p>}
@@ -75,6 +79,10 @@ export default async function Page(props: Props) {
           })}</ul> : <p>Riwayat project sedang dilengkapi.</p>}
         </section>
         <div className={styles.toolGrid}><ProfileTools title="Tech stack" items={stack} kind="code"/><ProfileTools title="Software & alat" items={tools} kind="tools"/></div>
+        {!!sources?.length && <section className={styles.section}>
+          <h2><Icon name="globe"/>Referensi profil</h2>
+          <ul className={styles.entries}>{sources.map(source => <li key={source.href}><a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<Arrow diagonal/></a></li>)}</ul>
+        </section>}
         {isSubandri && <>
           <section className={styles.section}><h2><Icon name="shield"/>Kompetensi dan sertifikasi</h2><p>CCNA Security, NSE 1, NSE 2, CSA (Cyber Security Analyst), CCNA (Cisco), MTCNA (MikroTik), dan LPI (Linux Professional Institute).</p></section>
           <section className={styles.section}><h2><Icon name="school"/>Pendidikan</h2><ul className={styles.entries}><li>S2 Teknik Informatika, Universitas Budi Luhur (2013–2015)</li><li>S1 Teknik Informatika, STMIK Bani Saleh (2007–2011)</li></ul></section>

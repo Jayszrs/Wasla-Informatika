@@ -153,6 +153,7 @@ function CTABase({ title = 'Langkah berikutnya, kita mulai bersama.' }: { title?
             Mulai konsultasi
           </ButtonLink>
         </div>
+        <Image className="final-cta-art" src="/images/campaign/website-characters.webp" alt="" width={880} height={665} sizes="(max-width: 700px) 58vw, 380px"/>
         <span className="cta-line" aria-hidden="true" />
       </div>
     </section>

@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { getServices, getProjects, getSettings, getTestimonials, getTeam, getVideoLibrary } from '@/backend/cms'
 import { Arrow, Icon, serviceIcon } from '@/frontend/components/icons'
 import { SectionWave } from '@/frontend/components/artwork'
-import { ButtonLink, MediaImage, ProjectCard } from '@/frontend/components/ui'
+import Image from 'next/image'
+import { ButtonLink, ProjectCard } from '@/frontend/components/ui'
 import { ContactForm } from '@/frontend/components/contact-form'
 import { homeSEO, localizedPageMeta, serviceAreas, siteURL } from '@/frontend/lib/seo'
 import { StructuredData } from '@/frontend/components/structured-data'
@@ -15,7 +16,9 @@ import { TechnologyLogos } from '@/frontend/components/technology-logos'
 import { teamContacts } from '@/shared/contacts'
 import { TeamHero } from '@/frontend/components/team-hero'
 import { showcaseOrder } from '@/shared/showcase'
-import { BrandFilmShowcase } from '@/frontend/components/brand-films'
+import { ProjectInstitutions } from '@/frontend/components/homepage-proof'
+import { WelcomeCampaign } from '@/frontend/components/welcome-campaign'
+import { isYearEndPromoActive } from '@/shared/year-end-promo'
 import { VideoPortfolio } from '@/frontend/components/video-portfolio'
 import { networkSecuritySlug } from '@/shared/network-security'
 
@@ -36,6 +39,8 @@ export default async function Home() {
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
     ] }}/>
     <TeamHero members={team.docs} title={homeSEO.title} copy="Website, aplikasi web, dan software custom yang dirancang bersama tim Wasla Informatika."/>
+    <WelcomeCampaign offerActive={isYearEndPromoActive()}/>
+    <ProjectInstitutions projects={projects.docs} locale={locale}/>
 
     <section className="works-section wrap" id="featured-works">
       <div className="section-heading centered"><h2 className="heading-icon"><Icon name="grid"/>Project pilihan</h2><p>Website dan aplikasi yang telah kami kerjakan untuk pendidikan, organisasi, dan bisnis.</p></div>
@@ -44,7 +49,6 @@ export default async function Home() {
       <div className="section-action"><ButtonLink href="/portofolio" variant="button-outline">Lihat semua project</ButtonLink></div>
     </section>
     <VideoPortfolio compact items={videos}/>
-    <BrandFilmShowcase/>
     <SectionWave variant="light-dark"/>
 
     <section className="services-section" id="layanan"><div className="wrap">
@@ -65,7 +69,7 @@ export default async function Home() {
     <WebsitePackages packages={settings.websitePackages}/>
 
     <section className="agency-feature wrap">
-      <div className="agency-feature-visual agency-feature-static"><MediaImage media={featured[0]?.thumbnail} sizes="(max-width: 768px) 100vw, 50vw"/></div>
+      <div className="agency-feature-visual agency-feature-static illustrated-feature"><Image src="/images/campaign/workflow-characters.webp" alt="" width={880} height={660} sizes="(max-width: 768px) 100vw, 50vw"/></div>
       <div className="agency-feature-copy">
         <article><div><h2>Jasa pembuatan website<br/>di Jabodetabek.</h2><p>Wasla Informatika membantu bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi membuat landing page, website company profile, serta aplikasi web. Desain responsif, pengelolaan konten, dan integrasi dibahas sesuai kebutuhan usaha Anda.</p><Link className="text-link" href="/layanan/website-development">Lihat jasa pembuatan website</Link><Link className="text-link" href="/jasa-pembuatan-website-bekasi">Jasa pembuatan website Bekasi</Link><p>Baru mulai? Baca <Link href="/cara-membuat-website">cara membuat website</Link> untuk menyiapkan tujuan, konten, domain, dan anggaran sebelum memilih paket.</p></div></article>
         <article><div><h2>Jasa pembuatan software<br/>untuk alur kerja bisnis.</h2><p>Ketika kebutuhan tim melampaui website informasi, software custom dapat membantu pencatatan, penugasan, persetujuan, dan integrasi data. Kita mulai dari proses yang ingin diperbaiki, pengguna, serta prioritas fitur, lalu menyusun tahapan pengembangan dan estimasi.</p><Link className="text-link" href="/layanan/custom-software">Lihat jasa pembuatan software</Link><p>Masih menentukan arah? Bahas pilihan dan prioritas bersama <Link href="/layanan/it-consultation">IT consultant</Link>.</p></div></article>

@@ -49,11 +49,12 @@ export function IntroductionFilm() {
       originalOverflow = document.body.style.overflow
       document.body.style.overflow = 'hidden'
       selectFilm(film!, phone.matches)
-      film!.muted = false
+      film!.muted = true
       film!.volume = 1
-      setNeedsSound(false)
+      setNeedsSound(true)
       modal!.showModal()
       modal!.focus({ preventScroll: true })
+      window.dispatchEvent(new Event('wasla:introduction-open'))
       void play()
     }
     function closed() {
@@ -94,6 +95,7 @@ export function IntroductionFilm() {
   return <dialog ref={dialog} className={styles.intro} aria-label={en ? 'A glimpse of Wasla.' : 'Sekilas tentang Wasla.'} onClick={() => dialog.current?.close()}>
     <button className={styles.introSurface} type="button" autoFocus aria-label={en ? 'Skip intro' : 'Lewati intro'} onClick={() => dialog.current?.close()}>
       <video ref={video} playsInline preload="none" disablePictureInPicture aria-label={en ? 'Wasla introduction film; click anywhere to close' : 'Film perkenalan Wasla; ketuk di mana saja untuk menutup'} onVolumeChange={event => setNeedsSound(event.currentTarget.muted || event.currentTarget.volume === 0)} onEnded={() => dialog.current?.close()} onError={() => dialog.current?.close()}/>
+      <span className={styles.skip}>{en ? 'Skip video' : 'Lewati video'}<Arrow/></span>
     </button>
     {needsSound && <button className={styles.enableSound} type="button" onClick={event => {
       event.stopPropagation()

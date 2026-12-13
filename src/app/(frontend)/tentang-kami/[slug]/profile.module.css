@@ -24,5 +24,9 @@
 .toolGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tags li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; color: var(--navy); background: #edf3fa; border-radius: 8px; font-size: 13px; }
+.focus { padding: 18px 20px; border-radius: 14px; background: #e6f3ff; }
+.focus h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; font-size: 19px; }
+.focus h2 svg { color: #0c5ba4; }
+.focus .tags li { background: #fff; }
 @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } .portrait { max-width: 330px; } }
 @media (max-width: 420px) { .toolGrid { grid-template-columns: 1fr; gap: 20px; } }

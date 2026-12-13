@@ -3,6 +3,7 @@
 .introSurface { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .introSurface:focus-visible { outline: 2px solid #c5d0dd; outline-offset: -8px; }
 .introSurface video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.skip { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); right: max(20px, env(safe-area-inset-right)); display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 15px; border: 1px solid #8ca9cc; border-radius: 22px; font-size: 13px; background: #0a203a; }
 .enableSound { position: absolute; top: max(20px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 11px 16px; border: 1px solid #63758a; border-radius: 24px; background: #071a33; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
 .enableSound:hover { background: #173551; }
 .enableSound:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }

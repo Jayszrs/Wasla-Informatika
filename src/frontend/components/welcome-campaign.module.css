@@ -1,0 +1,28 @@
+.poster { position: fixed; inset: 0; width: min(920px, 94vw); max-width: none; max-height: 92dvh; margin: auto; padding: 0; border: 0; border-radius: 20px; background: #ffb44d; color: #08192e; overflow: auto; }
+.poster::backdrop { background: #051225b8; }
+.poster[open] { animation: enter 250ms cubic-bezier(.16, 1, .3, 1) both; }
+:global(html):has(.poster[open]) { overflow: hidden; }
+.layout { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; min-height: 435px; background: radial-gradient(ellipse at 90% 90%, #ffdd92 0, transparent 49%), #ffb44d; overflow: hidden; }
+.copy { position: relative; z-index: 1; padding: clamp(25px, 5vw, 56px); align-self: center; }
+.copy h2 { font-size: clamp(28px, 4.15vw, 52px); font-weight: 700; line-height: 1.02; letter-spacing: -.038em; }
+.price { display: grid; margin-block: 18px 9px; }
+.price s { color: #4d361d; font-weight: 600; font-size: clamp(14px, 2.2vw, 21px); text-decoration-thickness: 2px; }
+.price strong { color: #08192e; font-weight: 700; font-size: clamp(33px, 5vw, 62px); line-height: 1.05; letter-spacing: -.038em; font-variant-numeric: tabular-nums; }
+.copy p { font-size: 13px; max-width: 34ch; line-height: 1.6; margin-block: 12px 16px; color: #382a1c; }
+.claim, .continue, .dismiss { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; gap: 8px; font-weight: 600; }
+.claim { padding: 10px 16px; color: #fff; background: #08192e; border-radius: 10px; font-size: 13px; }
+.claim:hover { background: #154777; }
+.continue { display: flex; width: fit-content; padding: 0 2px; margin-top: 5px; font-size: 12px; color: #1b3050; }
+.continue:hover { text-decoration: underline; text-underline-offset: 4px; }
+.dismiss { position: absolute; z-index: 2; top: 10px; right: 10px; min-width: 44px; background: #fff1d9; border-radius: 50%; }
+.dismiss:hover { background: white; }
+.art { width: 100%; height: auto; padding: 0 9px 9px 0; align-self: end; }
+@keyframes enter { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: none; } }
+@media (max-width: 600px) {
+  .layout { grid-template-columns: 1fr; min-height: 0; }
+  .copy { padding: 32px 24px 4px; }
+  .art { width: min(57vw, 250px); margin: -8px 8px 0 auto; }
+  .price { margin-top: 12px; }
+  .copy h2 { padding-right: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { .poster[open] { animation: none; } }
