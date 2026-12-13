@@ -51,7 +51,7 @@
 .pauseBars { display: block; width: 12px; height: 15px; border-inline: 3px solid currentColor; }
 .filmProject { position: absolute; z-index: 3; bottom: 24px; right: max(120px,calc((100% - 1450px)/2)); }
 .offer { position: absolute; z-index: 3; bottom: 24px; left: max(125px,calc((100% - 1440px)/2)); }
-.carousel:has(#hero-team[data-active=true]) .offer { left: max(22px,calc((100% - 1650px)/2)); }
+.carousel:has([id=hero-team][data-active=true]) .offer { left: max(22px,calc((100% - 1650px)/2)); }
 .carousel :is(a,button):focus-visible { outline: 2px solid #ffba62; outline-offset: 3px; }
 @keyframes enter { from { opacity: .64; } to { opacity: 1; } }
 @media (max-width: 1000px) {
@@ -86,7 +86,7 @@
 @media (max-width: 750px) {
   .players { left: 50%; bottom: 69px; transform: translateX(-50%); }
   .offer { left: 12px; bottom: 121px; }
-  .carousel:has(#hero-team[data-active=true]) .offer { left: 12px; bottom: 69px; }
+  .carousel:has([id=hero-team][data-active=true]) .offer { left: 12px; bottom: 69px; }
   .filmProject { right: 12px; bottom: 121px; }
   .offer, .filmProject { min-height: 44px; padding-inline: 10px; font-size: 12px; }
 }
