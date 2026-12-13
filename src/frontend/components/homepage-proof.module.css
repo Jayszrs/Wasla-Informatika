@@ -63,21 +63,27 @@
 .brands .heading h2 span { color: #0c5ba4; }
 .brands .heading p { margin: 0; font-size: clamp(13px, 1.2vw, 17px); line-height: 1.75; color: #3b526d; }
 .institutionRail { position: relative; min-width: 0; }
-.brands .brandList { display: flex; gap: clamp(18px, 3.8vw, 56px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 7px 15px; scrollbar-color: #8eafd0 #e4edf8; scrollbar-width: thin; }
-.brands .brand { flex: 0 0 clamp(145px, 16vw, 200px); scroll-snap-align: start; }
-.brands .brand > a { padding: 7px 3px; min-height: 126px; }
-.brands .mark { height: 77px; margin-bottom: 9px; }
-.brands .mark img { max-width: 168px; height: 72px; filter: none; opacity: 1; }
-.brands .brandName { font-weight: 650; }
-.brands .wordmark { max-width: 13ch; line-height: 1.23; color: #135285; }
+.institutionViewport { display: flex; overflow-x: auto; scrollbar-width: none; }
+.institutionViewport::-webkit-scrollbar { display: none; }
+.brands .brandList { --logo-gap: clamp(14px,2.5vw,38px); display: flex; flex: none; gap: var(--logo-gap); width: max-content; padding: 7px var(--logo-gap) 7px 0; }
+.institutionViewport:not([data-loop=true]) > [data-copy] { display: none; }
+.brands .brand { flex: 0 0 clamp(174px,20vw,275px); width: clamp(174px,20vw,275px); }
+.brands .brand > a { padding: 12px 6px; min-height: 182px; border-radius: 14px; }
+.brands .brand > a:hover { background: #fff; }
+.brands .brand > a:focus-visible { outline-offset: -3px; }
+.brands .mark { position: relative; flex: none; height: clamp(120px,11vw,150px); max-width: none; margin: 0 0 13px; }
+.brands .mark img { position: absolute; inset: 0; margin: auto; width: 100%; max-width: 238px; height: 100%; object-fit: contain; filter: none; opacity: 1; }
+.brands .brandName { font-size: clamp(12px,1.1vw,15px); font-weight: 650; }
+.brands .wordmark { max-width: 13ch; font-size: clamp(22px,2.8vw,39px); line-height: 1.08; color: #135285; }
 .brands .controls { justify-content: flex-end; margin-top: 12px; }
 .brands .controls button { background: #fff; border-color: #a4bad4; }
 .brands .controls button:not(:disabled):hover { background: #0c5ba4; color: white; }
 .brands .controls button:disabled { opacity: .48; cursor: default; }
+.controls .institutionPause { display: inline-flex; gap: 7px; min-width: 79px; border-radius: 9px; font-weight: 650; }
 .reverse { transform: rotate(180deg); }
 @media (max-width: 680px) {
   .brands .heading { grid-template-columns: 1fr; gap: 14px; }
-  .brands .brand > a { min-height: 100px; }
-  .brands .mark { height: 53px; }
-  .brands .mark img { height: 51px; }
+  .brands .brand > a { min-height: 165px; }
+  .brands .mark img { max-width: 150px; }
 }
+@media (prefers-reduced-motion: reduce) { .controls .institutionPause { display: none; } }

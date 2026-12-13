@@ -47,18 +47,19 @@ function projectBrands(projects: Project[]) {
 export function ProjectInstitutions({ projects, locale = 'id' }: { projects: Project[]; locale?: Locale }) {
   const brands = projectBrands(projects)
   const english = locale === 'en'
+  const list = (copy: boolean) => brands.map(brand => <li key={brand.mark?.id || brand.projects[0].id} className={styles.brand}>
+    <Link href={localizedPath(`/portofolio/${brand.projects[0].slug}`, locale)} tabIndex={copy ? -1 : undefined} aria-label={`${english ? 'View project' : 'Lihat project'} ${brand.projects[0].title}`}>
+      <span className={styles.mark}>{brand.mark?.src ? <Image src={brand.mark.src} alt="" width={brand.mark.width || 248} height={brand.mark.height || 152} sizes="(max-width: 680px) 150px, 242px"/> : <span className={styles.wordmark}>{brand.name}</span>}</span>
+      <span className={styles.brandName}>{brand.name}</span>
+    </Link>
+  </li>)
   return <>
     {!!brands.length && <section className={styles.brands} aria-labelledby="project-brands-title"><div className="wrap">
       <div className={styles.heading}>
         <h2 id="project-brands-title">{english ? <>Organisations<br/> <span>we’ve worked with.</span></> : <>Instansi dan bisnis<br/> <span>rekan Wasla.</span></>}</h2>
         <p>{english ? 'Explore our work with schools, public-service teams, and local businesses. Select an organisation to see its project.' : 'Dari sekolah dan layanan warga hingga bisnis lokal. Pilih instansi untuk melihat website atau aplikasi yang kami kerjakan.'}</p>
       </div>
-      <InstitutionRail>{brands.map(brand => <li key={brand.mark?.id || brand.projects[0].id} className={styles.brand}>
-        <Link href={localizedPath(`/portofolio/${brand.projects[0].slug}`, locale)} aria-label={`${english ? 'View project' : 'Lihat project'} ${brand.projects[0].title}`}>
-          <span className={styles.mark}>{brand.mark?.src ? <Image src={brand.mark.src} alt="" width={brand.mark.width || 248} height={brand.mark.height || 152} sizes="(max-width: 767px) 125px, 180px"/> : <span className={styles.wordmark}>{brand.name}</span>}</span>
-          <span className={styles.brandName}>{brand.name}</span>
-        </Link>
-      </li>)}</InstitutionRail>
+      <InstitutionRail duplicate={list(true)}>{list(false)}</InstitutionRail>
     </div></section>}
   </>
 }

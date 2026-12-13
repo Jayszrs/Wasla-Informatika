@@ -1,0 +1,12 @@
+.icon { display: block; height: auto; overflow: visible; }
+:where(.icon) { width: 100%; }
+.character, .spark { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .icon[data-motion=true] .character { animation: lift 540ms cubic-bezier(.2,.75,.3,1) 1 both; }
+  :is(a,article,section,[data-service]):hover > .icon[data-motion=true] .character,
+  :is(a,article):focus-within > .icon[data-motion=true] .character { animation: tip 560ms cubic-bezier(.2,.75,.3,1) 1 both; }
+  :is(a,article):hover > .icon[data-motion=true] .spark { animation: shine 550ms ease-out 1 both; }
+}
+@keyframes lift { 0% { transform: translateY(3px); } 55% { transform: translateY(-5px) rotate(-4deg); } }
+@keyframes tip { 40% { transform: translateY(-6px) rotate(6deg); } 72% { transform: rotate(-3deg); } }
+@keyframes shine { 55% { transform: scale(1.32); opacity: .55; } }

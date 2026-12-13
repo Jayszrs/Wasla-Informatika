@@ -2,7 +2,7 @@ import { ServerTranslation } from '@/frontend/components/server-translation'
 import { getTeam, getSettings } from '@/backend/cms'
 import { PageIntro, TeamSection, Process, CTA, MediaImage } from '@/frontend/components/ui'
 import { localizedPageMeta } from '@/frontend/lib/seo'
-import { Icon } from '@/frontend/components/icons'
+import { CharacterIcon } from '@/frontend/components/character-icon'
 import styles from './about-surface.module.css'
 
 export async function generateMetadata() { return localizedPageMeta('Tentang Kami', 'Kenali pendekatan Wasla Informatika dalam menghubungkan kebutuhan bisnis dengan strategi, desain, dan teknologi.', '/tentang-kami') }
@@ -26,7 +26,7 @@ export default async function Page() {
       ['target', 'Tujuan lebih dahulu.', 'Pilihan teknologi mengikuti masalah yang ingin diselesaikan dan konteks penggunanya.'],
       ['team', 'Bertumbuh bersama.', 'Percakapan dan tinjauan bersama menjaga setiap tahapan tetap terarah.'],
       ['pen', 'Detail yang berarti.', 'Kualitas terlihat pada struktur yang jelas, interaksi yang mudah, dan hasil yang dapat dikelola.'],
-    ] as const).map(([icon, title, copy]) => <article key={title}><h3 className="heading-icon"><Icon name={icon}/>{title}</h3><p>{copy}</p></article>)}</div></section>
+    ] as const).map(([icon, title, copy], index) => <article key={title}><CharacterIcon subject={icon} className={styles.principleIcon} motion={index !== 1}/><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
     <Process/>
     {!!team.docs.length && <div className={styles.teamSurface}>
       <svg className={styles.teamPaths} viewBox="0 0 1440 1050" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M1210-80c-181 158-212 322-45 429s258 197 137 402-305 218-338 354" stroke="#d1deea" strokeWidth="1.3"/><path d="M1260-80c-181 158-212 322-45 429s258 197 137 402-305 218-338 354" stroke="#e0e8f0" strokeWidth="1.3"/><path d="M-70 402c181-55 278 27 229 170S-65 816 52 970" stroke="#d8e3ed" strokeWidth="1.3"/></svg>

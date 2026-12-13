@@ -18,7 +18,7 @@ const pageDates: Record<string, string> = {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, projects, posts, team] = await Promise.all([getServices(), getProjects(), getPosts(), getTeam()])
   const base = siteURL()
-  const pages = [ ...['', '/tentang-kami', '/layanan', '/paket-website', '/portofolio', '/insights', '/cara-membuat-website', '/kontak', '/privasi', bekasiWebsiteSEO.path].map(p => ({ url: `${base}${p}`, lastModified: pageDates[p] })),
+  const pages = [ ...['', '/tentang-kami', '/layanan', '/paket-website', '/portofolio', '/insights', '/e-learning', '/cara-membuat-website', '/kontak', '/privasi', bekasiWebsiteSEO.path].map(p => ({ url: `${base}${p}`, lastModified: pageDates[p] })),
     ...team.docs.map(member => ({ url: base + teamPath(member), lastModified: member.updatedAt })),
     ...services.docs.map(s => {
       const pageDate = servicePageDates[s.slug]

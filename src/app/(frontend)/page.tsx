@@ -2,7 +2,8 @@ import { ServerTranslation } from '@/frontend/components/server-translation'
 import { WebsitePackages } from '@/frontend/components/website-packages'
 import Link from 'next/link'
 import { getServices, getProjects, getSettings, getTestimonials, getTeam, getVideoLibrary } from '@/backend/cms'
-import { Arrow, Icon, serviceIcon } from '@/frontend/components/icons'
+import { Arrow, Icon } from '@/frontend/components/icons'
+import { CharacterIcon } from '@/frontend/components/character-icon'
 import { SectionWave } from '@/frontend/components/artwork'
 import Image from 'next/image'
 import { ButtonLink, ProjectCard } from '@/frontend/components/ui'
@@ -32,14 +33,15 @@ export default async function Home() {
   const contacts = teamContacts(team.docs)
   const selectedServices = ['website-development', 'custom-software', 'web-application', 'photography', 'video-editing', 'creative-editing'].map(slug => services.docs.find(s => s.slug === slug)).filter(s => s !== undefined)
   const networkSecurity = services.docs.find(service => service.slug === networkSecuritySlug)
+  const offerActive = isYearEndPromoActive()
   return <ServerTranslation>{<>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: `Wasla Informatika | ${translate(homeSEO.title, locale)}`, description: translate(homeSEO.description, locale), inLanguage: locale === 'en' ? 'en-US' : 'id-ID', isPartOf: { '@id': `${siteURL()}/#website` }, about: { '@id': `${siteURL()}/#organization` }, mainEntity: { '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service` } },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(homeSEO.title, locale), description: translate(homeSEO.introduction, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
     ] }}/>
-    <TeamHero members={team.docs} title={homeSEO.title} copy="Website, aplikasi web, dan software custom yang dirancang bersama tim Wasla Informatika."/>
-    <WelcomeCampaign offerActive={isYearEndPromoActive()}/>
+    <TeamHero members={team.docs} title={homeSEO.title} copy="Website, aplikasi web, dan software custom yang dirancang bersama tim Wasla Informatika." locale={locale} offerActive={offerActive}/>
+    <WelcomeCampaign offerActive={offerActive}/>
     <ProjectInstitutions projects={projects.docs} locale={locale}/>
 
     <section className="works-section wrap" id="featured-works">
@@ -54,11 +56,12 @@ export default async function Home() {
     <section className="services-section" id="layanan"><div className="wrap">
       <div className="section-heading centered"><h2 className="heading-icon"><Icon name="layers"/>Layanan kami</h2><p>Pengembangan website dan aplikasi, fotografi, serta penyuntingan visual untuk kebutuhan bisnis dan momen Anda.</p></div>
       <div className="service-cards">{selectedServices.map(s => <article className="service-card" key={s.id} data-reveal>
-        <div className="service-glyph"><Icon name={serviceIcon(s.slug)} size={32}/></div>
+        <CharacterIcon subject={s.slug} className="home-service-character" motion/>
         <h3><Link href={`/layanan/${s.slug}`}>{s.title}</Link></h3><p>{s.excerpt}</p>
         <ButtonLink href={`/layanan/${s.slug}`} variant="button-outline-light">Pelajari layanan</ButtonLink>
       </article>)}</div>
       {networkSecurity && <article className="home-service-feature">
+        <CharacterIcon subject="security" className="home-service-character" motion/>
         <div><h3><Link href={`/layanan/${networkSecurity.slug}`}>{networkSecurity.title}</Link></h3><p>{networkSecurity.excerpt}</p></div>
         <ButtonLink href={`/layanan/${networkSecurity.slug}`} variant="button-outline-light">Lihat layanan keamanan jaringan</ButtonLink>
       </article>}
@@ -67,6 +70,12 @@ export default async function Home() {
     <SectionWave/>
 
     <WebsitePackages packages={settings.websitePackages}/>
+
+    <section className="home-learning wrap" aria-labelledby="home-learning-title">
+      <CharacterIcon subject="writing" className="home-learning-art" motion/>
+      <div><h2 id="home-learning-title">{locale === 'en' ? 'Learn with Wasla' : 'Belajar bareng Wasla'}</h2><p>{locale === 'en' ? 'Start with coding, computer networks or defensive cybersecurity. Practice and earn a completion certificate.' : 'Mulai dari coding, jaringan komputer, atau keamanan siber defensif. Coba latihan dan dapatkan sertifikat penyelesaian.'}</p></div>
+      <Link href="/e-learning">{locale === 'en' ? 'Explore E-learning' : 'Jelajahi E-learning'}<Arrow diagonal/></Link>
+    </section>
 
     <section className="agency-feature wrap">
       <div className="agency-feature-visual agency-feature-static illustrated-feature"><Image src="/images/campaign/workflow-characters.webp" alt="" width={880} height={660} sizes="(max-width: 768px) 100vw, 50vw"/></div>

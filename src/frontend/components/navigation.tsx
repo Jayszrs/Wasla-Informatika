@@ -9,7 +9,7 @@ import { Arrow, Icon, type IconName } from './icons'
 import { Translation, useLocale } from './locale-provider'
 import { localizedPath, withoutLocale } from '@/shared/i18n'
 
-const navigationIcons: Record<string, IconName> = { '/tentang-kami': 'team', '/layanan': 'layers', '/portofolio': 'grid', '/insights': 'article', '/paket-website': 'package', '/kontak': 'mail' }
+const navigationIcons: Record<string, IconName> = { '/tentang-kami': 'team', '/layanan': 'layers', '/portofolio': 'grid', '/insights': 'article', '/paket-website': 'package', '/e-learning': 'article', '/kontak': 'mail' }
 
 export function NavigationBar({ navigation }: { settings: SiteSetting; navigation: Navigation }) {
   const pathname = usePathname()
@@ -25,6 +25,8 @@ export function NavigationBar({ navigation }: { settings: SiteSetting; navigatio
     return () => window.removeEventListener('scroll', update)
   }, [])
   const links = navigation.links?.filter(l => l.enabled && validPublicLink(l.href)).sort((a, b) => (a.order || 0) - (b.order || 0)) || []
+  const contactPosition = links.findIndex(link => link.href === '/kontak')
+  if (!links.some(link => link.href === '/e-learning')) links.splice(contactPosition < 0 ? links.length : contactPosition, 0, { href: '/e-learning', label: 'E-learning', enabled: true })
   const close = () => { if (menu.current) menu.current.open = false }
   useEffect(() => {
     const reset = () => {
@@ -91,9 +93,9 @@ export function NavigationBar({ navigation }: { settings: SiteSetting; navigatio
                 <Icon name={navigationIcons[l.href] || 'globe'} size={19}/>{l.label}
               </Link>
             ))}
-            <Link onClick={close} href="/kontak" className="mobile-cta-link">
+            {!links.some(link => link.href === '/kontak') && <Link onClick={close} href="/kontak" className="mobile-cta-link">
               Mulai konsultasi <Arrow diagonal />
-            </Link>
+            </Link>}
           </nav>
         </details>
       </div>

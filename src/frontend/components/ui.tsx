@@ -2,8 +2,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Media, Project, Post, Service, Team } from '@/shared/content-types'
 import { RichText } from './rich-text'
-import { Arrow, Plus, Icon, categoryIcon, serviceIcon, type IconName } from './icons'
+import { Arrow, Plus, Icon, categoryIcon, type IconName } from './icons'
 import { ConceptVisual, SectionWave } from './artwork'
+import { CharacterIcon } from './character-icon'
 import { mediaSource } from '@/shared/media'
 import { teamContacts } from '@/shared/contacts'
 import { DivisionStructure } from './division-structure'
@@ -39,12 +40,9 @@ function TextLinkBase({ href, children }: { href: string; children: React.ReactN
 function PageIntroBase({ title, copy, children, icon }: { title: string; copy: string; children?: React.ReactNode; icon?: IconName }) {
   return (
     <section className="page-intro">
-      <div className="wrap page-intro-content">
-      <h1>{icon && <Icon name={icon} size={38}/>} {title}</h1>
-      <div className="intro-bottom">
-        <p>{copy}</p>
-        {children}
-      </div>
+      <div className={`wrap page-intro-content${icon ? ' page-intro-illustrated' : ''}`}>
+        <div><h1>{title}</h1><div className="intro-bottom"><p>{copy}</p>{children}</div></div>
+        {icon && <CharacterIcon subject={icon} className="page-intro-character" motion/>}
       </div>
       <SectionWave layered />
     </section>
@@ -132,7 +130,7 @@ function PostCardBase({ post, index = 0, locale = 'id' }: { post: Post; index?: 
 function ServiceRowBase({ service }: { service: Service; index?: number }) {
   return (
     <article className="service-row our-service-item">
-      <div className="service-row-image service-glyph"><Icon name={serviceIcon(service.slug)} size={52}/></div>
+      <div className="service-illustration" data-service={service.slug}><CharacterIcon subject={service.slug} motion/></div>
       <div className="our-service-content">
         <h3 className="our-service-title">{service.title}</h3>
         <p className="our-service-desc">{service.excerpt}</p>

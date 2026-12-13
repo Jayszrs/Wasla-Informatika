@@ -10,6 +10,7 @@
 .principles article { padding-top: 22px; border-top: 1px solid #aabed2; }
 .principles h3 { margin-bottom: 15px; line-height: 1.4; }
 .principles p { line-height: 1.85; }
+.principles .principleIcon { width: 88px; margin: -8px 0 13px; }
 .teamSurface { position: relative; isolation: isolate; background: #f4f7fb; }
 .teamSurface > :global(.team-section) { position: relative; z-index: 1; }
 .teamPaths { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -25,7 +26,7 @@
   .visualPaths { inset: -6% -4%; width: 108%; height: 112%; }
   .copy { padding: 4px 0 0; }
   .copy h2 { font-size: 29px; margin-bottom: 23px; }
-  .copy p { font-size: 13px; }
+  .copy p { font-size: 15px; }
   .principles { padding-block: 42px 48px; }
   .principles :global(.wrap) { gap: 25px; }
   .principles article { padding-top: 18px; }
