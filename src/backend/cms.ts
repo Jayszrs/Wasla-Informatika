@@ -18,6 +18,7 @@ export const getNavigation = cache(() => publicGlobal('navigation') as ReturnTyp
 export const getServices = cache(() => find({ collection: 'services' }))
 export const getProjects = cache(() => find({ collection: 'projects' }))
 export const getPosts = cache(() => find({ collection: 'posts', sort: '-publishedAt' }))
+export const getCareers = cache(() => find({ collection: 'careers', sort: '-publishedAt' }))
 export const getTeam = cache(() => find({ collection: 'team' }))
 export const getFAQs = cache(() => find({ collection: 'faqs' }))
 export const getTestimonials = cache(() => find({ collection: 'testimonials', limit: 8 }))

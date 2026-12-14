@@ -2,10 +2,20 @@ import type { Media, Project, Service, Post, Team, Faq, Testimonial, ContactSubm
 import { pool } from './database'
 import { editorialCollections } from '../shared/studio-schema'
 import { publicBlobSource } from '@/shared/media'
-export type ContentMap = { media: Media; projects: Project; services: Service; posts: Post; team: Team; faqs: Faq; testimonials: Testimonial; 'contact-submissions': ContactSubmission; 'video-projects': VideoProject }
+import { teamSlug } from '@/shared/team-profiles'
+export type CareerOpportunity = { id: number; title: string; company: string; category: 'lowongan' | 'magang' | 'program'; location?: string; summary?: string; url: string; publishedAt: string; expiresAt?: string }
+export type ContentMap = { media: Media; projects: Project; services: Service; posts: Post; team: Team; faqs: Faq; testimonials: Testimonial; 'contact-submissions': ContactSubmission; 'video-projects': VideoProject; careers: CareerOpportunity }
 export type Doc = Record<string, unknown> & { id: number; revision?: number; updatedAt?: string; createdAt?: string }
 type Row = { id: string; data: Record<string, unknown>; published: Record<string, unknown> | null; revision: number; updated_at: Date; created_at: Date }
 const mediaFields = new Set(['image', 'thumbnail', 'illustration', 'photo', 'heroImage', 'featureImage', 'favicon', 'logoWhite', 'logoNavy', 'clientLogo', 'video'])
+const isRemovedPortrait = (value: unknown) => typeof value === 'string' && /(?:^|\/)difa-alfaruq(?:[.-]|$)/i.test(value)
+
+function isPublicDocument(collection: string, doc: Doc) {
+  if (collection === 'team') return !/^difa-alfaruq(?:-|$)/.test(teamSlug(String(doc.name || '')))
+  if (collection === 'media') return !isRemovedPortrait(doc.filename) && !isRemovedPortrait(doc.url)
+  if (collection === 'testimonials') return doc.approved === true
+  return true
+}
 export async function expand<T>(value: T): Promise<T> {
   const ids = new Set<number>()
   function collect(input: unknown, key = '') {
@@ -30,15 +40,17 @@ export async function expand<T>(value: T): Promise<T> {
   return walk(value) as T
 }
 export async function findMediaByFilename(filename: string): Promise<Doc | null> {
+  if (isRemovedPortrait(filename)) return null
   const result = await pool.query<Pick<Row, 'id' | 'data'>>(`SELECT id,data FROM studio_documents WHERE collection='media' AND (data->>'filename'=$1 OR data->'sizes'->'card'->>'filename'=$1) LIMIT 1`, [filename])
   const row = result.rows[0]
-  return row ? { ...row.data, id: Number(row.id) } : null
+  const doc = row ? { ...row.data, id: Number(row.id) } : null
+  return doc && isPublicDocument('media', doc) ? doc : null
 }
 export async function listDocuments(collection: string, staff = false, resolve = true): Promise<Doc[]> {
   const editorial = editorialCollections.includes(collection)
   const rows = await pool.query<Row>(`SELECT * FROM studio_documents WHERE collection=$1 ${!staff && editorial ? 'AND published IS NOT NULL' : ''} ORDER BY id`, [collection])
   const docs = rows.rows.map(row => ({ ...(!staff && editorial ? row.published : row.data), id: Number(row.id), revision: row.revision, ...(staff && editorial ? { _hasPublished: !!row.published } : {}), createdAt: row.created_at.toISOString(), updatedAt: row.updated_at.toISOString() })) as Doc[]
-  const visible = collection === 'testimonials' && !staff ? docs.filter(d => d.approved === true) : docs
+  const visible = staff ? docs : docs.filter(doc => isPublicDocument(collection, doc))
   visible.sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
   return resolve ? expand(visible) : visible
 }

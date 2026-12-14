@@ -5,7 +5,6 @@ import sharp from 'sharp'
 const profiles = [
   { name: 'Bayu Saputra', slug: 'bayu-saputra', linkedin: 'https://www.linkedin.com/in/bayusaputra05/', source: 'https://media.licdn.com/dms/image/v2/D5603AQH1p0PBQmkMnw/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1692156615887?e=2147483647&v=beta&t=SQT_l3nVX5CwMYmlXO0lffaeBNcy-sf0VGPeyqaLdhE' },
   { name: 'Adelya Amanda', slug: 'adelya-amanda', linkedin: 'https://www.linkedin.com/in/adelya-amanda/', source: 'https://media.licdn.com/dms/image/v2/D5603AQHFpJnEiTnEyw/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1691033377998?e=1794441600&v=beta&t=C8YKsPSbJTM4S8TJ0NiT0-xGyMFC5tSK583sUZUq8VQ' },
-  { name: 'Difa Alfaruq', slug: 'difa-alfaruq', linkedin: 'https://www.linkedin.com/in/difa-alfaruq/', source: 'https://media.licdn.com/dms/image/v2/D5635AQGUk4RblH3fDw/profile-framedphoto-shrink_800_800/B56Z_7GZmaHcAY-/0/1786624187606?e=1793696400&v=beta&t=PTPAGfE0pNOznCOjONqTzehNWOmrFdRgGsIFzvhIsS8' },
 ]
 await mkdir('public/images/team', { recursive: true })
 const manifest = []

@@ -1,5 +1,6 @@
 import { randomBytes, createHash, scrypt as scryptCallback, timingSafeEqual, pbkdf2 as pbkdf2Callback } from 'node:crypto'
 import { promisify } from 'node:util'
+import { isIP } from 'node:net'
 import { cookies } from 'next/headers'
 import { pool } from './database'
 const scrypt = promisify(scryptCallback)
@@ -35,9 +36,14 @@ export function sameOrigin(request: Request) {
   const allowed = [new URL(request.url).origin, process.env.NEXT_PUBLIC_SITE_URL, 'https://waslainformatika.vercel.app', 'https://wasla.my.id'].filter(Boolean)
   return !!origin && allowed.includes(origin) && !['cross-site'].includes(request.headers.get('sec-fetch-site') || '')
 }
+export function trustedClientIP(request: Request) {
+  if (process.env.VERCEL !== '1' && process.env.TRUST_PROXY !== 'true') return null
+  const address = request.headers.get('x-forwarded-for')?.split(',')[0].trim()
+  return address && isIP(address) ? address : null
+}
 export async function createSession(id: number) {
   const token = randomBytes(32).toString('base64url')
   await pool.query(`DELETE FROM studio_sessions WHERE expires_at<now()`)
   await pool.query(`INSERT INTO studio_sessions(hash,user_id,expires_at) VALUES($1,$2,now()+interval '8 hours')`, [tokenHash(token), id])
-  ;(await cookies()).set(sessionCookie, token, { httpOnly: true, secure: (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('https://'), sameSite: 'lax', path: '/', maxAge: 28800 })
+  ;(await cookies()).set(sessionCookie, token, { httpOnly: true, secure: process.env.VERCEL === '1' || (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('https://'), sameSite: 'lax', path: '/', maxAge: 28800 })
 }

@@ -33,6 +33,13 @@ export function validateDocument(collection: string, input: unknown, partial = f
   const parsed = validator.safeParse(input)
   if (!parsed.success) return { error: parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('\n') }
   const data = parsed.data as Record<string, unknown>
+  if (collection === 'careers') {
+    try {
+      const source = new URL(String(data.url))
+      if (source.protocol !== 'https:' || source.username || source.password || source.port || !/^(?:www\.|id\.)?linkedin\.com$/.test(source.hostname) || !/^\/(?:posts\/[^/]+|feed\/update\/[^/]+|jobs\/view\/[^/]+)\/?$/.test(source.pathname)) throw new Error('Invalid LinkedIn source')
+    } catch { return { error: 'Masukkan tautan yang menuju ke repost, postingan, atau lowongan LinkedIn.' } }
+    if (data.expiresAt && String(data.expiresAt).slice(0, 10) < String(data.publishedAt).slice(0, 10)) return { error: 'Batas pendaftaran harus pada atau setelah tanggal dibagikan.' }
+  }
   if (collection === 'video-projects') {
     if (data.sourceURL) {
       try {

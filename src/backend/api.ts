@@ -8,13 +8,13 @@ import sharp from 'sharp'
 import { put, del } from '@vercel/blob'
 import { cookies } from 'next/headers'
 import { pool } from './database'
-import { currentUser, createSession, hashPassword, verifyPassword, sameOrigin, sessionCookie, tokenHash } from './auth'
+import { currentUser, createSession, hashPassword, verifyPassword, sameOrigin, sessionCookie, tokenHash, trustedClientIP } from './auth'
 import { listDocuments, saveDocument, getGlobal } from './content'
 import { publicMediaFile, invalidatePublicContent } from './public-content'
 import { studioSchema, editorialCollections, contentCollections } from '../shared/studio-schema'
 import { validateDocument } from './content-validation'
 import { mediaByteRange } from './media-range'
-const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
+const json = (data: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
 async function readBody(request: Request, max: number) {
   if (Number(request.headers.get('content-length') || 0) > max) throw new Error('TOO_LARGE')
   const reader = request.body?.getReader(); if (!reader) return new Uint8Array()
@@ -23,13 +23,23 @@ async function readBody(request: Request, max: number) {
   return Buffer.concat(chunks)
 }
 async function login(request: Request) {
+  if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return json({ error: 'Gunakan format JSON.' }, 415)
   const body = JSON.parse(Buffer.from(await readBody(request, 4096)).toString())
   const input = z.object({ email: z.email().max(254), password: z.string().min(1).max(256) }).safeParse(body)
   if (!input.success) return json({ error: 'Isi email dan password dengan benar.' }, 400)
-  const key = tokenHash(input.data.email.toLowerCase())
-  const rate = await pool.query(`INSERT INTO studio_login_limits(key,hits,reset_at) VALUES($1,1,now()+interval '10 minutes') ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN studio_login_limits.reset_at<now() THEN 1 ELSE studio_login_limits.hits+1 END, reset_at=CASE WHEN studio_login_limits.reset_at<now() THEN now()+interval '10 minutes' ELSE studio_login_limits.reset_at END RETURNING hits`, [key])
-  if (rate.rows[0].hits > 5) return json({ error: 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.' }, 429)
-  const user = (await pool.query(`SELECT * FROM studio_users WHERE email=$1`, [input.data.email.toLowerCase()])).rows[0]
+  const email = input.data.email.toLowerCase()
+  const key = tokenHash(email)
+  const address = trustedClientIP(request)
+  const addressKey = address ? `ip:${tokenHash(address)}` : null
+  const rate = await pool.query<{ key: string; hits: number }>(`INSERT INTO studio_login_limits(key,hits,reset_at)
+    SELECT key,1,now()+interval '10 minutes' FROM unnest($1::text[]) AS bucket(key) ORDER BY key
+    ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN studio_login_limits.reset_at<=now() THEN 1 ELSE studio_login_limits.hits+1 END,
+    reset_at=CASE WHEN studio_login_limits.reset_at<=now() THEN now()+interval '10 minutes' ELSE studio_login_limits.reset_at END
+    RETURNING key,hits`, [addressKey ? [key, addressKey] : [key]])
+  if (rate.rows.some(bucket => bucket.hits > (bucket.key === key ? 5 : 30))) {
+    return json({ error: 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.' }, 429, { 'Retry-After': '600' })
+  }
+  const user = (await pool.query(`SELECT * FROM studio_users WHERE email=$1`, [email])).rows[0]
   const valid = user ? await verifyPassword(input.data.password, user.password_hash, user.legacy_salt) : await verifyPassword(input.data.password, 'scrypt:invalid:' + '0'.repeat(128))
   if (!user || !valid) return json({ error: 'Email atau password tidak cocok.' }, 401)
   if (!user.password_hash.startsWith('scrypt:')) await pool.query(`UPDATE studio_users SET password_hash=$2,legacy_salt=NULL WHERE id=$1`, [user.id, await hashPassword(input.data.password)])

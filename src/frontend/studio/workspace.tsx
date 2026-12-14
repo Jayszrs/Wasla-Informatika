@@ -47,7 +47,7 @@ export function StudioLogin() {
 }
 
 const primaryNav: [string, string, IconName][] = [['overview', 'Ringkasan', 'home'], ['schedules', 'Scheduler project', 'calendar'], ['contact-submissions', 'Pesan konsultasi', 'message']]
-const contentNav: [string, string, IconName][] = [['projects', 'Project', 'project'], ['video-projects', 'Galeri video', 'video'], ['services', 'Layanan', 'settings'], ['posts', 'Artikel', 'article'], ['media', 'Media', 'media'], ['team', 'Tim & divisi', 'team'], ['faqs', 'FAQ', 'message'], ['testimonials', 'Testimoni', 'message']]
+const contentNav: [string, string, IconName][] = [['projects', 'Project', 'project'], ['video-projects', 'Galeri video', 'video'], ['services', 'Layanan', 'settings'], ['posts', 'Artikel', 'article'], ['careers', 'Karier', 'article'], ['media', 'Media', 'media'], ['team', 'Tim & divisi', 'team'], ['faqs', 'FAQ', 'message'], ['testimonials', 'Testimoni', 'message']]
 export function StudioWorkspace({ user, section, documentId }: { user: StudioUser; section: string; documentId?: string }) {
   const router = useRouter()
   const [mobile, setMobile] = useState(false)

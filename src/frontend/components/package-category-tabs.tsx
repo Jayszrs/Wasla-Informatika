@@ -1,9 +1,10 @@
 'use client'
 
 import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { Icon, type IconName } from './icons'
 import styles from './website-packages.module.css'
 
-type Category = { id: string; label: string; content: ReactNode }
+type Category = { id: string; label: string; icon: IconName; content: ReactNode }
 const subscribe = () => () => {}
 const clientSnapshot = () => true
 const serverSnapshot = () => false
@@ -34,7 +35,7 @@ export function PackageCategoryTabs({ categories, label }: { categories: Categor
         id={`${instance}-tab-${category.id}`} aria-controls={`${instance}-panel-${category.id}`}
         aria-selected={active === category.id} tabIndex={active === category.id ? 0 : -1}
         onClick={() => setSelected(category.id)} onKeyDown={event => navigate(event, index)}
-      >{category.label}</button>)}
+      ><Icon name={category.icon} size={17}/>{category.label}</button>)}
     </div>
     {categories.map(category => <section className={styles.panel} key={category.id} role="tabpanel"
       id={`${instance}-panel-${category.id}`} aria-labelledby={`${instance}-tab-${category.id}`}

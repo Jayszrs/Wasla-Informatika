@@ -9,7 +9,7 @@ const cacheOptions = { tags: [publicContentTag], revalidate: 300 }
 
 // This app does not enable Cache Components. The supported Data Cache keeps
 // published SQL reads reusable across requests without caching sessions/drafts.
-const cachedDocuments = unstable_cache((collection: string) => listDocuments(collection), ['public-documents-v1'], cacheOptions)
+const cachedDocuments = unstable_cache((collection: string) => listDocuments(collection), ['public-documents-v2'], cacheOptions)
 export function publicDocuments(collection: string) {
   const schema = studioSchema[collection]
   if (!schema || schema.private || schema.global) throw new Error('Collection is not public content')
@@ -27,7 +27,7 @@ export const publicMediaFile = unstable_cache(async (filename: string) => {
     if (!source) throw new Error('Invalid media origin')
   }
   return { media, source }
-}, ['public-media-file-v1'], cacheOptions)
+}, ['public-media-file-v2'], cacheOptions)
 
 export function invalidatePublicContent(collection: string) {
   if (studioSchema[collection] && !studioSchema[collection].private) revalidateTag(publicContentTag, { expire: 0 })

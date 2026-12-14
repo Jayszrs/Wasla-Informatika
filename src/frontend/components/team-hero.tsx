@@ -8,22 +8,17 @@ import { ServerTranslation } from './server-translation'
 import { HeroCarousel } from './hero-carousel'
 import styles from './team-hero.module.css'
 
-const foldedPortraits = new Set(['subandri', 'ahmad-suroso', 'jaelani-surya-saputra', 'al-hafiz', 'laksa', 'bayu-saputra', 'adelya-amanda', 'difa-alfaruq'])
+const foldedPortraits = new Set(['subandri', 'ahmad-suroso', 'jaelani-surya-saputra', 'al-hafiz', 'laksa', 'bayu-saputra', 'adelya-amanda'])
 
-export function TeamHero({ members, copy, offerActive }: { members: Team[]; copy: string; offerActive: boolean }) {
+export function TeamHero({ members, copy }: { members: Team[]; copy: string }) {
   const leads = ['subandri', 'ahmad-suroso']
   const leaders = leads.flatMap(slug => members.find(member => teamSlug(member.name) === slug) || [])
   const team = members.filter(member => !leaders.includes(member))
   const middle = Math.ceil(team.length / 2)
   const lineup = [...team.slice(0, middle), ...leaders, ...team.slice(middle)]
-  const foreground = team.slice(-2)
-  const mobileLineup = [...team.slice(0, -2), ...foreground.slice(0, 1), ...leaders, ...foreground.slice(1)]
-  return <HeroCarousel offerActive={offerActive}><ServerTranslation><div className={styles.hero}>
+  return <HeroCarousel><ServerTranslation><div className={styles.hero}>
     <Image className={styles.backdrop} src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/>
-    {!!lineup.length && <>
-      <TeamLineup members={lineup} leaders={leaders} className={styles.wideLineup}/>
-      <TeamLineup members={mobileLineup} leaders={leaders} className={styles.compactLineup}/>
-    </>}
+    {!!lineup.length && <TeamLineup members={lineup} leaders={leaders}/>}
     <div className={'wrap ' + styles.inner}>
       <div className={styles.copy}>
         <h2>Tim Wasla Informatika</h2>
@@ -37,8 +32,8 @@ export function TeamHero({ members, copy, offerActive }: { members: Team[]; copy
   </div></ServerTranslation></HeroCarousel>
 }
 
-function TeamLineup({ members, leaders, className }: { members: Team[]; leaders: Team[]; className: string }) {
-  return <ul className={`${styles.lineup} ${className}`} aria-label="Tim Wasla Informatika">
+function TeamLineup({ members, leaders }: { members: Team[]; leaders: Team[] }) {
+  return <ul className={styles.lineup} aria-label="Tim Wasla Informatika">
         {members.map(member => {
           const slug = teamSlug(member.name)
           const portraitSlug = slug.startsWith('al-hafiz-') ? 'al-hafiz' : slug.includes('lakchamana') ? 'laksa' : slug

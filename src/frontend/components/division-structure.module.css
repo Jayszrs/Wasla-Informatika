@@ -19,15 +19,7 @@
   min-width: 0;
 }
 
-.card :global(.division-flip-card) { height: 100%; min-height: 360px; }
-.card :global(.division-card-info) { padding: 20px 16px; }
-.card :global(.division-card-info strong) { font-size: 15px; }
-.card :global(.division-card-role) { font-size: 12px; }
-.card :global(.division-card-links) { flex-wrap: wrap; }
-.card :global(.division-portrait) { height: 215px; }
-.card :global(.division-portrait) > .partnerPortrait { object-position: center top; }
-.card :global(.division-back) { padding: 24px 18px; }
-.card :global(.division-back h3) { font-size: 19px; }
+.teamArt { width: clamp(74px, 10vw, 126px); margin-inline: auto; }
 
 .pair {
   display: grid;
@@ -62,21 +54,21 @@
   .teamBranch .children { grid-template-columns: repeat(2, minmax(0, 260px)); }
 }
 
+.profileLink { display: flex; flex-direction: column; color: #071a33; text-align: left; overflow: hidden; border: 1px solid #d6e3f0; border-radius: 18px; background: #fff; height: 100%; box-shadow: 0 8px 24px #1029460d; }
+.portrait { display: grid; place-items: center; position: relative; aspect-ratio: 1.06; width: 100%; overflow: hidden; background: radial-gradient(ellipse at 51% 58%, #fbfdff 4%, #eaf3fd 55%, #d4e6f6); }
+.portrait img { object-fit: contain; object-position: center bottom; }
+.profileLink:hover, .profileLink:focus-visible { border-color: #1271ce; }
+.cardInfo { flex: 1; padding: clamp(10px, 1.5vw, 16px); display: flex; flex-direction: column; gap: 7px; overflow-wrap: anywhere; }
+.cardInfo small { display: flex; align-items: flex-start; gap: 5px; color: #435a73; font-size: 11px; line-height: 1.4; }
+.cardInfo small svg { flex: none; }
+.cardInfo strong { font-size: clamp(14px, 1.55vw, 19px); line-height: 1.25; }
+.cardInfo > span { display: flex; gap: 6px; align-items: center; justify-content: space-between; color: #105aa6; font-size: 11px; font-weight: 600; padding-top: 5px; margin-top: auto; }
+.cardInfo > span svg { width: 15px; height: 15px; flex: none; }
+.profileLink:hover .cardInfo > span { text-decoration: underline; text-underline-offset: 3px; }
+
 @media (max-width: 570px) {
-  .card { max-width: 280px; }
-  .pair, .teamBranch .children { grid-template-columns: minmax(0, 280px); }
+  .pair, .teamBranch .children { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .children > .node:only-child .card { width: min(62%, 260px); }
   .pairedBranch .children { padding-top: 32px; }
   .pairedBranch::before, .pairedBranch .children > .node::after { display: none; }
-  .card :global(.division-card-info strong) { font-size: 17px; }
-  .card :global(.division-portrait) { height: 235px; }
 }
-
-.profileLink { display: grid; color: #071a33; text-align: left; overflow: hidden; border: 1px solid #dce5ef; border-radius: 16px; background: #fff; height: 100%; }
-.profileLink :global(.division-portrait) { display: grid; place-items: center; position: relative; aspect-ratio: 1.14; width: 100%; overflow: hidden; border-radius: 0; background: #e7eff8; }
-.profileLink :global(.division-portrait) img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-.profileLink:hover, .profileLink:focus-visible { border-color: #1271ce; }
-.cardInfo { padding: 13px 14px; display: grid; gap: 5px; align-content: start; }
-.cardInfo small { color: #4a5970; font-size: 11px; }
-.cardInfo strong { font-size: clamp(13px, 1.35vw, 18px); line-height: 1.32; }
-.cardInfo > span { display: flex; gap: 6px; align-items: center; color: #105aa6; font-size: 11px; font-weight: 600; margin-top: 5px; }
-.cardInfo > span svg:last-child { width: 15px; height: 15px; margin-left: auto; }

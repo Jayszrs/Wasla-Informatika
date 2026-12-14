@@ -24,18 +24,5 @@
     "sourceSHA256": "f7697bf29d5c9ab6f05d9d4a6a1afc6fa96267a0f7bd8f8c68520d5b08644d65",
     "treatment": "Original LinkedIn profile photo, resized and encoded as WebP. No generated face or retouching.",
     "whatsapp": null
-  },
-  {
-    "name": "Difa Alfaruq",
-    "slug": "difa-alfaruq",
-    "linkedin": "https://www.linkedin.com/in/difa-alfaruq/",
-    "source": "https://media.licdn.com/dms/image/v2/D5635AQGUk4RblH3fDw/profile-framedphoto-shrink_800_800/B56Z_7GZmaHcAY-/0/1786624187606?e=1793696400&v=beta&t=PTPAGfE0pNOznCOjONqTzehNWOmrFdRgGsIFzvhIsS8",
-    "output": "/images/team/difa-alfaruq-linkedin.webp",
-    "width": 640,
-    "height": 640,
-    "retrieved": "2026-10-27",
-    "sourceSHA256": "bca25d4869dc0751eeff7be8effd5c8afeb31e55b3d4ac4017bf6d405529fb4c",
-    "treatment": "Original LinkedIn profile photo, resized and encoded as WebP. No generated face or retouching.",
-    "whatsapp": null
   }
 ]

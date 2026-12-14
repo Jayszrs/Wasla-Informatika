@@ -2,29 +2,31 @@ import { createHmac } from 'node:crypto'
 import { pool } from '@/backend/database'
 import { cms } from '@/backend/cms'
 import { contactSchema } from '@/shared/validation'
-import { sameOrigin } from '@/backend/auth'
+import { sameOrigin, trustedClientIP } from '@/backend/auth'
 
 const json = (data: unknown, status: number, extra: Record<string, string> = {}) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...extra } })
 
 export async function submitConsultation(request: Request) {
   if (!sameOrigin(request)) return json({ error: 'Asal permintaan tidak diizinkan.' }, 403)
-  if (!request.headers.get('content-type')?.startsWith('application/json')) return json({ error: 'Format pesan tidak didukung.' }, 415)
+  if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return json({ error: 'Format pesan tidak didukung.' }, 415)
+  const maxBytes = 16_384
+  if (Number(request.headers.get('content-length')) > maxBytes) return json({ error: 'Pesan terlalu panjang.' }, 413)
+  if (!request.body) return json({ error: 'Pesan kosong.' }, 400)
   try {
-    const identity = process.env.TRUST_PROXY === 'true' ? request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown' : 'shared-direct'
+    const identity = trustedClientIP(request) || 'shared-direct'
     const key = createHmac('sha256', (process.env.STUDIO_SECRET || process.env.PAYLOAD_SECRET)!).update(identity).digest('hex')
     const limited = await pool.query<{ hits: number }>(`INSERT INTO contact_rate_limits (key, hits, reset_at) VALUES ($1, 1, NOW() + INTERVAL '15 minutes')
       ON CONFLICT (key) DO UPDATE SET hits = CASE WHEN contact_rate_limits.reset_at < NOW() THEN 1 ELSE contact_rate_limits.hits + 1 END,
       reset_at = CASE WHEN contact_rate_limits.reset_at < NOW() THEN NOW() + INTERVAL '15 minutes' ELSE contact_rate_limits.reset_at END RETURNING hits`, [key])
     if (limited.rows[0].hits > 5) return json({ error: 'Terlalu banyak percobaan. Silakan coba lagi dalam 15 menit.' }, 429, { 'Retry-After': '900' })
-    const reader = request.body?.getReader()
-    if (!reader) return json({ error: 'Pesan kosong.' }, 400)
+    const reader = request.body.getReader()
     const chunks: Uint8Array[] = []
     let size = 0
     while (true) {
       const { value, done } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > 16_384) { await reader.cancel(); return json({ error: 'Pesan terlalu panjang.' }, 413) }
+      if (size > maxBytes) { await reader.cancel(); return json({ error: 'Pesan terlalu panjang.' }, 413) }
       chunks.push(value)
     }
     let input: unknown

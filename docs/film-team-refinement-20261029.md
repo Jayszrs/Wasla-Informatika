@@ -2,7 +2,7 @@
 
 Owner-requested refinement on 29 October 2026. Retains Wasla navy/white, Poppins, team card layout and authentic existing films. The dark viewing surface gives the film priority; a contained frame separates the image from its controls. No new decorative motion.
 
-Bayu Saputra, Adelya Amanda and Difa Alfaruq now use individual 1254 × 1254 transparent PNG portraits from built-in ImageGen. Backgrounds and Difa's Open to Work overlay were removed; clarity and lighting were restored with identity preservation requested. These are AI-retouched derivatives, with the original source detail limits, rather than documentary originals. Original LinkedIn WebPs remain intact. Full prompts, source paths and output paths are recorded in [the provenance manifest](team-portrait-provenance.json).
+Bayu Saputra and Adelya Amanda use individual 1254 × 1254 transparent PNG portraits retouched with built-in ImageGen. Full prompts, source paths and output paths are recorded in [the provenance manifest](team-portrait-provenance.json).
 
 The shared team component substitutes only the three exact original media filenames with the new static assets. A later different CMS photo remains authoritative. This avoids changing published team records or their LinkedIn/contact details. The PNGs live under public/images/team with the suffix -hd.png.
 

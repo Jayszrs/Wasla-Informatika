@@ -5,7 +5,6 @@ import { pool } from '../src/backend/database'
 const people = [
   { name: 'Bayu Saputra', role: 'Project Consultant & QA Project', biography: 'Rekan diskusi untuk kebutuhan project, pemeriksaan kualitas, dan kesesuaian hasil dengan lingkup yang disepakati.', slug: 'bayu-saputra', order: 4 },
   { name: 'Adelya Amanda', role: 'Mobile Developer & UI UX Specialist', biography: 'Rekan diskusi untuk pengembangan aplikasi mobile serta perancangan antarmuka dan pengalaman pengguna.', slug: 'adelya-amanda', order: 5 },
-  { name: 'Difa Alfaruq', role: 'UI UX Designer', biography: 'Rekan diskusi untuk alur pengguna, struktur antarmuka, dan desain pengalaman digital yang mudah digunakan.', slug: 'difa-alfaruq', order: 6 },
 ]
 const portraits = JSON.parse(await readFile('docs/team-linkedin-provenance.json', 'utf8')) as { name: string; linkedin: string; output: string; width: number; height: number }[]
 try {

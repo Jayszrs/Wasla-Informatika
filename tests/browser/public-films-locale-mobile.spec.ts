@@ -80,21 +80,19 @@ test('English works across public routes, links, metadata and the consultation f
 })
 
 test('team profiles include LinkedIn portraits independently of WhatsApp availability', async ({ page }) => {
-  await page.goto('/tentang-kami')
-  await skipIntroduction(page)
-  for (const [name, profile] of [['Bayu Saputra', 'bayusaputra05'], ['Adelya Amanda', 'adelya-amanda'], ['Difa Alfaruq', 'difa-alfaruq']]) {
-    const card = page.locator('.division-flip-card').filter({ has: page.locator('.division-card-info strong', { hasText: name }) })
+  for (const [name, slug, profile] of [['Bayu Saputra', 'bayu-saputra', 'bayusaputra05'], ['Adelya Amanda', 'adelya-amanda', 'adelya-amanda']]) {
+    await page.goto('/tentang-kami')
+    const card = page.getByRole('list', { name: 'Struktur organisasi Wasla' }).getByRole('link', { name: new RegExp(name) })
     await card.scrollIntoViewIfNeeded()
-    const photo = card.getByRole('img', { name, exact: true })
+    const photo = card.locator('img')
     await expect(photo).toHaveAttribute('src', /-hd\.png/)
     await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-    await card.getByRole('button', { name: new RegExp(`^Kenali ${name}`) }).click()
-    await expect(card.getByRole('link', { name: `LinkedIn ${name}`, exact: true })).toHaveAttribute('href', `https://www.linkedin.com/in/${profile}/`)
-    await expect(card.locator('.division-actions a[href^="https://wa.me/"]')).toHaveCount(0)
-    await card.getByRole('button', { name: `Kembali ke profil ${name}`, exact: true }).press('Enter')
-    await expect(card.getByRole('button', { name: new RegExp(`^Kenali ${name}`) })).toHaveAttribute('aria-expanded', 'false')
+    await expect(card).toHaveAttribute('href', `/tentang-kami/${slug}`)
+    await card.click()
+    await expect(page.getByRole('main').getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', `https://www.linkedin.com/in/${profile}/`)
+    await expect(page.getByRole('main').locator('a[href^="https://wa.me/"]')).toHaveCount(0)
   }
-  await page.locator('.division-structure').screenshot({ path: '.local/site-review/team-seven-20261029.png' })
+  expect((await page.goto('/tentang-kami/difa-alfaruq'))?.status()).toBe(404)
 })
 
 test('phone film is portrait, tablet film is landscape, and the intro dismisses from any viewing area', async ({ page }) => {

@@ -19,8 +19,6 @@ import { teamContacts } from '@/shared/contacts'
 import { TeamHero } from '@/frontend/components/team-hero'
 import { showcaseOrder } from '@/shared/showcase'
 import { ProjectInstitutions } from '@/frontend/components/homepage-proof'
-import { WelcomeCampaign } from '@/frontend/components/welcome-campaign'
-import { isYearEndPromoActive } from '@/shared/year-end-promo'
 import { VideoPortfolio } from '@/frontend/components/video-portfolio'
 
 const serviceGroups: { subject: StudioSubject; title: [string, string]; description: [string, string]; slugs: string[] }[] = [
@@ -39,15 +37,13 @@ export default async function Home() {
   const contacts = teamContacts(team.docs)
   const localCopy = locale === 'en' ? 1 : 0
   const illustratedServices = serviceGroups.map(group => ({ ...group, services: group.slugs.flatMap(slug => services.docs.filter(service => service.slug === slug)) })).filter(group => group.services.length)
-  const offerActive = isYearEndPromoActive()
   return <ServerTranslation>{<>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: `Wasla Informatika | ${translate(homeSEO.title, locale)}`, description: translate(homeSEO.description, locale), inLanguage: locale === 'en' ? 'en-US' : 'id-ID', isPartOf: { '@id': `${siteURL()}/#website` }, about: { '@id': `${siteURL()}/#organization` }, mainEntity: { '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service` } },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(homeSEO.title, locale), description: translate(homeSEO.introduction, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
     ] }}/>
-    <TeamHero members={team.docs} copy={locale === 'en' ? 'We design websites, apps, and software with teams across Greater Jakarta.' : 'Tim di balik website, aplikasi, dan software untuk bisnis dan komunitas di Jabodetabek.'} offerActive={offerActive}/>
-    <WelcomeCampaign offerActive={offerActive}/>
+    <TeamHero members={team.docs} copy={locale === 'en' ? 'We design websites, apps, and software with teams across Greater Jakarta.' : 'Tim di balik website, aplikasi, dan software untuk bisnis dan komunitas di Jabodetabek.'}/>
     <ProjectInstitutions projects={projects.docs} locale={locale}/>
 
     <section className="works-section wrap" id="featured-works">

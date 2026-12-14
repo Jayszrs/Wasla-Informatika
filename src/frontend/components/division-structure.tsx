@@ -5,7 +5,8 @@ import { teamProfiles, type ContactPerson, type TeamPerson } from '@/shared/cont
 import type { Team } from '@/shared/content-types'
 import { teamPath, teamPortrait, teamSlug } from '@/shared/team-profiles'
 import { mediaSource } from '@/shared/media'
-import { Arrow, Icon } from './icons'
+import { Arrow, Icon, type IconName } from './icons'
+import { CharacterIcon } from './character-icon'
 import { Translation } from './locale-provider'
 import styles from './division-structure.module.css'
 
@@ -13,10 +14,11 @@ function DivisionCard({ person, member }: { person: TeamPerson; member?: Team })
   const photo = member && teamPortrait(member)
   const href = member ? teamPath(member) : person.href
   const initials = person.name.split(' ').slice(0, 2).map(word => word[0]).join('')
-  const portrait = <span className="division-portrait">{photo?.url
-    ? <Image className={teamSlug(person.name) === 'subandri' ? styles.partnerPortrait : undefined} src={mediaSource(photo.url)} alt="" width={photo.width || 800} height={photo.height || 1000} sizes="(max-width: 570px) 42vw, 220px"/>
+  const roleIcon: IconName = /security|network|infrastruktur/i.test(person.role) ? 'shield' : /developer|engineer/i.test(person.role) ? 'code' : 'case'
+  const portrait = <span className={styles.portrait}>{photo?.url
+    ? <Image src={mediaSource(photo.url)} alt="" fill sizes="(max-width: 600px) 44vw, 260px"/>
     : <span className="division-initials" aria-hidden="true">{initials}</span>}</span>
-  const content = <>{portrait}<span className={styles.cardInfo}><small>{person.role}</small><strong>{person.name}</strong><span><Icon name="person" size={16}/>Lihat profil<Arrow diagonal/></span></span></>
+  const content = <>{portrait}<span className={styles.cardInfo}><strong>{person.name}</strong><small><Icon name={roleIcon} size={15}/>{person.role}</small>{href && <span>Lihat profil<Arrow diagonal/></span>}</span></>
   return href ? <Link className={styles.profileLink} href={href}>{content}</Link> : <div className={styles.profileLink}>{content}</div>
 }
 
@@ -43,7 +45,7 @@ export function DivisionStructure({ contacts, members = [] }: { contacts: Contac
   const reporting = deputy ? [{ person: deputy, children: staff }] : staff
   const roots = leader ? [{ person: leader, children: reporting }] : reporting
   return <Translation><section className="division-structure" aria-labelledby="division-title">
-    <div className="contact-heading"><Icon name="team" size={34}/><h2 id="division-title">Satu tim.<br/>Beragam keahlian.</h2><p>Pilih kartu untuk melihat pengalaman, project, dan kontak anggota tim.</p></div>
+    <div className="contact-heading"><CharacterIcon subject="people" className={styles.teamArt}/><h2 id="division-title">Satu tim.<br/>Beragam keahlian.</h2><p>Pilih kartu untuk melihat pengalaman, project, dan kontak anggota tim.</p></div>
     <ul className={styles.roots} aria-label="Struktur organisasi Wasla">{roots.map(node => <DivisionBranch key={node.person.id} node={node} members={members} partner={node.person === leader ? partner : undefined}/>)}</ul>
   </section></Translation>
 }

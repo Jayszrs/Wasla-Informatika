@@ -12,7 +12,6 @@ export function teamPath(member: Pick<Team, 'id' | 'name'>) {
 const retouchedPortraits: Record<string, string> = {
   'bayu-saputra-linkedin.webp': '/images/team/bayu-saputra-hd.png',
   'adelya-amanda-linkedin.webp': '/images/team/adelya-amanda-hd.png',
-  'difa-alfaruq-linkedin.webp': '/images/team/difa-alfaruq-hd.png',
 }
 
 export function teamPortrait(member: Team) {
@@ -84,16 +83,6 @@ const profiles: Record<string, ProfileDetails> = {
     tools: stack('Replit'),
     focus: ['Pengembangan aplikasi mobile', 'Desain UI/UX', 'Analisis kebutuhan'],
     sources: [{ label: 'Profil dan sertifikasi LinkedIn', href: 'https://id.linkedin.com/in/adelya-amanda' }],
-  },
-  'difa-alfaruq': {
-    experience: [
-      { title: 'Desain UI/UX, Wasla Informatika', detail: 'Perancangan alur pengguna dan struktur antarmuka.' },
-      { title: 'Operasional dan administrasi produksi', detail: 'Mendokumentasikan aktivitas operasional, mengolah data, dan membuat laporan persediaan.' },
-    ],
-    stack: stack('Cisco IOS', 'MikroTik RouterOS', 'Linux Ubuntu', 'Windows'),
-    tools: stack('Cisco Packet Tracer', 'Microsoft Excel', 'Microsoft Word', 'Microsoft PowerPoint'),
-    focus: ['Desain UI/UX', 'Konfigurasi jaringan', 'Troubleshooting perangkat keras', 'Administrasi sistem'],
-    sources: [{ label: 'Profil dan sertifikasi LinkedIn', href: 'https://id.linkedin.com/in/difa-alfaruq-45156b312' }],
   },
 }
 
