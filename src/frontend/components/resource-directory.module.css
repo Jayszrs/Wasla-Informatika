@@ -1,10 +1,10 @@
-.intro { padding-block: clamp(104px, 11vw, 156px) clamp(42px, 7vw, 88px); background: linear-gradient(125deg, #f1f6fc, #edf4fa 57%, #fff0d9); }
-.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(24px, 5vw, 72px); }
+.intro { padding-block: clamp(104px, 11vw, 156px) clamp(42px, 7vw, 88px); background: linear-gradient(125deg, #081a2d, #0d2945 63%, #123959); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(24px, 5vw, 72px); text-align: left; }
 .hero h1 { max-width: 12ch; margin: 0; font-size: clamp(39px, 6.5vw, 83px); line-height: 1.02; letter-spacing: -.047em; text-wrap: balance; }
-.hero p { max-width: 45ch; color: var(--slate); margin: 18px 0 25px; line-height: 1.75; }
+.hero p { max-width: 45ch; color: #dce8f6; margin: 18px 0 25px; line-height: 1.75; }
 .art { width: 100%; height: auto; }
-.pill { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 9px 16px; border-radius: 999px; background: var(--navy); color: white; font-weight: 600; font-size: 13px; }
-.pill:hover { background: #16578f; }
+.pill { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 9px 16px; border-radius: 999px; background: #ffad42; color: #10233b; font-weight: 600; font-size: 13px; }
+.pill:hover { background: #ffc882; }
 .pill svg:last-child, .cardLink svg { width: 17px; height: 17px; flex: none; }
 .directory { padding-block: clamp(42px, 7vw, 88px); }
 .directory h2 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 43px); line-height: 1.15; letter-spacing: -.04em; }
