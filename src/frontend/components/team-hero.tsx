@@ -17,7 +17,7 @@ export function TeamHero({ members, copy }: { members: Team[]; copy: string }) {
   const middle = Math.ceil(team.length / 2)
   const lineup = [...team.slice(0, middle), ...leaders, ...team.slice(middle)]
   return <HeroCarousel><ServerTranslation><div className={styles.hero}>
-    <Image className={styles.backdrop} src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/>
+    <Image className={styles.backdrop} src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw" loading="eager" fetchPriority="low"/>
     {!!lineup.length && <TeamLineup members={lineup} leaders={leaders}/>}
     <div className={'wrap ' + styles.inner}>
       <div className={styles.copy}>
@@ -43,7 +43,7 @@ function TeamLineup({ members, leaders }: { members: Team[]; leaders: Team[] }) 
           return <li key={member.id} className={leaders.includes(member) ? styles.lead : undefined}>
             <Link href={teamPath(member)} className={styles.person}>
               <span className={styles.portrait}>{src
-                ? <Image src={mediaSource(src)} alt="" width={350} height={480} sizes="(max-width: 660px) 33vw, 24vw" unoptimized={prepared}/>
+                ? <Image src={mediaSource(src)} alt="" width={350} height={480} sizes="(max-width: 660px) 33vw, 24vw" loading="eager" fetchPriority="low" unoptimized={prepared}/>
                 : <Icon name="person" size={64}/>}</span>
               <span className={styles.identity}><strong>{member.name}</strong><span>{member.role}</span></span>
             </Link>
