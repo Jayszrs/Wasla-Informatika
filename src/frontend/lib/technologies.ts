@@ -12,3 +12,7 @@ export const technologies = [
   ['vuedotjs', 'Vue.js', 'https://vuejs.org/'], ['nuxt', 'Nuxt', 'https://nuxt.com/'],
   ['nginx', 'NGINX', 'https://nginx.org/'], ['bootstrap', 'Bootstrap', 'https://getbootstrap.com/'],
 ] as const
+
+export function technologyBrand(name: string) {
+  return technologies.find(([, label]) => label.toLowerCase() === name.trim().toLowerCase())
+}

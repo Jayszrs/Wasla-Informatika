@@ -12,8 +12,8 @@ export const bekasiWebsiteSEO = {
 }
 export const bekasiWebsiteProjects = ['sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 export const homeSEO = {
-  title: 'Website, Software & Edukasi IT',
-  description: 'Wasla Informatika membangun website dan software di Jabodetabek. Belajar coding, jaringan, dan keamanan siber melalui E-learning Wasla, serta temukan info lowongan IT.',
+  title: 'Jasa Pembuatan Website & Edukasi IT',
+  description: 'Jasa pembuatan website dan software di Bekasi dan Jabodetabek. Belajar coding, jaringan komputer, dan keamanan siber lewat kelas IT Wasla Informatika.',
   introduction: 'Wasla Informatika menyediakan jasa pembuatan website dan jasa pembuatan software untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Kami merancang website, aplikasi web, dan sistem operasional sesuai kebutuhan tim Anda.',
 }
 export const serviceSEO: Record<string, { title: string; description: string }> = {

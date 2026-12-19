@@ -19,8 +19,8 @@ export function localizedPath(path: string, locale: Locale): string {
 }
 
 const english: Record<string, string> = {
-  'Website, Software & Edukasi IT': 'Websites, Software & IT Education',
-  'Wasla Informatika membangun website dan software di Jabodetabek. Belajar coding, jaringan, dan keamanan siber melalui E-learning Wasla, serta temukan info lowongan IT.': 'Wasla Informatika builds websites and software in Greater Jakarta. Learn coding, networking, and cybersecurity through Wasla E-learning and explore IT job listings.',
+  'Jasa Pembuatan Website & Edukasi IT': 'Web Development & IT Education',
+  'Jasa pembuatan website dan software di Bekasi dan Jabodetabek. Belajar coding, jaringan komputer, dan keamanan siber lewat kelas IT Wasla Informatika.': 'Web and software development in Bekasi and Greater Jakarta. Learn coding, computer networking, and cybersecurity with Wasla Informatika’s IT classes.',
   'Penawaran disesuaikan dengan kebutuhan dan anggaran Anda.': 'Your quote is tailored to your needs and budget.',
   'Lihat semua layanan': 'Explore our services',
   'Karier': 'Careers',

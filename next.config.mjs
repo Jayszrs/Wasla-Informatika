@@ -6,8 +6,11 @@ const nextConfig = {
   poweredByHeader: false,
   images: { qualities: [75, 90], remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }, ...(process.env.S3_PUBLIC_URL ? [{ protocol: 'https', hostname: new URL(process.env.S3_PUBLIC_URL).hostname }] : [])] },
   async redirects() {
+    const legacyHosts = process.env.VERCEL_ENV === 'preview'
+      ? 'waslainformatika\\.vercel\\.app'
+      : 'waslainformatika(?:-(?:git-main-|[a-z0-9]+-)?jae-f2e1)?\\.vercel\\.app'
     return [
-      { source: '/:path*', has: [{ type: 'host', value: 'waslainformatika\\.vercel\\.app' }], destination: 'https://wasla.my.id/:path*', permanent: true },
+      { source: '/:path*', has: [{ type: 'host', value: legacyHosts }], destination: 'https://wasla.my.id/:path*', permanent: true },
       { source: '/layanan', destination: '/tentang-kami#layanan', permanent: true },
       { source: '/en/layanan', destination: '/en/tentang-kami#layanan', permanent: true },
     ]

@@ -9,10 +9,11 @@ import { StructuredData } from '@/frontend/components/structured-data'
 import { MediaImage } from '@/frontend/components/ui'
 import { getLocale } from '@/frontend/lib/locale'
 import { localizedPageMeta, siteURL } from '@/frontend/lib/seo'
-import { technologies } from '@/frontend/lib/technologies'
+import { technologyBrand } from '@/frontend/lib/technologies'
 import { teamProfiles } from '@/shared/contacts'
 import type { Team } from '@/shared/content-types'
 import { localizedPath, translate } from '@/shared/i18n'
+import { mediaSource } from '@/shared/media'
 import { networkSecuritySlug } from '@/shared/network-security'
 import { teamDetails, teamPath, teamPortrait } from '@/shared/team-profiles'
 import styles from './profile.module.css'
@@ -33,7 +34,7 @@ function ProfileTools({ title, items, kind }: { title: string; items: Team['stac
   return <section className={styles.section}>
     <h2><Icon name={kind}/>{title}</h2>
     {items?.length ? <ul className={styles.tags}>{items.map(item => {
-      const brand = technologies.find(([, name]) => name.toLowerCase() === item.name.toLowerCase())
+      const brand = technologyBrand(item.name)
       return <li key={item.id || item.name}>{brand ? <Image src={'/images/technology/' + brand[0] + '.svg'} width={18} height={18} alt="" unoptimized/> : <Icon name={kind} size={17}/>} {item.name}</li>
     })}</ul> : <p>Daftar perangkat sedang dilengkapi.</p>}
   </section>
@@ -47,12 +48,16 @@ export default async function Page(props: Props) {
   const isSubandri = teamPath(member) === '/tentang-kami/subandri'
   const hasService = isSubandri && services.some(service => service.slug === networkSecuritySlug)
   const photo = teamPortrait(member)
+  const profileURL = siteURL() + localizedPath(teamPath(member), locale)
 
   return <ServerTranslation><div className={'wrap ' + styles.profile}>
-    <StructuredData data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', url: siteURL() + localizedPath(teamPath(member), locale),
-      mainEntity: { '@type': 'Person', name: person.name, jobTitle: translate(person.role, locale), description: translate(member.biography, locale) },
+    <StructuredData data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', url: profileURL,
+      mainEntity: { '@type': 'Person', name: person.name, jobTitle: translate(person.role, locale), description: translate(member.biography, locale),
+        url: profileURL, worksFor: { '@id': `${siteURL()}/#organization` },
+        ...(photo?.url ? { image: new URL(mediaSource(photo.url), siteURL()).href } : {}),
+      },
     }}/>
-    <Link className={styles.back} href="/tentang-kami#division-title"><Arrow/>Kembali ke tim</Link>
+    <Link className={styles.back} href="/tentang-kami#tim-wasla"><Arrow/>Kembali ke tim</Link>
     <header className={styles.header}><h1>{person.name}</h1><p><Icon name="case"/>{person.role}</p></header>
     <div className={styles.layout}>
       <aside className={styles.contact}>
