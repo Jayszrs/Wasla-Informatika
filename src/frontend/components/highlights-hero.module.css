@@ -44,7 +44,7 @@
   .chapterCopy p { margin: 11px auto 15px; font-size: 14px; }
   .actions { justify-content: center; }
   .scene { width: min(100%,320px); max-height: 33svh; }
-  .direction { width: 44px; top: 39%; }
+  .direction { width: 44px; top: auto; bottom: 77px; }
   .previous { left: 7px; }
   .next { right: 7px; }
   .controls { padding-bottom: 20px; }
@@ -52,7 +52,6 @@
 }
 @media (max-width: 660px) and (orientation: portrait) { .film { background-image: url('/videos/wasla-sales-reel.jpg'); } }
 @media (max-width: 450px) {
-  .controls { justify-items: start; padding-left: 8px; }
   .pager button { padding-inline: clamp(6px,1.65vw,9px); }
   .chapter { padding-inline: 17px; }
   .scene { width: min(81%,305px); }

@@ -48,6 +48,8 @@
 .project-showcase [data-lead=true] .project-links a:hover { color: #ffcc84; }
 @media (min-width: 901px) {
   .project-showcase .homepage-projects > .project-card:last-child:nth-child(odd):not([data-lead=true]) { grid-column: auto; }
+  .project-showcase .homepage-projects > .project-card:last-child:nth-child(even) { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: center; }
+  .project-showcase .homepage-projects > .project-card:last-child:nth-child(even) .project-card-copy { padding: clamp(14px,3vw,40px); }
   .project-showcase .project-card[data-lead=true] { grid-column: 1 / -1; grid-template-columns: 1.43fr 1fr; align-items: stretch; }
   .project-showcase .project-card[data-lead=true] .project-card-copy { align-self: center; padding: clamp(14px,3vw,40px); }
   .project-showcase .project-card[data-lead=true] h3 { font-size: clamp(24px,3vw,44px); line-height: 1.13; }

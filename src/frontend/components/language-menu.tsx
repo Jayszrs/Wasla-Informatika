@@ -9,10 +9,6 @@ import { useLocale } from './locale-provider'
 const origin = 'https://wasla.my.id'
 const preferenceKey = 'wasla-language'
 const languages = 'af ak am ar as ay az be bg bho bm bn bs ca ceb ckb co cs cy da de doi dv ee el en eo es et eu fa fi fil fr fy ga gd gl gn gom gu ha haw he hi hmn hr ht hu hy id ig is it ja jv ka kk km kn ko kri ku ky la lb lg ln lo lt lus lv mai mg mi mk ml mn mr ms mt my ne nl no nso ny om or pa pl ps pt qu ro ru rw sa sd si sk sl sm sn so sq sr st su sv sw ta te tg th ti tk tr ts tt ug uk ur uz vi xh yi yo zh-CN zh-TW zu'.split(' ')
-const countryLanguages: Record<string, string> = {
-  JP: 'ja', KR: 'ko', CN: 'zh-CN', TW: 'zh-TW', HK: 'zh-TW', TH: 'th', VN: 'vi', PH: 'fil', MY: 'ms',
-  DE: 'de', FR: 'fr', ES: 'es', IT: 'it', BR: 'pt', PT: 'pt', NL: 'nl', PL: 'pl', TR: 'tr', SA: 'ar',
-}
 
 function browserLanguage(tag: string) {
   if (/^zh/i.test(tag)) return /hant|tw|hk|mo/i.test(tag) ? 'zh-TW' : 'zh-CN'
@@ -20,8 +16,16 @@ function browserLanguage(tag: string) {
   return code === 'iw' ? 'he' : code === 'in' ? 'id' : code === 'tl' ? 'fil' : code
 }
 
+function regionalLanguage(country: string | null) {
+  if (!country || !/^[A-Z]{2}$/.test(country)) return ''
+  return browserLanguage(new Intl.Locale(`und-${country}`).maximize().baseName)
+}
+
 function destination(path: string, language: string) {
-  const target = new URL(localizedPath(path, language === 'en' ? 'en' : 'id'), origin)
+  const target = new URL(origin + localizedPath(path, language === 'en' ? 'en' : 'id'))
+  for (const key of [...target.searchParams.keys()]) {
+    if (key.startsWith('_x_tr_')) target.searchParams.delete(key)
+  }
   if (language === 'en' || language === 'id') return target.href
   const translation = new URL('https://translate.google.com/translate')
   translation.search = new URLSearchParams({ sl: 'id', tl: language, u: target.href }).toString()
@@ -46,8 +50,8 @@ export function LanguageMenu({ country }: { country: string | null }) {
   useEffect(() => {
     if (location.origin !== origin || plainPath !== '/' || locale !== 'id' || location.hash || storedLanguage()) return
     const primary = browserLanguage(navigator.language)
-    const preferred = primary !== 'en' && primary !== 'id' && languages.includes(primary) ? primary : countryLanguages[country ?? '']
-    if (!preferred) return
+    const preferred = primary !== 'en' && primary !== 'id' && languages.includes(primary) ? primary : regionalLanguage(country)
+    if (preferred === 'id' || preferred === 'en' || !languages.includes(preferred)) return
     try {
       if (sessionStorage.getItem(preferenceKey)) return
       sessionStorage.setItem(preferenceKey, preferred)
