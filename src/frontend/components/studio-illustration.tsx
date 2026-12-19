@@ -16,5 +16,5 @@ export function studioSubjectForService(slug: string): StudioSubject | undefined
 
 export function StudioIllustration({ subject, className = '', sizes }: { subject: StudioSubject; className?: string; sizes: string }) {
   const { file, width, height } = illustrations[subject]
-  return <Image src={`/images/campaign/${file}`} alt="" width={width} height={height} className={className} sizes={sizes}/>
+  return <Image src={`/images/campaign/${file}`} alt="" width={width} height={height} quality={90} className={className} sizes={sizes}/>
 }

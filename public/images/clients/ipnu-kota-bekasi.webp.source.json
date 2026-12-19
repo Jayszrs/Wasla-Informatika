@@ -10,12 +10,12 @@
     "height": 335
   },
   "output_dimensions": {
-    "width": 256,
-    "height": 115
+    "width": 732,
+    "height": 331
   },
   "transformations": [
-    "Aspect-preserving downscale to fit 256x160; WebP encoding; brand artwork unchanged."
+    "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
   ],
-  "sha256": "716bc085d9ea9180c60ce0204c5b1d4e4b4d95e199e802d531fd9f1b62d8b3f2",
-  "bytes": 14016
+  "sha256": "ff96a493e86732d8522c7188b5f722fc1a74ce2f36f4143f314da9f1c74a7fdd",
+  "bytes": 185168
 }

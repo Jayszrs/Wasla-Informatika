@@ -14,6 +14,8 @@ const symbols = {
   article: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8',
   package: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
   mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  chat: 'M19 16a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h3v5l6-5zM7 9h10m-10 3h7',
+  send: 'm22 2-7 20-4-9-9-4 20-7ZM11 13 22 2',
   case: 'M3 7h18v14H3zM8 7V3h8v4m-13 6h18m-11-1v3h4v-3',
   code: 'm8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',
   tools: 'm11 6 7 7m-4-10 7 7-3 3-7-7zM13 11l-9 9H2v-2l9-9',

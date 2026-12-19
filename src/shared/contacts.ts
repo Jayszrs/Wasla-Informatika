@@ -3,6 +3,8 @@ import type { Team } from '@/shared/content-types'
 export type ContactPerson = { id: string; name: string; role: string; href: string; phone: string; linkedin?: string }
 export type TeamPerson = Omit<ContactPerson, 'href' | 'phone'> & { href?: string; phone?: string }
 
+const publicContactNames = [['jaelani surya saputra'], ['ahmad suroso', 'amat suroso']] as const
+
 export function teamProfiles(team: Team[]): TeamPerson[] {
   const contacts = new Map(teamContacts(team).map(person => [person.id, person]))
   return team.map(member => contacts.get(String(member.id)) || {
@@ -21,7 +23,9 @@ export function linkedinProfile(value?: string | null): string | undefined {
 }
 
 export function teamContacts(team: Team[]): ContactPerson[] {
-  return team.flatMap(member => {
+  return publicContactNames.flatMap(names => {
+    const member = team.find(item => names.some(name => name === item.name.trim().toLowerCase().replace(/\s+/g, ' ')))
+    if (!member) return []
     const href = member.socials?.find(s => /^https:\/\/wa\.me\/[1-9]\d{8,14}$/.test(s.url || ''))?.url
     const linkedin = member.socials?.map(s => linkedinProfile(s.url)).find(Boolean)
     return href ? [{ id: String(member.id), name: member.name, role: member.role, href, phone: `+${href.split('/').pop()}`, linkedin }] : []

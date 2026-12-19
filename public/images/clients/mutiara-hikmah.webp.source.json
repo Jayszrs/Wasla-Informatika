@@ -1,0 +1,19 @@
+{
+  "source_website": "https://siakmh.infinityfreeapp.com/",
+  "source_project_file": "SIAK Mutiara Hikmah/frontend/public/assets/logo-mutiara-hikmah.png",
+  "asset_type": "sourced-client-brand-mark",
+  "generated": false,
+  "input_dimensions": {
+    "width": 270,
+    "height": 270
+  },
+  "output_dimensions": {
+    "width": 264,
+    "height": 264
+  },
+  "transformations": [
+    "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
+  ],
+  "sha256": "ab8e1a77fccbb37f6409b6e4334d82bee729eb4b66817b1f56767d1c0b99bb54",
+  "bytes": 35012
+}

@@ -1,0 +1,19 @@
+{
+  "source_website": "https://istqlalbilingualschool.wuaze.com/",
+  "source_project_file": "ISTIQLALBILINGUALSCHOOL/frontend/assets/images/istiqlal/logo-ibs.png",
+  "asset_type": "sourced-client-brand-mark",
+  "generated": false,
+  "input_dimensions": {
+    "width": 560,
+    "height": 375
+  },
+  "output_dimensions": {
+    "width": 457,
+    "height": 274
+  },
+  "transformations": [
+    "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
+  ],
+  "sha256": "b180f0b075c6102fc3bac13417f7e8f63840787cdf6064773d159239dd715fb5",
+  "bytes": 95088
+}

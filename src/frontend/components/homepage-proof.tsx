@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import type { Project, Testimonial } from '@/shared/content-types'
 import { mediaSource } from '@/shared/media'
 import { localizedPath } from '@/shared/i18n'
@@ -11,15 +12,15 @@ type Locale = 'id' | 'en'
 type BrandMark = { id: string; name: string; src?: string; width?: number; height?: number }
 
 const marks: Record<string, BrandMark> = {
-  'catatan-mengaji-bani-saleh': { id: 'bani-saleh', name: 'SD Islam Labschool Bani Saleh', src: '/images/clients/bani-saleh.webp', width: 160, height: 160 },
-  'ipnu-kota-bekasi': { id: 'ipnu-kota-bekasi', name: 'IPNU IPPNU Kota Bekasi', src: '/images/clients/ipnu-kota-bekasi.webp', width: 256, height: 115 },
-  'batu-alam-supplier': { id: 'fazma-stone', name: 'Fazma Stone', src: '/images/clients/fazma-stone.webp', width: 160, height: 160 },
-  'fazma-stone': { id: 'fazma-stone', name: 'Fazma Stone', src: '/images/clients/fazma-stone.webp', width: 160, height: 160 },
-  'cimuning-e-katalog': { id: 'cimuning', name: 'Cimuning Digital Hub', src: '/images/clients/cimuning.webp', width: 160, height: 160 },
-  'mahameru-baja-indonesia': { id: 'mahameru-baja', name: 'Mahameru Baja Indonesia', src: '/images/clients/mahameru-baja.webp', width: 160, height: 160 },
-  'sit-permata-hati-bekasi': { id: 'sit-permata-hati', name: 'SIT Permata Hati Bekasi', src: '/images/clients/sit-permata-hati.webp', width: 164, height: 160 },
-  'siak-mutiara-hikmah': { id: 'mutiara-hikmah', name: 'Yayasan Mutiara Hikmah', src: '/images/clients/mutiara-hikmah.webp', width: 248, height: 152 },
-  'istiqlal-bilingual-school': { id: 'istiqlal-bilingual', name: 'Istiqlal Bilingual School', src: '/images/clients/istiqlal-bilingual.webp', width: 248, height: 152 },
+  'catatan-mengaji-bani-saleh': { id: 'bani-saleh', name: 'SD Islam Labschool Bani Saleh', src: '/images/clients/bani-saleh.webp', width: 735, height: 746 },
+  'ipnu-kota-bekasi': { id: 'ipnu-kota-bekasi', name: 'IPNU IPPNU Kota Bekasi', src: '/images/clients/ipnu-kota-bekasi.webp', width: 732, height: 331 },
+  'batu-alam-supplier': { id: 'fazma-stone', name: 'Fazma Stone', src: '/images/clients/fazma-stone.webp', width: 324, height: 183 },
+  'fazma-stone': { id: 'fazma-stone', name: 'Fazma Stone', src: '/images/clients/fazma-stone.webp', width: 324, height: 183 },
+  'cimuning-e-katalog': { id: 'cimuning', name: 'Cimuning Digital Hub', src: '/images/clients/cimuning.webp', width: 351, height: 379 },
+  'mahameru-baja-indonesia': { id: 'mahameru-baja', name: 'Mahameru Baja Indonesia', src: '/images/clients/mahameru-baja.webp', width: 820, height: 667 },
+  'sit-permata-hati-bekasi': { id: 'sit-permata-hati', name: 'SIT Permata Hati Bekasi', src: '/images/clients/sit-permata-hati.webp', width: 820, height: 815 },
+  'siak-mutiara-hikmah': { id: 'mutiara-hikmah', name: 'Yayasan Mutiara Hikmah', src: '/images/clients/mutiara-hikmah.webp', width: 264, height: 264 },
+  'istiqlal-bilingual-school': { id: 'istiqlal-bilingual', name: 'Istiqlal Bilingual School', src: '/images/clients/istiqlal-bilingual.webp', width: 457, height: 274 },
   'surat-pengantar-digital-cimuning': { id: 'rw-019-cimuning', name: 'RW 019 Cimuning' },
 }
 
@@ -32,7 +33,9 @@ function projectBrands(projects: Project[]) {
     const preset = marks[project.slug]
     const name = preset?.name || project.client?.trim() || project.title
     const key = preset?.id || name.toLowerCase()
-    const mark = uploaded?.url ? { id: key, name, src: mediaSource(uploaded.url), width: uploaded.width || 256, height: uploaded.height || 160 } : preset
+    const mark = uploaded?.url && (!preset?.src || (uploaded.width ?? 0) >= (preset.width ?? 0))
+      ? { id: key, name, src: mediaSource(uploaded.url), width: uploaded.width || 256, height: uploaded.height || 160 }
+      : preset
     const group = brands.get(key)
     if (group) group.projects.push(project)
     else brands.set(key, { mark, name, projects: [project] })
@@ -47,12 +50,16 @@ function projectBrands(projects: Project[]) {
 export function ProjectInstitutions({ projects, locale = 'id' }: { projects: Project[]; locale?: Locale }) {
   const brands = projectBrands(projects)
   const english = locale === 'en'
-  const list = (copy: boolean) => brands.map(brand => <li key={brand.mark?.id || brand.projects[0].id} className={styles.brand}>
+  const list = (copy: boolean) => brands.map(brand => {
+    const width = brand.mark?.width ?? 248
+    const maximum = Math.min(238, Math.floor(width / 2))
+    return <li key={brand.mark?.id || brand.projects[0].id} className={styles.brand}>
     <Link href={localizedPath(`/portofolio/${brand.projects[0].slug}`, locale)} tabIndex={copy ? -1 : undefined} aria-label={`${english ? 'View project' : 'Lihat project'} ${brand.projects[0].title}`}>
-      <span className={styles.mark}>{brand.mark?.src ? <Image src={brand.mark.src} alt="" width={brand.mark.width || 248} height={brand.mark.height || 152} sizes="(max-width: 680px) 150px, 242px"/> : <span className={styles.wordmark}>{brand.name}</span>}</span>
+      <span className={styles.mark}>{brand.mark?.src ? <Image src={brand.mark.src} alt="" width={width} height={brand.mark.height || 152} quality={90} style={{ '--logo-max-width': `${maximum}px` } as CSSProperties} sizes={`(max-width: 680px) ${Math.min(150, maximum)}px, ${maximum}px`}/> : <span className={styles.wordmark}>{brand.name}</span>}</span>
       <span className={styles.brandName}>{brand.name}</span>
     </Link>
-  </li>)
+    </li>
+  })
   return <>
     {!!brands.length && <section className={styles.brands} aria-labelledby="project-brands-title"><div className="wrap">
       <div className={styles.heading}>

@@ -49,7 +49,7 @@ export function HighlightsHero({ locale }: { locale: Locale }) {
           {subject === 'welcome' && <Link className="feature-action feature-action-quiet" href="#featured-works">{locale === 'en' ? 'See our work' : 'Lihat karya kami'}<Arrow diagonal/></Link>}
         </div>
       </div>
-      {subject !== 'welcome' && <HighlightArt subject={subject} className={styles.scene} sizes="(max-width: 730px) 70vw, 520px"/>}
+      {subject !== 'welcome' && <HighlightArt subject={subject} className={styles.scene} sizes="(max-width: 480px) calc(100vw - 34px), (max-width: 730px) 465px, (max-width: 1600px) 51vw, 800px"/>}
     </div> }
   })}/>
 }

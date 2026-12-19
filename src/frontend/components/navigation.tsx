@@ -48,7 +48,7 @@ export function NavigationBar({ navigation, country }: { navigation: Navigation;
     <Translation><header className={`site-header ${onHome ? 'header-home' : 'header-inner-page'} ${scrolled ? 'header-scrolled' : ''}`}>
       <div className="header-inner wrap">
         <Link className="brand" href="/" onClick={close} aria-label="Wasla Informatika, beranda">
-          <Image src="/images/brand/wasla-orbit.webp" alt="" width={66} height={42} preload unoptimized/>
+          <Image src="/images/brand/wasla-orbit.webp" alt="" width={67} height={42} quality={90} preload/>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
           {links.map(l => (

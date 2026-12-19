@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getNavigation, getSettings } from '@/backend/cms'
+import { getNavigation, getSettings, getTeam } from '@/backend/cms'
 import { headers } from 'next/headers'
 import { NavigationBar } from '@/frontend/components/navigation'
 import { validPublicLink } from '@/shared/validation'
@@ -12,6 +12,10 @@ import { SiteMeasurements } from '@/frontend/components/site-measurements'
 import { getLocale } from '@/frontend/lib/locale'
 import { LocaleProvider, Translation } from '@/frontend/components/locale-provider'
 import { IntroductionFilm } from '@/frontend/components/brand-films'
+import { SupportWidget } from '@/frontend/components/support-widget'
+import { teamContacts } from '@/shared/contacts'
+import { websitePackages, formatRupiah } from '@/shared/website-packages'
+import { isYearEndPromoActive } from '@/shared/year-end-promo'
 import { localizedPath, translate } from '@/shared/i18n'
 import './globals.css'
 import './refresh.css'
@@ -42,8 +46,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
-  const [settings, nav, requestHeaders] = await Promise.all([getSettings(), getNavigation(), headers()])
+  const [settings, nav, requestHeaders, team] = await Promise.all([getSettings(), getNavigation(), headers(), getTeam()])
   const socials = settings.socials?.filter(s => validPublicLink(s.url)) ?? []
+  const contacts = teamContacts(team.docs).map(({ id, name, href }) => ({ id, name, href }))
+  const websitePrices = (settings.websitePackages ?? websitePackages)
+    .filter(plan => /Website Development|Web Application/i.test(plan.service) && plan.price > 0)
+    .map(plan => plan.price)
   const en = locale === 'en'
   const path = (href: string) => localizedPath(href, locale)
   return <html lang={locale} className={poppins.variable} id="top" data-scroll-behavior="smooth"><body><LocaleProvider locale={locale}>
@@ -63,12 +71,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <footer className="site-footer compact-footer">
       <div className="footer-art" aria-hidden="true">
         <Image src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/>
-        <Image className="footer-characters" src="/images/campaign/workflow-characters.webp" alt="" width={880} height={660} sizes="(max-width: 600px) 80vw, 450px"/>
+        <Image className="footer-characters" src="/images/campaign/workflow-characters.webp" quality={90} alt="" width={1393} height={1037} sizes="(max-width: 600px) 80vw, 450px"/>
       </div>
       <div className="wrap">
         <div className="footer-top">
           <div className="footer-statement">
-            <Link className="footer-brand" href={path('/')} aria-label="Wasla Informatika"><Image src="/images/brand/wasla-orbit.webp" alt="" width={81} height={51}/></Link>
+            <Link className="footer-brand" href={path('/')} aria-label="Wasla Informatika"><Image src="/images/brand/wasla-orbit.webp" alt="" width={81} height={51} quality={90}/></Link>
             <p>{en ? 'Digital transformation and IT education from Bekasi.' : 'Transformasi digital dan edukasi IT dari Bekasi.'}</p>
             <Link className="footer-email" href={path('/kontak')}>{en ? 'Contact Wasla' : 'Hubungi Wasla'}</Link>
             {socials.length > 0 && <div className="compact-socials" aria-label={en ? 'Social media' : 'Media sosial'}>{socials.map(s => <a href={s.url} key={s.id || s.url}>{s.label}</a>)}</div>}
@@ -91,6 +99,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <div className="footer-bottom"><span>&copy; {new Date().getFullYear()} Wasla Informatika</span><div><Link href={path('/privasi')}>{en ? 'Privacy' : 'Privasi'}</Link><a href="#top">{en ? 'Back to top' : 'Kembali ke atas'}</a></div></div>
       </div>
     </footer>
+    <SupportWidget contacts={contacts} websitePrice={websitePrices.length ? formatRupiah(Math.min(...websitePrices)) : null} promoActive={isYearEndPromoActive()}/>
     {process.env.VERCEL === '1' && <SiteMeasurements/>}
   </LocaleProvider></body></html>
 }

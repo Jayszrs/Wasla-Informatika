@@ -13,14 +13,14 @@
       "height": 1254
     },
     "output_dimensions": {
-      "width": 160,
-      "height": 160
+      "width": 735,
+      "height": 746
     },
     "transformations": [
-      "Aspect-preserving downscale to fit 256x160; WebP encoding; brand artwork unchanged."
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
     ],
-    "sha256": "b40178038be91906f5465e831de0850643e53fc4315192171f6585240f920cdb",
-    "bytes": 4924
+    "sha256": "3f78fd92f90f9735b94aca42f5c2119c73d9b0c4572cac12a60e10b833bec485",
+    "bytes": 452044
   },
   {
     "id": "ipnu-kota-bekasi",
@@ -36,14 +36,14 @@
       "height": 335
     },
     "output_dimensions": {
-      "width": 256,
-      "height": 115
+      "width": 732,
+      "height": 331
     },
     "transformations": [
-      "Aspect-preserving downscale to fit 256x160; WebP encoding; brand artwork unchanged."
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
     ],
-    "sha256": "716bc085d9ea9180c60ce0204c5b1d4e4b4d95e199e802d531fd9f1b62d8b3f2",
-    "bytes": 14016
+    "sha256": "ff96a493e86732d8522c7188b5f722fc1a74ce2f36f4143f314da9f1c74a7fdd",
+    "bytes": 185168
   },
   {
     "id": "fazma-stone",
@@ -60,14 +60,14 @@
       "height": 375
     },
     "output_dimensions": {
-      "width": 160,
-      "height": 160
+      "width": 324,
+      "height": 183
     },
     "transformations": [
-      "Aspect-preserving downscale to fit 256x160; WebP encoding; brand artwork unchanged."
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
     ],
-    "sha256": "7e564e608b099edbe89b60a877de6d83e3001caa59c439d4c1c26a033b92cad3",
-    "bytes": 4114
+    "sha256": "628c9a2c63346ad451fc8f723c1bfe40e4fb7d4def3544b5b7be241e95d733b2",
+    "bytes": 7324
   },
   {
     "id": "cimuning",
@@ -83,14 +83,14 @@
       "height": 512
     },
     "output_dimensions": {
-      "width": 160,
-      "height": 160
+      "width": 351,
+      "height": 379
     },
     "transformations": [
-      "Aspect-preserving downscale to fit 256x160; WebP encoding; brand artwork unchanged."
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
     ],
-    "sha256": "abb6f31f88a008d15faaebab9edc0d4677bb0a0b90d3655dc62557bd5133bf2d",
-    "bytes": 5534
+    "sha256": "651a9fa8d47e04d04fad8728f00ab074f66d2c4164c48665cdca62483d60de05",
+    "bytes": 64900
   },
   {
     "id": "mahameru-baja",
@@ -106,14 +106,14 @@
       "height": 1254
     },
     "output_dimensions": {
-      "width": 160,
-      "height": 160
+      "width": 820,
+      "height": 667
     },
     "transformations": [
-      "Aspect-preserving downscale to fit 256x160; WebP encoding; brand artwork unchanged."
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
     ],
-    "sha256": "9bbd040ea47734104962f16d26afefe5a828e2ab08aead56983b403c4cc74603",
-    "bytes": 20604
+    "sha256": "20823bb120b18334ff7fb378cd9eec458d2239d570c118bd5766dfc48dd3ca51",
+    "bytes": 532686
   },
   {
     "id": "sit-permata-hati",
@@ -129,13 +129,55 @@
       "height": 1239
     },
     "output_dimensions": {
-      "width": 164,
-      "height": 160
+      "width": 820,
+      "height": 815
     },
     "transformations": [
-      "Aspect-preserving downscale to fit 256x160; WebP encoding; brand artwork unchanged."
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
     ],
-    "sha256": "ec810c1f7d4c2b7f19d2591ce525108ef648394e657416823da827c430af1950",
-    "bytes": 14710
+    "sha256": "9d34810656d035f77868c9d590020d32dfb9169aac8a2161ca45e6ef712a37fb",
+    "bytes": 409290
+  },
+  {
+    "id": "mutiara-hikmah",
+    "source_website": "https://siakmh.infinityfreeapp.com/",
+    "source_project_file": "SIAK Mutiara Hikmah/frontend/public/assets/logo-mutiara-hikmah.png",
+    "path": "public/images/clients/mutiara-hikmah.webp",
+    "asset_type": "sourced-client-brand-mark",
+    "generated": false,
+    "input_dimensions": {
+      "width": 270,
+      "height": 270
+    },
+    "output_dimensions": {
+      "width": 264,
+      "height": 264
+    },
+    "transformations": [
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
+    ],
+    "sha256": "ab8e1a77fccbb37f6409b6e4334d82bee729eb4b66817b1f56767d1c0b99bb54",
+    "bytes": 35012
+  },
+  {
+    "id": "istiqlal-bilingual",
+    "source_website": "https://istqlalbilingualschool.wuaze.com/",
+    "source_project_file": "ISTIQLALBILINGUALSCHOOL/frontend/assets/images/istiqlal/logo-ibs.png",
+    "path": "public/images/clients/istiqlal-bilingual.webp",
+    "asset_type": "sourced-client-brand-mark",
+    "generated": false,
+    "input_dimensions": {
+      "width": 560,
+      "height": 375
+    },
+    "output_dimensions": {
+      "width": 457,
+      "height": 274
+    },
+    "transformations": [
+      "Trim surrounding margin. Preserve aspect ratio and native detail up to 820 pixels. Lossless WebP encoding."
+    ],
+    "sha256": "b180f0b075c6102fc3bac13417f7e8f63840787cdf6064773d159239dd715fb5",
+    "bytes": 95088
   }
 ]
