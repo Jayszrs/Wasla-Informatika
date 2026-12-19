@@ -9,8 +9,11 @@ const nextConfig = {
     const legacyHosts = process.env.VERCEL_ENV === 'preview'
       ? 'waslainformatika\\.vercel\\.app'
       : 'waslainformatika(?:-(?:git-main-|[a-z0-9]+-)?jae-f2e1)?\\.vercel\\.app'
+    const legacyHost = [{ type: 'host', value: legacyHosts }]
     return [
-      { source: '/:path*', has: [{ type: 'host', value: legacyHosts }], destination: 'https://wasla.my.id/:path*', permanent: true },
+      { source: '/:area(api|admin|preview|_next)/:path*', has: legacyHost, destination: 'https://wasla.my.id/:area/:path*', permanent: true },
+      // Search Console's Change of Address validation checks for 301 redirects on public pages.
+      { source: '/:path*', has: legacyHost, destination: 'https://wasla.my.id/:path*', statusCode: 301 },
       { source: '/layanan', destination: '/tentang-kami#layanan', permanent: true },
       { source: '/en/layanan', destination: '/en/tentang-kami#layanan', permanent: true },
     ]
