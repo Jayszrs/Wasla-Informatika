@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { HighlightArt } from '@/frontend/components/highlight-art'
 import { getCareers } from '@/backend/cms'
 import { Arrow, Icon, LinkedInIcon, type IconName } from '@/frontend/components/icons'
 import { getLocale } from '@/frontend/lib/locale'
@@ -15,7 +15,7 @@ const categories = {
 
 export async function generateMetadata() {
   const en = await getLocale() === 'en'
-  return localizedPageMeta(en ? 'Careers' : 'Karier', en ? 'Jobs, internships, and programs shared by Jaelani Surya Saputra on LinkedIn.' : 'Lowongan, magang, dan program yang dibagikan Jaelani Surya Saputra di LinkedIn.', '/karier')
+  return localizedPageMeta(en ? 'IT Jobs & Internships' : 'Lowongan Kerja IT & Magang', en ? 'Explore jobs, internships, and career programs shared by Jaelani Surya Saputra. Check each listing for requirements and availability.' : 'Temukan info lowongan kerja IT, magang, dan program karier yang dibagikan Jaelani Surya Saputra. Cek syarat, status, dan cara melamar dari sumbernya.', '/karier')
 }
 
 export default async function CareersPage() {
@@ -36,9 +36,9 @@ export default async function CareersPage() {
         <div>
           <h1 id="career-title">{en ? 'Find your next opportunity.' : 'Cari peluang karier.'}</h1>
           <p>{en ? 'Jobs, internships, and programs shared by Jaelani Surya Saputra on LinkedIn.' : 'Lowongan, magang, dan program yang dibagikan Jaelani Surya Saputra di LinkedIn.'}</p>
-          <a href={linkedInActivity} className={styles.pill} target="_blank" rel="noopener noreferrer"><LinkedInIcon/>{en ? 'LinkedIn activity' : 'Aktivitas LinkedIn'}<Arrow diagonal/></a>
+          <a href={linkedInActivity} className="feature-action" target="_blank" rel="noopener noreferrer"><LinkedInIcon/>{en ? 'LinkedIn activity' : 'Aktivitas LinkedIn'}<Arrow diagonal/></a>
         </div>
-        <Image className={styles.art} src="/images/campaign/career-characters.webp" width={1050} height={700} sizes="(max-width: 700px) 75vw, 480px" alt="" preload/>
+        <HighlightArt subject="career" className={styles.art} sizes="(max-width: 700px) 75vw, 480px" priority/>
       </div>
     </section>
     <section className={`wrap ${styles.directory}`} aria-labelledby="opportunities-title">

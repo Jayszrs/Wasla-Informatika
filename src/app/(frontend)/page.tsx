@@ -3,9 +3,7 @@ import { WebsitePackages } from '@/frontend/components/website-packages'
 import Link from 'next/link'
 import { getServices, getProjects, getSettings, getTestimonials, getTeam, getVideoLibrary } from '@/backend/cms'
 import { Arrow, Icon } from '@/frontend/components/icons'
-import { CharacterIcon } from '@/frontend/components/character-icon'
-import { StudioIllustration, type StudioSubject } from '@/frontend/components/studio-illustration'
-import { SectionWave } from '@/frontend/components/artwork'
+import { HighlightArt } from '@/frontend/components/highlight-art'
 import Image from 'next/image'
 import { ButtonLink, ProjectCard } from '@/frontend/components/ui'
 import { ContactForm } from '@/frontend/components/contact-form'
@@ -16,16 +14,10 @@ import { localizedPath, translate } from '@/shared/i18n'
 import { DivisionStructure } from '@/frontend/components/division-structure'
 import { TechnologyLogos } from '@/frontend/components/technology-logos'
 import { teamContacts } from '@/shared/contacts'
-import { TeamHero } from '@/frontend/components/team-hero'
+import { HighlightsHero } from '@/frontend/components/highlights-hero'
 import { showcaseOrder } from '@/shared/showcase'
 import { ProjectInstitutions } from '@/frontend/components/homepage-proof'
 import { VideoPortfolio } from '@/frontend/components/video-portfolio'
-
-const serviceGroups: { subject: StudioSubject; title: [string, string]; description: [string, string]; slugs: string[] }[] = [
-  { subject: 'web', title: ['Website & aplikasi', 'Websites & apps'], description: ['Dari website bisnis yang mudah dikelola sampai software yang mengikuti alur kerja tim.', 'From websites your team can manage to software that fits the way you work.'], slugs: ['website-development', 'custom-software', 'web-application'] },
-  { subject: 'creative', title: ['Foto, video & desain', 'Photo, video & design'], description: ['Dokumentasikan acara, edit video, atau siapkan materi visual untuk bisnis Anda.', 'Document an event, edit a video, or create visual materials for your business.'], slugs: ['photography', 'video-editing', 'creative-editing'] },
-  { subject: 'network', title: ['Jaringan & keamanan', 'Networks & security'], description: ['Rancang jaringan dan lindungi sistem yang dipakai tim Anda sehari-hari.', 'Design networks and protect the systems your team uses every day.'], slugs: ['network-cyber-security'] },
-]
 
 export async function generateMetadata() { return localizedPageMeta(homeSEO.title, homeSEO.description, '/') }
 
@@ -35,46 +27,28 @@ export default async function Home() {
   const [settings, services, projects, testimonials, team, videos] = await Promise.all([getSettings(), getServices(), getProjects(), getTestimonials(), getTeam(), getVideoLibrary()])
   const featured = projects.docs.filter(p => p.featured).sort(showcaseOrder).slice(0, 10)
   const contacts = teamContacts(team.docs)
-  const localCopy = locale === 'en' ? 1 : 0
-  const illustratedServices = serviceGroups.map(group => ({ ...group, services: group.slugs.flatMap(slug => services.docs.filter(service => service.slug === slug)) })).filter(group => group.services.length)
   return <ServerTranslation>{<>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: `Wasla Informatika | ${translate(homeSEO.title, locale)}`, description: translate(homeSEO.description, locale), inLanguage: locale === 'en' ? 'en-US' : 'id-ID', isPartOf: { '@id': `${siteURL()}/#website` }, about: { '@id': `${siteURL()}/#organization` }, mainEntity: { '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service` } },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(homeSEO.title, locale), description: translate(homeSEO.introduction, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
     ] }}/>
-    <TeamHero members={team.docs} copy={locale === 'en' ? 'We design websites, apps, and software with teams across Greater Jakarta.' : 'Tim di balik website, aplikasi, dan software untuk bisnis dan komunitas di Jabodetabek.'}/>
+    <HighlightsHero locale={locale}/>
     <ProjectInstitutions projects={projects.docs} locale={locale}/>
 
-    <section className="works-section wrap" id="featured-works">
-      <div className="section-heading centered"><h1 className="home-work-title">{locale === 'en' ? 'Websites, apps & software by Wasla' : 'Website, aplikasi & software karya Wasla'}</h1><p>Website dan aplikasi yang telah kami kerjakan untuk pendidikan, organisasi, dan bisnis.</p></div>
-      <div className="project-grid homepage-projects">{featured.map(p => <ProjectCard key={p.id} project={p}/>)}</div>
+    <section className="project-showcase" id="featured-works"><div className="works-section wrap">
+      <div className="section-heading showcase-heading"><h2 className="home-work-title">{locale === 'en' ? 'Built by Wasla' : 'Galeri karya Wasla'}</h2><p>Website dan aplikasi yang telah kami kerjakan untuk pendidikan, organisasi, dan bisnis.</p></div>
+      <div className="project-grid homepage-projects">{featured.map((p, index) => <ProjectCard key={p.id} project={p} lead={index === 0}/>)}</div>
       {!featured.length && <p>Project sedang diperbarui. Mari diskusikan kebutuhan Anda.</p>}
       <div className="section-action"><ButtonLink href="/portofolio" variant="button-outline">Lihat semua project</ButtonLink></div>
-    </section>
-    <VideoPortfolio compact items={videos}/>
-    <SectionWave variant="light-dark"/>
-
-    <section className="services-section" id="layanan"><div className="wrap">
-      <div className="section-heading centered"><h2 className="heading-icon"><Icon name="layers"/>Layanan kami</h2><p>Pengembangan website dan aplikasi, fotografi, serta penyuntingan visual untuk kebutuhan bisnis dan momen Anda.</p></div>
-      <div className="illustrated-services">{illustratedServices.map(group => <article key={group.subject} data-subject={group.subject}>
-        <div className="illustrated-service-visual"><StudioIllustration subject={group.subject} sizes="(max-width: 660px) 65vw, (max-width: 1000px) 28vw, 325px"/></div>
-        <div className="illustrated-service-copy">
-          <h3>{group.title[localCopy]}</h3><p>{group.description[localCopy]}</p>
-          <ul>{group.services.map(service => <li key={service.id}><Link href={`/layanan/${service.slug}`}>{service.title}<Arrow diagonal/></Link></li>)}</ul>
-        </div>
-      </article>)}</div>
-      <div className="section-action"><Link className="all-services" href="/layanan">Jelajahi seluruh layanan</Link></div>
     </div></section>
-    <SectionWave/>
-
+    <VideoPortfolio compact items={videos}/>
     <WebsitePackages packages={settings.websitePackages}/>
 
-    <section className="home-learning wrap" aria-labelledby="home-learning-title">
-      <CharacterIcon subject="writing" className="home-learning-art" motion/>
-      <div><h2 id="home-learning-title">{locale === 'en' ? 'Learn with Wasla' : 'Belajar bareng Wasla'}</h2><p>{locale === 'en' ? 'Start with coding, computer networks or defensive cybersecurity. Practice and earn a completion certificate.' : 'Mulai dari coding, jaringan komputer, atau keamanan siber defensif. Coba latihan dan dapatkan sertifikat penyelesaian.'}</p></div>
-      <Link href="/e-learning">{locale === 'en' ? 'Explore E-learning' : 'Jelajahi E-learning'}<Arrow diagonal/></Link>
-    </section>
+    <div className="wrap home-resources">
+      <article><HighlightArt subject="learning" sizes="(max-width: 640px) 115px, 170px"/><div><h2>{locale === 'en' ? 'IT education' : 'Edukasi IT'}</h2><p>{locale === 'en' ? 'Practice web coding, computer networks, and defensive cybersecurity.' : 'Belajar coding web, jaringan komputer, dan keamanan siber defensif.'}</p><Link className="feature-action" href="/e-learning">{locale === 'en' ? 'Browse IT classes' : 'Lihat kelas IT'}<Arrow diagonal/></Link></div></article>
+      <article><HighlightArt subject="career" sizes="(max-width: 640px) 115px, 170px"/><div><h2>{locale === 'en' ? 'Jobs & internships' : 'Lowongan & magang'}</h2><p>{locale === 'en' ? 'Find job listings and internships shared in the Wasla career directory.' : 'Cari info lowongan IT dan magang di direktori Karier Wasla.'}</p><Link className="feature-action" href="/karier">{locale === 'en' ? 'Browse job listings' : 'Buka info lowongan'}<Arrow diagonal/></Link></div></article>
+    </div>
 
     <section className="agency-feature wrap">
       <div className="agency-feature-visual agency-feature-static illustrated-feature"><Image src="/images/campaign/workflow-characters.webp" alt="" width={880} height={660} sizes="(max-width: 768px) 100vw, 50vw"/></div>

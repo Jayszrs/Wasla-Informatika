@@ -79,11 +79,9 @@
 .brands .controls button { background: #fff; border-color: #a4bad4; }
 .brands .controls button:not(:disabled):hover { background: #0c5ba4; color: white; }
 .brands .controls button:disabled { opacity: .48; cursor: default; }
-.controls .institutionPause { display: inline-flex; gap: 7px; min-width: 79px; border-radius: 9px; font-weight: 650; }
 .reverse { transform: rotate(180deg); }
 @media (max-width: 680px) {
   .brands .heading { grid-template-columns: 1fr; gap: 14px; }
   .brands .brand > a { min-height: 165px; }
   .brands .mark img { max-width: 150px; }
 }
-@media (prefers-reduced-motion: reduce) { .controls .institutionPause { display: none; } }

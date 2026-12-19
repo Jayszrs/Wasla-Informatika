@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Arrow, Icon } from './icons'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Arrow } from './icons'
 import { useLocale } from './locale-provider'
 import styles from './homepage-proof.module.css'
 
@@ -10,8 +10,6 @@ export function InstitutionRail({ children, duplicate }: { children: ReactNode; 
   const viewport = useRef<HTMLDivElement>(null)
   const originals = useRef<HTMLUListElement>(null)
   const interactionUntil = useRef(0)
-  const manuallyPaused = useRef(false)
-  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     const rail = viewport.current
@@ -33,7 +31,7 @@ export function InstitutionRail({ children, duplicate }: { children: ReactNode; 
     const tick = (now: number) => {
       const delta = Math.min(now - (last || now), 40)
       last = now
-      const moving = rail.dataset.loop === 'true' && visible && !document.hidden && !manuallyPaused.current
+      const moving = rail.dataset.loop === 'true' && visible && !document.hidden
         && !rail.matches(':hover, :focus-within') && now > interactionUntil.current
       if (moving) {
         // Keep the fractional part between frames. scrollLeft is rounded in some browsers.
@@ -83,7 +81,6 @@ export function InstitutionRail({ children, duplicate }: { children: ReactNode; 
     </div>
     <div className={styles.controls}>
       <button type="button" aria-controls="institution-list" aria-label={en ? 'Previous institutions' : 'Instansi sebelumnya'} onClick={() => scroll(-1)}><Arrow className={styles.reverse}/></button>
-      <button type="button" aria-controls="institution-list" className={styles.institutionPause} onClick={() => { manuallyPaused.current = !paused; setPaused(!paused) }}>{paused ? (en ? 'Resume' : 'Lanjutkan') : (en ? 'Pause' : 'Jeda')}{paused && <Icon name="play" size={15}/>}</button>
       <button type="button" aria-controls="institution-list" aria-label={en ? 'Next institutions' : 'Instansi berikutnya'} onClick={() => scroll(1)}><Arrow/></button>
     </div>
   </div>

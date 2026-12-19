@@ -27,6 +27,7 @@ const symbols = {
   check: 'm4 12 5 5L20 6',
   camera: 'M3 6h5l2-3h4l2 3h5v14H3zm13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   play: 'M7 3v18l14-9L7 3Z',
+  pause: 'M9 5v14m6-14v14',
   pen: 'm4 16 12-12 4 4L8 20l-5 1 1-5ZM14 6l4 4',
   search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 6 6',
   target: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-5 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',

@@ -27,7 +27,7 @@ export default async function Page({ params }: Props) {
         provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: translate('Beranda', locale), item: `${siteURL()}${localizedPath('/', locale)}` },
-        { '@type': 'ListItem', position: 2, name: translate('Layanan', locale), item: `${siteURL()}${localizedPath('/layanan', locale)}` },
+        { '@type': 'ListItem', position: 2, name: translate('Layanan', locale), item: `${siteURL()}${localizedPath('/tentang-kami#layanan', locale)}` },
         { '@type': 'ListItem', position: 3, name: translate(title, locale), item: url },
       ] },
     ] }}/>

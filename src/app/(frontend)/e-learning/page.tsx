@@ -1,8 +1,11 @@
-import Image from 'next/image'
 import { Arrow, Icon, type IconName } from '@/frontend/components/icons'
 import { LearningHub } from '@/frontend/components/learning-hub'
+import { HighlightArt } from '@/frontend/components/highlight-art'
+import { StructuredData } from '@/frontend/components/structured-data'
 import { getLocale } from '@/frontend/lib/locale'
-import { localizedPageMeta } from '@/frontend/lib/seo'
+import { localizedPageMeta, siteURL } from '@/frontend/lib/seo'
+import { localizedPath } from '@/shared/i18n'
+import { courses as waslaCourses } from '@/shared/learning'
 import styles from '@/frontend/components/learning-hub.module.css'
 import resources from '@/frontend/components/resource-directory.module.css'
 
@@ -17,27 +20,35 @@ const courses: { provider: string; title: string; topic: [string, string]; url: 
 
 export async function generateMetadata() {
   const en = await getLocale() === 'en'
-  return localizedPageMeta(en ? 'E-learning · Learn with Wasla' : 'E-learning · Belajar Bareng Wasla', en ? 'Study coding, networking and defensive cybersecurity. Practice, complete the quizzes and download a Wasla completion certificate.' : 'Belajar coding, jaringan komputer, dan keamanan siber defensif. Coba latihan, lulus kuis, dan unduh sertifikat penyelesaian Wasla.', '/e-learning')
+  return localizedPageMeta(en ? 'IT Education & E-learning' : 'Edukasi IT & Kelas Online Pemula', en ? 'Learn coding, computer networking, and defensive cybersecurity. Practice, pass the quizzes, and download a Wasla completion certificate.' : 'Platform edukasi IT Wasla untuk belajar coding web, jaringan komputer, dan keamanan siber defensif. Kelas online pemula dengan latihan, kuis, dan sertifikat penyelesaian.', '/e-learning', '/images/campaign/wasla-study.webp')
 }
 
 export default async function ELearningPage() {
   const locale = await getLocale()
   const en = locale === 'en'
+  const url = `${siteURL()}${localizedPath('/e-learning', locale)}`
   return <>
+    <StructuredData data={{ '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#webpage`, url,
+      name: en ? 'Wasla IT Education' : 'Edukasi IT Wasla', inLanguage: en ? 'en-US' : 'id-ID',
+      mainEntity: { '@type': 'ItemList', itemListElement: waslaCourses.map((course, index) => ({
+        '@type': 'ListItem', position: index + 1, item: { '@type': 'Course', name: course.content[locale].title, url: `${url}#kelas-${course.id}`,
+          description: course.content[locale].summary, provider: { '@type': 'Organization', name: 'Wasla Informatika', '@id': `${siteURL()}/#organization` } },
+      })) },
+    }}/>
     <section className={`page-intro ${styles.hero}`} aria-labelledby="learning-title">
       <div className={`wrap ${styles.heroInner}`}>
-        <div><h1 id="learning-title">{en ? <>Learn with <span>Wasla.</span></> : <>Belajar bareng <span>Wasla.</span></>}</h1>
+        <div><h1 id="learning-title">{en ? <>IT education with <span>Wasla.</span></> : <>Edukasi IT <span>Wasla.</span></>}</h1>
           <p>{en ? 'Pick a class in coding, computer networks, or defensive cybersecurity. Practice at your own pace and download a certificate after passing every quiz in your class.' : 'Pilih kelas coding, jaringan komputer, atau keamanan siber defensif. Belajar sesuai waktumu, lalu unduh sertifikat setelah lulus semua kuis di kelas pilihanmu.'}</p>
-          <a className={styles.heroAction} href="#pilih-kelas">{en ? 'Browse classes' : 'Lihat kelas'}<Arrow diagonal/></a>
+          <a className="feature-action" href="#pilih-kelas">{en ? 'Browse IT classes' : 'Lihat kelas IT'}<Arrow diagonal/></a>
         </div>
-        <Image src="/images/campaign/workflow-characters.webp" alt="" width={880} height={660} sizes="(max-width: 680px) 70vw, 430px" preload/>
+        <HighlightArt subject="learning" sizes="(max-width: 680px) 70vw, 430px" priority/>
       </div>
     </section>
+    <LearningHub locale={locale}/>
     <section id="kelas-eksternal" className={`wrap ${resources.directory}`} aria-labelledby="external-courses-title">
       <div className={resources.heading}>
         <div><h2 id="external-courses-title">{en ? 'Courses from other platforms' : 'Kelas dari platform lain'}</h2>
           <p>{en ? 'Open the official course page for enrollment, fees, and any certificate requirements.' : 'Buka halaman resmi masing-masing kelas untuk cek pendaftaran, biaya, dan ketentuan sertifikat.'}</p></div>
-        <Image className={resources.art} src="/images/campaign/learning-characters.webp" alt="" width={1050} height={700} sizes="225px"/>
       </div>
       <div className={resources.grid}>{courses.map(course => <article className={resources.card} key={course.url}>
         <span className={resources.cardIcon}><Icon name={course.icon}/></span>
@@ -47,6 +58,5 @@ export default async function ELearningPage() {
         <a className={resources.cardLink} href={course.url} target="_blank" rel="noopener noreferrer" aria-label={`${en ? 'Open course' : 'Buka kelas'} ${course.title}`}>{en ? 'Open course' : 'Buka kelas'}<Arrow diagonal/></a>
       </article>)}</div>
     </section>
-    <LearningHub locale={locale}/>
   </>
 }

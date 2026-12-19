@@ -5,6 +5,13 @@ const nextConfig = {
   experimental: { cpus: 2, webpackMemoryOptimizations: true },
   poweredByHeader: false,
   images: { qualities: [75, 90], remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }, ...(process.env.S3_PUBLIC_URL ? [{ protocol: 'https', hostname: new URL(process.env.S3_PUBLIC_URL).hostname }] : [])] },
+  async redirects() {
+    return [
+      { source: '/:path*', has: [{ type: 'host', value: 'waslainformatika\\.vercel\\.app' }], destination: 'https://wasla.my.id/:path*', permanent: true },
+      { source: '/layanan', destination: '/tentang-kami#layanan', permanent: true },
+      { source: '/en/layanan', destination: '/en/tentang-kami#layanan', permanent: true },
+    ]
+  },
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://drive.google.com" },

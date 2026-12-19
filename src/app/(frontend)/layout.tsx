@@ -2,18 +2,19 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getNavigation, getSettings, getTeam, getServices } from '@/backend/cms'
+import { getNavigation, getSettings } from '@/backend/cms'
+import { headers } from 'next/headers'
 import { NavigationBar } from '@/frontend/components/navigation'
 import { validPublicLink } from '@/shared/validation'
-import { teamContacts } from '@/shared/contacts'
 import { homeSEO, serviceAreas, siteURL } from '@/frontend/lib/seo'
 import { StructuredData } from '@/frontend/components/structured-data'
 import { SiteMeasurements } from '@/frontend/components/site-measurements'
 import { getLocale } from '@/frontend/lib/locale'
 import { LocaleProvider, Translation } from '@/frontend/components/locale-provider'
 import { IntroductionFilm } from '@/frontend/components/brand-films'
-import { translate } from '@/shared/i18n'
+import { localizedPath, translate } from '@/shared/i18n'
 import './globals.css'
+import './refresh.css'
 
 const poppins = localFont({ src: [
   { path: '../../../public/fonts/Poppins-Light.ttf', weight: '300', style: 'normal' },
@@ -41,13 +42,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
-  const [settings, nav, team, services] = await Promise.all([getSettings(), getNavigation(), getTeam(), getServices()])
-  const contacts = teamContacts(team.docs)
-  const publicLinks = nav.links?.filter(l => l.enabled && validPublicLink(l.href)) || []
-  const footerServices = [['website-development', 'Jasa Pembuatan Website'], ['custom-software', 'Jasa Pembuatan Software'], ['network-cyber-security', 'Network & Cyber Security'], ['it-consultation', 'Jasa IT Consultant'], ['web-application', 'Pembuatan Aplikasi'], ['ui-ux-design', 'Desain UI/UX'], ['photography', 'Fotografi Wedding & Wisuda'], ['video-editing', 'Video Editing'], ['creative-editing', 'Desain Grafis & Photo Editing']].filter(([slug]) => services.docs.some(service => service.slug === slug))
+  const [settings, nav, requestHeaders] = await Promise.all([getSettings(), getNavigation(), headers()])
+  const socials = settings.socials?.filter(s => validPublicLink(s.url)) ?? []
+  const en = locale === 'en'
+  const path = (href: string) => localizedPath(href, locale)
   return <html lang={locale} className={poppins.variable} id="top" data-scroll-behavior="smooth"><body><LocaleProvider locale={locale}>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Organization', '@id': `${siteURL()}/#organization`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, description: translate(homeSEO.description, locale),
+      { '@type': 'Organization', '@id': `${siteURL()}/#organization`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, description: translate(homeSEO.description, locale), foundingDate: '2026-08',
         logo: { '@type': 'ImageObject', '@id': `${siteURL()}/#logo`, url: `${siteURL()}/icons/icon-512.png`, contentUrl: `${siteURL()}/icons/icon-512.png`, width: 512, height: 512, caption: 'Wasla Informatika' },
         areaServed: serviceAreas.map(name => ({ '@type': 'City', name })),
         ...(settings.email ? { email: settings.email } : {}),
@@ -56,17 +57,40 @@ export default async function Layout({ children }: { children: React.ReactNode }
       { '@type': 'WebSite', '@id': `${siteURL()}/#website`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, inLanguage: ['id-ID', 'en-US'], publisher: { '@id': `${siteURL()}/#organization` } },
     ] }}/>
     <Translation><a className="skip-link" href="#main">Langsung ke konten</a></Translation>
-    <NavigationBar settings={settings} navigation={nav}/>
+    <NavigationBar navigation={nav} country={requestHeaders.get('x-vercel-ip-country')}/>
     <IntroductionFilm/>
     <main id="main">{children}</main>
-    <Translation><footer className="site-footer"><div className="footer-art" aria-hidden="true"><Image src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/><Image className="footer-characters" src="/images/campaign/workflow-characters.webp" alt="" width={880} height={660} sizes="(max-width: 600px) 85vw, 520px"/></div><div className="wrap">
-      <div className="footer-top"><div className="footer-statement"><Link className="footer-brand" href="/" aria-label="Wasla Informatika"><Image src="/images/brand/wasla-orbit.webp" alt="" width={55} height={35}/><span className="footer-wordmark">wasla<span>informatika</span></span></Link><p>{homeSEO.introduction}</p>{settings.email && <a className="footer-email" href={`mailto:${settings.email}`}>{settings.email}</a>}{settings.address && <address>{settings.address}</address>}</div>
-        <div className="footer-contact"><h2>Hubungi Kami</h2>{contacts.map(person => <a href={person.href} key={person.id} target="_blank" rel="noopener noreferrer"><strong>{person.name}</strong><span>{person.role}</span><span className="footer-phone">{person.phone}</span></a>)}</div>
-        <nav className="footer-services" aria-label="Layanan footer"><h2>Layanan Kami</h2>{footerServices.map(([slug, label]) => <Link key={slug} href={`/layanan/${slug}`}>{label}</Link>)}<Link href="/layanan">Creative Digital Agency</Link><Link href="/paket-website">Paket Website</Link></nav>
-        <nav className="footer-explore" aria-label="Navigasi footer"><h2>Jelajahi Wasla</h2><Link href="/">Beranda</Link>{publicLinks.map(l => <Link key={l.id || l.href} href={l.href}>{l.label}</Link>)}<Link href="/cara-membuat-website">Cara membuat website</Link>{!publicLinks.some(l => l.href === '/e-learning') && <Link href="/e-learning">E-learning</Link>}{!publicLinks.some(l => l.href === '/karier') && <Link href="/karier">{locale === 'en' ? 'Careers' : 'Karier'}</Link>}{!publicLinks.some(l => l.href === '/kontak') && <Link href="/kontak">Kontak</Link>}{!!settings.socials?.filter(s => validPublicLink(s.url)).length && <div className="footer-socials"><h2>Sosial Media Kami</h2>{settings.socials.filter(s => validPublicLink(s.url)).map(s => <a key={s.id || s.url} href={s.url} rel="noopener noreferrer">{s.label}</a>)}</div>}</nav>
+    <footer className="site-footer compact-footer">
+      <div className="footer-art" aria-hidden="true">
+        <Image src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/>
+        <Image className="footer-characters" src="/images/campaign/workflow-characters.webp" alt="" width={880} height={660} sizes="(max-width: 600px) 80vw, 450px"/>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} Wasla Informatika</span><div><Link href="/privasi">Privasi</Link><a href="#top">Kembali ke atas</a></div></div>
-    </div></footer></Translation>
+      <div className="wrap">
+        <div className="footer-top">
+          <div className="footer-statement">
+            <Link className="footer-brand" href={path('/')} aria-label="Wasla Informatika"><Image src="/images/brand/wasla-orbit.webp" alt="" width={81} height={51}/></Link>
+            <p>{en ? 'Digital transformation and IT education from Bekasi.' : 'Transformasi digital dan edukasi IT dari Bekasi.'}</p>
+            <Link className="footer-email" href={path('/kontak')}>{en ? 'Contact Wasla' : 'Hubungi Wasla'}</Link>
+            {socials.length > 0 && <div className="compact-socials" aria-label={en ? 'Social media' : 'Media sosial'}>{socials.map(s => <a href={s.url} key={s.id || s.url}>{s.label}</a>)}</div>}
+          </div>
+          <nav className="footer-explore" aria-label={en ? 'Services' : 'Layanan'}>
+            <h2>{en ? 'Digital services' : 'Layanan digital'}</h2>
+            <Link href={path('/jasa-pembuatan-website-bekasi')}>{en ? 'Web development in Bekasi' : 'Jasa pembuatan website Bekasi'}</Link>
+            <Link href={path('/layanan/website-development')}>{en ? 'Web development in Greater Jakarta' : 'Jasa pembuatan website Jabodetabek'}</Link>
+            <Link href={path('/paket-website')}>{en ? 'Website packages' : 'Paket website'}</Link>
+            <Link href={path('/portofolio')}>{en ? 'Project gallery' : 'Galeri project'}</Link>
+          </nav>
+          <nav className="footer-explore" aria-label={en ? 'Explore Wasla' : 'Jelajahi Wasla'}>
+            <h2>{en ? 'Learn and explore' : 'Belajar dan jelajahi'}</h2>
+            <Link href={path('/e-learning')}>{en ? 'Learn coding and IT' : 'Belajar coding dan IT'}</Link>
+            <Link href={path('/karier')}>{en ? 'IT jobs and internships' : 'Lowongan IT dan magang'}</Link>
+            <Link href={path('/insights')}>{en ? 'Articles' : 'Artikel'}</Link>
+            <Link href={path('/tentang-kami')}>{en ? 'About Wasla' : 'Tentang Wasla'}</Link>
+          </nav>
+        </div>
+        <div className="footer-bottom"><span>&copy; {new Date().getFullYear()} Wasla Informatika</span><div><Link href={path('/privasi')}>{en ? 'Privacy' : 'Privasi'}</Link><a href="#top">{en ? 'Back to top' : 'Kembali ke atas'}</a></div></div>
+      </div>
+    </footer>
     {process.env.VERCEL === '1' && <SiteMeasurements/>}
   </LocaleProvider></body></html>
 }

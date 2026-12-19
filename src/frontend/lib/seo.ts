@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getLocale } from './locale'
 import { localizedPath, translate } from '@/shared/i18n'
-export const siteURL = () => new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wasla.my.id').origin
+export const siteURL = () => process.env.VERCEL_ENV === 'production' ? 'https://wasla.my.id' : new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wasla.my.id').origin
 export const serviceAreas = ['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi']
 export const seoContentUpdatedAt = '2026-12-06'
 export const bekasiWebsiteSEO = {
@@ -12,8 +12,8 @@ export const bekasiWebsiteSEO = {
 }
 export const bekasiWebsiteProjects = ['sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 export const homeSEO = {
-  title: 'Jasa Pembuatan Website & Software',
-  description: 'Jasa pembuatan website dan software custom untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Konsultasikan kebutuhan Anda bersama Wasla Informatika.',
+  title: 'Website, Software & Edukasi IT',
+  description: 'Wasla Informatika membangun website dan software di Jabodetabek. Belajar coding, jaringan, dan keamanan siber melalui E-learning Wasla, serta temukan info lowongan IT.',
   introduction: 'Wasla Informatika menyediakan jasa pembuatan website dan jasa pembuatan software untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Kami merancang website, aplikasi web, dan sistem operasional sesuai kebutuhan tim Anda.',
 }
 export const serviceSEO: Record<string, { title: string; description: string }> = {

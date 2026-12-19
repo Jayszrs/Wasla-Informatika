@@ -79,21 +79,21 @@ function ProjectImageBase({ project, priority = false }: { project: Project; pri
     : project.isConcept ? <ConceptVisual variant={project.visual}/> : <div className="image-empty">Gambar proyek belum tersedia.</div>
 }
 
-function ProjectCardBase({ project, locale }: { project: Project; locale?: Locale }) {
+function ProjectCardBase({ project, locale, lead }: { project: Project; locale?: Locale; lead?: boolean }) {
   return (
-    <article className="project-card ft-work-item flat-project">
+    <article className="project-card ft-work-item flat-project" data-lead={lead || undefined}>
       <Link className="project-image ft-work-media" href={`/portofolio/${project.slug}`} aria-label={`Lihat ${project.title}`}>
         <ProjectImage project={project} locale={locale}/>
         {project.isConcept && <span className="concept-tag">Konsep Eksplorasi</span>}
         <span className="flat-project-arrow"><Arrow diagonal/></span>
       </Link>
-      <div className="project-caption">
+      <div className="project-card-copy"><div className="project-caption">
         <h3>
           <Link href={`/portofolio/${project.slug}`}>{project.title}</Link>
         </h3>
         <span><Icon name={categoryIcon(project.category)} size={15}/>{project.category}</span>
       </div>
-      <div className="project-links"><Link href={`/portofolio/${project.slug}`}><Icon name="image" size={15}/>Lihat project</Link>{project.externalLink?.startsWith('https://') && <a className="project-live" href={project.externalLink} target="_blank" rel="noopener noreferrer" aria-label={`Buka website ${project.title}`}><Icon name="globe" size={15}/>Kunjungi website</a>}</div>
+      <div className="project-links"><Link href={`/portofolio/${project.slug}`}><Icon name="image" size={15}/>Lihat project</Link>{project.externalLink?.startsWith('https://') && <a className="project-live" href={project.externalLink} target="_blank" rel="noopener noreferrer" aria-label={`Buka website ${project.title}`}><Icon name="globe" size={15}/>Kunjungi website</a>}</div></div>
     </article>
   )
 }

@@ -13,7 +13,7 @@ export default async function Page() {
   return <ServerTranslation><>
     <PageIntro icon="grid" title="Project" copy="Website, aplikasi, video, dan karya kreatif. Jelajahi project dan tonton hasil pengerjaannya."/>
     <PortfolioNavigation/>
-    <section id="website-portfolio" className="wrap page-content"><ProjectListing projects={[...docs].sort(showcaseOrder)}/></section>
+    <section id="website-portfolio" className="project-showcase"><div className="wrap page-content"><ProjectListing projects={[...docs].sort(showcaseOrder)}/></div></section>
     <VideoPortfolio items={videos}/>
     {specialist && <section className="wrap portfolio-expertise" aria-labelledby="portfolio-network">
       <div>
