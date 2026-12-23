@@ -1,12 +1,15 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
+import Image from 'next/image'
 import { Arrow } from './icons'
 import { useLocale } from './locale-provider'
 import styles from './highlights-hero.module.css'
 
 const portraitMedia = '(max-width: 660px) and (orientation: portrait)'
 const motionMedia = '(prefers-reduced-motion: reduce)'
+const landscapePoster = '/videos/wasla-introduction.jpg'
+const portraitPoster = '/videos/wasla-sales-reel.jpg'
 
 function SlideFilm({ name, onEnded }: { name: string; onEnded?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
@@ -25,6 +28,7 @@ function SlideFilm({ name, onEnded }: { name: string; onEnded?: () => void }) {
         if (motion.matches && film.hasAttribute('src')) { film.removeAttribute('src'); film.load() }
         return
       }
+      if (opening) film.poster = portrait.matches ? portraitPoster : landscapePoster
       const source = `/videos/hero-${opening && portrait.matches ? 'film-mobile' : name}.mp4`
       if (film.getAttribute('src') !== source) film.src = source
       void film.play().catch(() => {})
@@ -75,6 +79,10 @@ export function HeroCarousel({ chapters }: { chapters: { id: string; label: stri
     }}>
     <h1 className={styles.visuallyHidden}>{en ? 'Wasla Informatika · Web development and IT education' : 'Wasla Informatika · Jasa pembuatan website dan edukasi IT'}</h1>
     <div id="hero-film" className={styles.film} hidden={slide !== 0}>
+      <picture className={styles.openingPoster} aria-hidden="true">
+        <source media={portraitMedia} srcSet={portraitPoster}/>
+        <Image fill unoptimized loading="eager" fetchPriority="high" src={landscapePoster} alt=""/>
+      </picture>
       {slide === 0 && <SlideFilm name="film" onEnded={() => setSlide(1)}/>}
     </div>
     {chapters.map((chapter, index) => <div key={chapter.id} id={`hero-${chapter.id}`} className={styles.panel} data-chapter={chapter.id} hidden={slide !== index + 1}>

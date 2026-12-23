@@ -22,6 +22,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/sitemap.xml', headers: [{ key: 'Vercel-CDN-Cache-Control', value: 'public, s-maxage=300, stale-while-revalidate=3600' }] },
+      { source: '/videos/:hero(hero-.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] },
       { source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://drive.google.com https://www.google.com" },
       { key: 'X-Content-Type-Options', value: 'nosniff' },

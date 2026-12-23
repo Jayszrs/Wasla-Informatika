@@ -80,9 +80,9 @@ function ProjectImageBase({ project, priority = false }: { project: Project; pri
 }
 
 function ProjectCardBase({ project, locale, lead }: { project: Project; locale?: Locale; lead?: boolean }) {
-  const original = (projectCovers as Record<string, string>)[project.slug]
+  const sources = (projectCovers as Record<string, string | string[]>)[project.slug]
   const thumbnail = typeof project.thumbnail === 'object' && project.thumbnail
-  const cover = original && thumbnail && (thumbnail.filename === original || thumbnail.url?.endsWith('/' + original))
+  const cover = sources && thumbnail && [sources].flat().some(filename => thumbnail.filename === filename || thumbnail.url?.endsWith('/' + filename))
   return (
     <article className="project-card ft-work-item flat-project" data-lead={lead || undefined}>
       <Link className="project-image ft-work-media" href={`/portofolio/${project.slug}`} aria-label={`Lihat ${project.title}`}>
