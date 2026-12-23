@@ -57,7 +57,7 @@
   .mark img { transition: none; }
 }
 
-.brands { padding-block: clamp(60px, 8vw, 114px); background: #edf4fb; }
+.brands { padding-block: clamp(60px, 8vw, 114px); background: url('/images/brand/wasla-circuit.svg') right -145px center / clamp(280px, 35vw, 510px) auto no-repeat, #edf4fb; }
 .brands .heading { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .75fr); gap: clamp(25px, 7vw, 108px); align-items: end; margin-bottom: clamp(24px, 5vw, 62px); }
 .brands .heading h2 { font-size: clamp(35px, 5.45vw, 75px); line-height: 1.02; letter-spacing: -.04em; }
 .brands .heading h2 span { color: #0c5ba4; }

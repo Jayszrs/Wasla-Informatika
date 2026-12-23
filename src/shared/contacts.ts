@@ -1,5 +1,18 @@
 import type { Team } from '@/shared/content-types'
 
+export const waslaOffice = {
+  name: 'Wasla Office',
+  streetAddress: 'Bekasi Timur Regency 7, Cluster Dianela, Blok D8 No. 32',
+  addressLocality: 'Bekasi',
+  addressRegion: 'Jawa Barat',
+  addressCountry: 'ID',
+}
+const officeQuery = encodeURIComponent(`${waslaOffice.streetAddress}, ${waslaOffice.addressLocality}`)
+export const waslaOfficeMap = {
+  search: `https://www.google.com/maps/search/?api=1&query=${officeQuery}`,
+  embed: `https://www.google.com/maps?q=${officeQuery}&output=embed`,
+}
+
 export type ContactPerson = { id: string; name: string; role: string; href: string; phone: string; linkedin?: string }
 export type TeamPerson = Omit<ContactPerson, 'href' | 'phone'> & { href?: string; phone?: string }
 

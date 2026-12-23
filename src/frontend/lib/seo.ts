@@ -6,9 +6,9 @@ export const serviceAreas = ['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi']
 export const seoContentUpdatedAt = '2026-12-06'
 export const bekasiWebsiteSEO = {
   title: 'Jasa Pembuatan Website Bekasi',
-  description: 'Jasa pembuatan website untuk Kota dan Kabupaten Bekasi. Lihat harga landing page, website company profile dengan CMS, dan contoh proyek lokal.',
+  description: 'Jasa pembuatan website untuk Kota dan Kabupaten Bekasi. Pilih landing page atau website company profile dengan CMS sesuai anggaran dan lihat contoh proyek lokal.',
   path: '/jasa-pembuatan-website-bekasi',
-  updatedAt: '2026-12-07',
+  updatedAt: '2026-12-23',
 }
 export const bekasiWebsiteProjects = ['sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 export const homeSEO = {

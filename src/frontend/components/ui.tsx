@@ -3,7 +3,8 @@ import Image from 'next/image'
 import type { Media, Project, Post, Service, Team } from '@/shared/content-types'
 import { RichText } from './rich-text'
 import { Arrow, Plus, Icon, categoryIcon, type IconName } from './icons'
-import { ConceptVisual, SectionWave } from './artwork'
+import { ConceptVisual } from './artwork'
+import projectCovers from '@/shared/data/project-covers.json'
 import { CharacterIcon } from './character-icon'
 import { StudioIllustration, studioSubjectForService } from './studio-illustration'
 import { mediaSource } from '@/shared/media'
@@ -45,7 +46,6 @@ function PageIntroBase({ title, copy, children, icon }: { title: string; copy: s
         <div><h1>{title}</h1><div className="intro-bottom"><p>{copy}</p>{children}</div></div>
         {icon && <CharacterIcon subject={icon} className="page-intro-character" motion/>}
       </div>
-      <SectionWave layered />
     </section>
   )
 }
@@ -80,10 +80,13 @@ function ProjectImageBase({ project, priority = false }: { project: Project; pri
 }
 
 function ProjectCardBase({ project, locale, lead }: { project: Project; locale?: Locale; lead?: boolean }) {
+  const original = (projectCovers as Record<string, string>)[project.slug]
+  const thumbnail = typeof project.thumbnail === 'object' && project.thumbnail
+  const cover = original && thumbnail && (thumbnail.filename === original || thumbnail.url?.endsWith('/' + original))
   return (
     <article className="project-card ft-work-item flat-project" data-lead={lead || undefined}>
       <Link className="project-image ft-work-media" href={`/portofolio/${project.slug}`} aria-label={`Lihat ${project.title}`}>
-        <ProjectImage project={project} locale={locale}/>
+        {cover ? <Image className="project-editorial-cover" src={`/images/projects/covers/${project.slug}.webp`} alt="" width={1000} height={625} sizes={lead ? '(max-width: 800px) 100vw, 56vw' : '(max-width: 800px) 100vw, 48vw'}/> : <ProjectImage project={project} locale={locale}/>}
         {project.isConcept && <span className="concept-tag">Konsep Eksplorasi</span>}
         <span className="flat-project-arrow"><Arrow diagonal/></span>
       </Link>
@@ -93,6 +96,7 @@ function ProjectCardBase({ project, locale, lead }: { project: Project; locale?:
         </h3>
         <span><Icon name={categoryIcon(project.category)} size={15}/>{project.category}</span>
       </div>
+      <p className="project-card-summary">{project.excerpt}</p>
       <div className="project-links"><Link href={`/portofolio/${project.slug}`}><Icon name="image" size={15}/>Lihat project</Link>{project.externalLink?.startsWith('https://') && <a className="project-live" href={project.externalLink} target="_blank" rel="noopener noreferrer" aria-label={`Buka website ${project.title}`}><Icon name="globe" size={15}/>Kunjungi website</a>}</div></div>
     </article>
   )

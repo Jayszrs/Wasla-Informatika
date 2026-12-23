@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { HighlightArt } from '@/frontend/components/highlight-art'
+import { LinkedInReposts } from '@/frontend/components/linkedin-reposts'
 import { getCareers } from '@/backend/cms'
 import { Arrow, Icon, LinkedInIcon, type IconName } from '@/frontend/components/icons'
 import { getLocale } from '@/frontend/lib/locale'
@@ -41,6 +43,7 @@ export default async function CareersPage() {
         <HighlightArt subject="career" className={styles.art} sizes="(max-width: 700px) 75vw, 480px" priority/>
       </div>
     </section>
+    <Suspense fallback={null}><LinkedInReposts locale={locale}/></Suspense>
     <section className={`wrap ${styles.directory}`} aria-labelledby="opportunities-title">
       <h2 id="opportunities-title">{en ? 'Jobs and internships' : 'Lowongan dan magang'}</h2>
       <p>{en ? 'See each LinkedIn post for current availability, requirements, and how to apply.' : 'Cek status, syarat, dan cara melamar di setiap postingan LinkedIn.'}</p>

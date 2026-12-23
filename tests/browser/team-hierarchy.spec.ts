@@ -42,7 +42,7 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   await expect(page.getByRole('heading', { name: 'Adelya Amanda' })).toBeVisible()
 })
 
-test('hero film fills the viewport and the arrows open the team on desktop and phone', async ({ page }) => {
+test('hero plays the active slide muted on desktop and phone', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
@@ -55,9 +55,14 @@ test('hero film fills the viewport and the arrows open the team on desktop and p
     expect(bounds.height).toBeGreaterThanOrEqual(height)
     await expect(film).toHaveCSS('object-fit', 'cover')
     expect(await film.evaluate(v => (v as HTMLVideoElement).controls)).toBe(false)
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+    expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(true)
     const controls = page.getByRole('group', { name: 'Pilih slide' })
-    await expect(controls.getByRole('button')).toHaveCount(2)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
-    await expect(page.locator('#hero-team')).toBeVisible()
+    await expect(page.locator('#hero-welcome video')).toHaveAttribute('src', '/videos/hero-welcome.mp4')
+    await controls.getByRole('button', { name: 'E-learning', exact: true }).click()
+    const learning = page.locator('#hero-learning video')
+    await expect.poll(() => learning.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+    await expect(page.locator('main video')).toHaveCount(1)
   }
 })

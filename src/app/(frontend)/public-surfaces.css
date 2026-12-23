@@ -1,0 +1,117 @@
+/* The Wasla mark's square nodes and the routing of a printed circuit board. */
+body #main {
+  --public-paper: #f6fafc;
+  --intro-start: #10253b;
+  --intro-end: #28526b;
+  --circuit: url('/images/brand/wasla-circuit.svg');
+  position: relative;
+  isolation: isolate;
+  background: var(--public-paper);
+}
+
+body #main::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: var(--circuit) right -310px top 560px / min(62vw, 670px) auto repeat-y;
+  opacity: .28;
+}
+#main[data-section='tentang-kami'] { --intro-start: #102846; --intro-end: #214f75; }
+#main[data-section='portofolio'] { --intro-start: #152f38; --intro-end: #32625d; }
+#main[data-section='insights'] { --intro-start: #302436; --intro-end: #744337; }
+#main[data-section='paket-website'] { --intro-start: #2b262d; --intro-end: #774622; }
+#main[data-section='e-learning'] { --intro-start: #102c43; --intro-end: #205e6c; }
+#main[data-section='karier'] { --intro-start: #1b2844; --intro-end: #435273; }
+#main[data-section='kontak'] { --intro-start: #251f31; --intro-end: #75503d; }
+#main[data-section='cara-membuat-website'] { --intro-start: #2f2737; --intro-end: #694657; }
+#main[data-section='jasa-pembuatan-website-bekasi'] { --intro-start: #122d48; --intro-end: #365780; }
+
+#main .page-intro {
+  --wave-size: clamp(46px, 6.2vw, 100px);
+  position: relative;
+  isolation: isolate;
+  margin-bottom: clamp(35px, 5vw, 78px);
+  padding-bottom: calc(var(--wave-size) + clamp(18px, 3vw, 43px));
+  overflow: clip;
+  background: linear-gradient(110deg, var(--intro-start) 21%, var(--intro-end));
+  color: #fff;
+}
+#main .page-intro::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: var(--circuit) right -38px top -48px / min(52vw, 680px) auto no-repeat;
+  opacity: .52;
+}
+#main .page-intro::after {
+  position: absolute;
+  inset: auto -1px -1px;
+  height: calc(var(--wave-size) + 14px);
+  content: '';
+  pointer-events: none;
+  background: url('/images/brand/intro-wave.svg') center bottom / 100% calc(100% - 8px) no-repeat, url('/images/brand/intro-wave-accent.svg') center bottom / 100% 100% no-repeat;
+}
+#main .page-intro > :where(.wrap) { position: relative; }
+#main .page-intro .section-wave { display: none; }
+#main .page-intro .page-intro-content { padding-bottom: 0; }
+#main .page-intro h1 { letter-spacing: -.035em; }
+#main .page-intro .intro-bottom p { color: #eef4fb; }
+#main .page-intro.editorial-intro { text-align: left; }
+.editorial-intro .article-header { max-width: min(100%, 1120px); padding-bottom: 0; }
+.editorial-intro .article-header h1 { margin-inline: 0; margin-block: 12px; font-size: clamp(32px, 5.15vw, 67px); line-height: 1.13; }
+.editorial-intro .article-header :is(a, p, p svg) { color: #ffe2b9; }
+.editorial-intro .article-header > p { margin-block: 18px 12px; font-size: clamp(12px, 1.3vw, 15px); }
+body #main .page-intro .article-header > a { text-decoration-color: currentColor; }
+
+#main .project-showcase {
+  background: var(--circuit) left -235px top 140px / 510px auto repeat-y, #eaf3f8;
+}
+#main .project-showcase::before { display: none; }
+#main .project-showcase .project-card {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #adbecb;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+#main .project-showcase .project-card[data-lead=true] { background: #153349; border-bottom: 0; }
+#main .project-showcase .project-image { border-radius: 0; aspect-ratio: 8 / 5; background: #233a50; }
+#main .project-showcase .project-image img { height: 100%; width: 100%; object-fit: cover; }
+#main .project-showcase .project-image img.project-editorial-cover { object-position: center; }
+#main .project-showcase .project-card-copy { padding: clamp(14px, 2.3vw, 32px) 0 14px; }
+#main .project-showcase .project-card[data-lead=true] .project-card-copy { padding-inline: clamp(18px, 3vw, 42px); }
+#main .project-showcase .project-card-summary { margin: 9px 0 6px; max-width: 55ch; color: #354d62; font-size: clamp(13px, 1.15vw, 16px); }
+#main .project-showcase .project-card[data-lead=true] .project-card-summary { color: #e0ecf6; }
+#main .project-showcase .project-caption h3 { line-height: 1.2; }
+#main .project-showcase .flat-project-arrow { border-radius: 6px; }
+#main .project-showcase .project-links { margin-top: 4px; }
+#main .project-showcase .project-links a { text-underline-offset: 4px; }
+#main .project-showcase .project-links a:hover { text-decoration: underline; }
+
+.office-location {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(22px, 6vw, 80px);
+  margin-block: clamp(55px, 8vw, 116px);
+  padding-block: clamp(25px, 4vw, 55px);
+  border-top: 1px solid #abbfcd;
+}
+.office-location h2 { font-size: clamp(29px, 4vw, 54px); line-height: 1.13; }
+.office-location address { margin: 14px 0 20px; color: var(--slate); font-style: normal; }
+.office-location iframe { display: block; width: 100%; height: clamp(260px, 28vw, 375px); border: 1px solid #b3c6d4; background: #e7f2f8; }
+
+@media (min-width: 801px) {
+  #main .project-showcase .homepage-projects > .project-card:last-child:nth-child(even) { column-gap: clamp(25px, 5vw, 70px); }
+}
+@media (max-width: 767px) {
+  body #main::before { background-size: 300px auto; background-position: right -150px top 520px; }
+  #main .page-intro::before { background-size: 330px auto; background-position: right -132px top 24px; }
+  #main .project-showcase { background-size: 280px auto; background-position: left -150px top 90px; }
+  .office-location { grid-template-columns: minmax(0, 1fr); }
+}

@@ -30,7 +30,7 @@ test('reference pricing has category tabs, aligned cards, and keyboard-operable 
   await page.keyboard.press('ArrowRight')
   await expect(tabs.getByRole('tab', { name: 'Fotografi', exact: true })).toBeFocused()
   await expect(visibleCards).toHaveCount(2)
-  await expect(visibleCards.first()).toContainText('Mulai dari')
+  await expect(visibleCards.first()).toContainText('Sesuai budget Anda')
   await page.keyboard.press('End')
   await expect(visibleCards).toHaveCount(1)
   await expect(visibleCards).toContainText('Video Editing')

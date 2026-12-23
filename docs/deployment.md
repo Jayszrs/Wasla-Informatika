@@ -50,6 +50,8 @@ Rilis sebelumnya `dpl_2KvdJMGDipWxCqczTtHVoSyzsHio` memakai Payload dan menjadi 
 - `NEXT_PUBLIC_SITE_URL`: alamat HTTPS kanonis. Nilai aktif https://wasla.my.id sudah diterapkan pada deployment; canonical, sitemap dan robots telah diperiksa.
 - `BLOB_READ_WRITE_TOKEN`: hanya server. Unggahan baru menggunakan SDK `@vercel/blob`; decoder gambar memvalidasi dan menormalisasi WebP. Batas 4 MB di Vercel. File lama tetap dapat diunduh dari `/api/media/file/...`.
 - `TRUST_PROXY=true` pada Vercel. Jangan menyalin kredensial admin lokal ke produksi.
+- Halaman Artikel membaca RSS ANTARA dan MIT Technology Review. Cache feed diperbarui setiap 30 menit ketika halaman diakses.
+- Feed Karier memakai LinkedIn Community Management API. Simpan `WASLA_LINKEDIN_AUTHOR_URN` dan `WASLA_LINKEDIN_ACCESS_TOKEN` sebagai variabel server di Vercel. Token untuk akun pribadi memerlukan izin `r_member_social` dari LinkedIn. Feed membaca repost publik yang berkaitan dengan karier dan memperbarui cache setiap 15 menit ketika halaman diakses. Perbarui token sebelum kedaluwarsa. Jika feed tidak tersedia, daftar dari Studio dan tautan LinkedIn tetap bisa diakses.
 
 Database Neon `wasla-postgres` Free dan Blob `wasla-media` dipertahankan. Tidak ada seed pada build/startup. `npm run db:migrate` menyiapkan tabel Studio secara idempoten dan menginisialisasi baseline publik hanya pada instalasi baru. Akun pertama memerlukan email/password bootstrap di environment yang diabaikan Git. Instalasi aktif mempertahankan akun lama.
 

@@ -61,7 +61,7 @@ const topics: Topic[] = [
   },
 ]
 
-export function supportAnswer(question: string, locale: Locale, websitePrice: string | null, promoActive: boolean): Reply {
+export function supportAnswer(question: string, locale: Locale, promoActive: boolean): Reply {
   const en = locale === 'en'
   const query = question.normalize('NFKD').toLowerCase()
   if (/\b(promo|diskon|penawaran akhir tahun|potongan|discount|year.end offer)\b/.test(query)) {
@@ -75,9 +75,7 @@ export function supportAnswer(question: string, locale: Locale, websitePrice: st
     }
   }
   if (!durationQuestion.test(query) && !learningQuestion.test(query) && priceQuestion.test(query)) return {
-    text: websitePrice && !/\b(foto|fotografi|photography|video)\b/.test(query)
-      ? en ? `Published website packages start at ${websitePrice}. The final quote depends on the agreed scope and features.` : `Harga paket website yang tercantum mulai ${websitePrice}. Penawaran akhir mengikuti fitur dan lingkup yang disepakati.`
-      : en ? 'See the pricing page for available packages. The project quote depends on scope and features.' : 'Lihat halaman paket untuk pilihan yang tersedia. Harga project mengikuti fitur dan lingkup pengerjaan.',
+    text: en ? 'Share your budget and priorities. Wasla will suggest a package scope and prepare a quote tailored to your project.' : 'Sampaikan kisaran budget dan kebutuhan utama. Wasla akan menyesuaikan cakupan paket dan menyiapkan penawaran untuk project Anda.',
     link: { label: en ? 'Compare plans' : 'Bandingkan paket', href: '/paket-website' },
   }
   const topic = topics.find(({ match }) => match.test(query))

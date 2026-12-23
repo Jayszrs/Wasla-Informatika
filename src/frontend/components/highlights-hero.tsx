@@ -3,7 +3,7 @@ import { localizedPath, type Locale } from '@/shared/i18n'
 import { isYearEndPromoActive, yearEndPromo } from '@/shared/year-end-promo'
 import { careerReposts } from '@/shared/career-reposts'
 import { HeroCarousel } from './hero-carousel'
-import { HighlightArt, type HighlightSubject } from './highlight-art'
+import type { HighlightSubject } from './highlight-art'
 import { Arrow, Icon } from './icons'
 import styles from './highlights-hero.module.css'
 
@@ -36,10 +36,9 @@ export function HighlightsHero({ locale }: { locale: Locale }) {
   return <HeroCarousel chapters={subjects.map(subject => {
     const chapter = chapters[subject]
     const copy = chapter[locale]
-    const Heading = subject === 'welcome' ? 'h1' : 'h2'
     return { id: subject, label: copy.label, content: <div className={`wrap ${styles.chapter}`}>
       <div className={styles.chapterCopy}>
-        <Heading>{subject === 'welcome' ? <>{locale === 'en' ? 'Welcome to ' : 'Selamat datang di '}<span>Wasla Informatika</span></> : copy.title}</Heading><p>{copy.text}</p>
+        <h2>{subject === 'welcome' ? <>{locale === 'en' ? 'Welcome to ' : 'Selamat datang di '}<span>Wasla Informatika</span></> : copy.title}</h2><p>{copy.text}</p>
         {subject === 'career' && <ul className={styles.opportunities} aria-label={locale === 'en' ? 'Shared opportunities' : 'Info yang dibagikan'}>
           {careerReposts.slice(0, 2).map(item => <li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer"><Icon name="case" size={16}/><span>{item.title} · {item.company}</span><Arrow diagonal/></a></li>)}
         </ul>}
@@ -49,7 +48,6 @@ export function HighlightsHero({ locale }: { locale: Locale }) {
           {subject === 'welcome' && <Link className="feature-action feature-action-quiet" href="#featured-works">{locale === 'en' ? 'See our work' : 'Lihat karya kami'}<Arrow diagonal/></Link>}
         </div>
       </div>
-      {subject !== 'welcome' && <HighlightArt subject={subject} className={styles.scene} sizes="(max-width: 480px) calc(100vw - 34px), (max-width: 730px) 465px, (max-width: 1600px) 51vw, 800px"/>}
     </div> }
   })}/>
 }

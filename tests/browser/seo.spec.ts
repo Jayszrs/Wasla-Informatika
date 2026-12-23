@@ -67,6 +67,10 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
     expect(xml).toContain(`/en${path}</loc>`)
   }
   expect(xml).not.toMatch(/\/admin|\/preview/)
+  expect(xml).toContain('hreflang="x-default"')
+  const alias = await request.get('/site.map', { maxRedirects: 0 })
+  expect(alias.status()).toBe(301)
+  expect(alias.headers().location).toBe('/sitemap.xml')
   const robots = await request.get('/robots.txt')
   expect(robots.status()).toBe(200)
   expect(await robots.text()).toContain('Allow: /')
@@ -116,7 +120,7 @@ test('Bekasi landing page exposes local examples and metadata in rendered HTML',
       const pricing = page.locator('main section').filter({
         has: page.getByRole('heading', { name: prefix ? 'Website development pricing' : 'Harga pembuatan website', exact: true }),
       })
-      await expect(pricing.locator('dd').first()).toContainText('Rp')
+      await expect(pricing.locator('dd').first()).toHaveText(prefix ? 'Tailored to your budget' : 'Sesuai budget Anda')
       await expect(pricing.locator(`a[href="${prefix}/paket-website"]`)).toBeVisible()
       const graphs = await page.locator('script[type="application/ld+json"]').allTextContents()
       const service = graphs.flatMap(text => JSON.parse(text)['@graph'] || []).find(node => node['@type'] === 'Service')

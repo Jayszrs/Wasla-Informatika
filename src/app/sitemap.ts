@@ -11,19 +11,21 @@ const servicePageDates: Record<string, string> = {
   'custom-software': '2026-11-15',
 }
 const pageDates: Record<string, string> = {
-  '': '2026-12-19',
-  '/tentang-kami': '2026-12-19',
-  '/e-learning': '2026-12-19',
-  '/karier': '2026-12-19',
-  '/portofolio': '2026-12-19',
+  '/': '2026-12-23',
+  '/tentang-kami': '2026-12-23',
+  '/e-learning': '2026-12-23',
+  '/karier': '2026-12-23',
+  '/portofolio': '2026-12-23',
+  '/insights': '2026-12-23',
+  '/kontak': '2026-12-23',
   '/cara-membuat-website': seoContentUpdatedAt,
-  '/paket-website': '2026-12-19',
+  '/paket-website': '2026-12-23',
   [bekasiWebsiteSEO.path]: bekasiWebsiteSEO.updatedAt,
 }
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, projects, posts, team] = await Promise.all([getServices(), getProjects(), getPosts(), getTeam()])
   const base = siteURL()
-  const pages = [ ...['', '/tentang-kami', '/paket-website', '/portofolio', '/insights', '/e-learning', '/karier', '/cara-membuat-website', '/kontak', '/privasi', bekasiWebsiteSEO.path].map(p => ({ url: `${base}${p}`, lastModified: pageDates[p] })),
+  const pages = [ ...['/', '/tentang-kami', '/paket-website', '/portofolio', '/insights', '/e-learning', '/karier', '/cara-membuat-website', '/kontak', '/privasi', bekasiWebsiteSEO.path].map(p => ({ url: `${base}${p}`, lastModified: pageDates[p] })),
     ...team.docs.map(member => ({ url: base + teamPath(member), lastModified: member.updatedAt })),
     ...services.docs.map(s => {
       const pageDate = servicePageDates[s.slug]
@@ -37,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
   return pages.flatMap(page => {
     const path = new URL(page.url).pathname
-    const languages = { 'id-ID': `${base}${localizedPath(path, 'id')}`, 'en-US': `${base}${localizedPath(path, 'en')}` }
+    const languages = { 'id-ID': `${base}${localizedPath(path, 'id')}`, 'en-US': `${base}${localizedPath(path, 'en')}`, 'x-default': `${base}${localizedPath(path, 'id')}` }
     return [{ ...page, alternates: { languages } }, { ...page, url: languages['en-US'], alternates: { languages } }]
   })
 }

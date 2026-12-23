@@ -1,10 +1,10 @@
 import { ServerTranslation } from '@/frontend/components/server-translation'
-import { websitePackages, formatRupiah } from '@/shared/website-packages'
+import { websitePackages } from '@/shared/website-packages'
 import { getServices, getSettings, getTeam } from '@/backend/cms'
 import { PageIntro } from '@/frontend/components/ui'
 import { ContactForm } from '@/frontend/components/contact-form'
 import { ContactCards } from '@/frontend/components/contact-cards'
-import { teamContacts } from '@/shared/contacts'
+import { teamContacts, waslaOffice, waslaOfficeMap } from '@/shared/contacts'
 import { Arrow } from '@/frontend/components/icons'
 import { DivisionStructure } from '@/frontend/components/division-structure'
 import { localizedPageMeta } from '@/frontend/lib/seo'
@@ -20,13 +20,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   const campaign = params.promo === yearEndPromo.slug && isYearEndPromoActive()
   const plan = (settings.websitePackages ?? websitePackages).find(item => item.slug === params.paket)
   const planMessage = !plan ? '' : locale === 'en'
-    ? `I am interested in the ${translate(plan.name, locale)} package (${plan.startingPrice ? 'from ' : ''}${formatRupiah(plan.price)}${plan.priceUnit ? ` ${translate(plan.priceUnit, locale)}` : ''}; ${translate(plan.cms, locale)}). I would like to discuss my requirements and the project details.`
-    : `Saya tertarik dengan paket ${plan.name} (${plan.startingPrice ? 'mulai dari ' : ''}${formatRupiah(plan.price)}${plan.priceUnit ? ` ${plan.priceUnit}` : ''}; ${plan.cms}). Saya ingin membahas kebutuhan dan rincian pengerjaannya.`
+    ? `I am interested in the ${translate(plan.name, locale)} package. My project requirements and estimated budget are:`
+    : `Saya tertarik dengan paket ${plan.name}. Berikut kebutuhan project dan kisaran anggaran saya:`
   const packageMessage = campaign
     ? locale === 'en' ? 'I’m interested in the year-end website offer. My website requirements and estimated budget are:' : 'Saya tertarik dengan promo website akhir tahun. Berikut kebutuhan website dan kisaran anggaran saya:'
     : planMessage
   return <ServerTranslation>{<>
     <PageIntro icon="mail" title="Mari terhubung." copy="Rekan diskusi untuk setiap kebutuhan digital Anda."/>
+    <section className="wrap office-location" aria-labelledby="office-title">
+      <div>
+        <h2 id="office-title">{waslaOffice.name}</h2>
+        <address>{waslaOffice.streetAddress}<br/>{waslaOffice.addressLocality}, {waslaOffice.addressRegion}</address>
+        <a className="text-link" href={waslaOfficeMap.search} target="_blank" rel="noopener noreferrer">{locale === 'en' ? 'Open in Google Maps' : 'Buka di Google Maps'}<Arrow diagonal/></a>
+      </div>
+      <iframe src={waslaOfficeMap.embed} title={`Google Maps · ${waslaOffice.name}`} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade"/>
+    </section>
     <section className="wrap contact-directory" id="tim-kontak"><div className="contact-heading"><h2>Kontak WhatsApp Wasla.</h2><p>Pilih Jaelani untuk konsultasi teknis atau Pak Amat untuk membahas project dan anggaran.</p></div><ContactCards contacts={contacts}/></section>
     <div className="wrap contact-team"><DivisionStructure contacts={contacts} members={team.docs}/></div>
     <section className="wrap contact-section" id="konsultasi-form"><aside className="contact-note"><h2>Mulai dari cerita Anda.</h2>{campaign && <p className="contact-promo"><strong>Promo website akhir tahun</strong><br/>Penawaran disesuaikan dengan kebutuhan dan anggaran Anda.</p>}<p>Belum memiliki brief lengkap? Ceritakan kebutuhan Anda, pilih kontak, lalu lanjutkan percakapan melalui WhatsApp setelah ringkasan tersimpan.</p>{settings.email && <a href={`mailto:${settings.email}`}>{settings.email}<Arrow diagonal/></a>}{settings.address && <p>{settings.address}</p>}<p>Lingkup, jadwal, dan biaya dibahas bersama setelah kebutuhan project dipahami.</p></aside><ContactForm services={services.docs.map(service => service.title)} initialService={campaign ? yearEndPromo.service : plan?.service || params.layanan} initialMessage={packageMessage} contacts={contacts}/></section>

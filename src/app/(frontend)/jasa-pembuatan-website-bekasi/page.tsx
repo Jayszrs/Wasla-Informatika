@@ -6,7 +6,7 @@ import { ButtonLink, PageIntro } from '@/frontend/components/ui'
 import { getLocale } from '@/frontend/lib/locale'
 import { bekasiWebsiteProjects, bekasiWebsiteSEO, localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { localizedPath, translate } from '@/shared/i18n'
-import { formatRupiah, websitePackages } from '@/shared/website-packages'
+import { websitePackages } from '@/shared/website-packages'
 import styles from './bekasi.module.css'
 
 const { title, description, path } = bekasiWebsiteSEO
@@ -51,7 +51,7 @@ export default async function Page() {
         <div>
           <dl className={styles.prices}>{plans.map(plan => <div key={plan.slug}>
             <dt>{plan.name}<span>{plan.cms}</span></dt>
-            <dd>{plan.startingPrice && <span>Mulai dari</span>}<strong>{formatRupiah(plan.price)}</strong>{plan.priceUnit && <span>{plan.priceUnit}</span>}</dd>
+            <dd><strong>Sesuai budget Anda</strong></dd>
           </div>)}</dl>
           <Link className={styles.packagesLink} href="/paket-website">Lihat rincian paket website</Link>
         </div>

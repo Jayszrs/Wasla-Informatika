@@ -1,10 +1,7 @@
-.profile { padding-block: clamp(108px, 11vw, 170px) clamp(65px, 9vw, 130px); }
+.profile { padding-bottom: clamp(65px, 9vw, 130px); }
 .back, .header p, .section h2, .contact a, .entries a { display: flex; align-items: center; gap: .65rem; }
 .back { width: fit-content; min-height: 44px; color: var(--action); font-weight: 600; }
-.profile > .back svg { transform: rotate(180deg); }
-.header { margin-block: 22px 38px; }
-.header h1 { font-size: clamp(33px, 5.4vw, 79px); line-height: 1.1; }
-.header p { color: var(--slate); margin: 14px 0 0; }
+.back svg { transform: rotate(180deg); }
 .layout { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: clamp(24px, 7vw, 104px); align-items: start; }
 .portrait { background: #e8f0f8; border-radius: 16px; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; margin-bottom: 14px; }
 .portrait img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }

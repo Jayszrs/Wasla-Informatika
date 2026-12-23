@@ -17,9 +17,8 @@ const suggestions = [
   { id: 'Lihat contoh project', en: 'Show me your portfolio' },
 ]
 
-export function SupportWidget({ contacts, websitePrice, promoActive }: {
+export function SupportWidget({ contacts, promoActive }: {
   contacts: Pick<ContactPerson, 'id' | 'name' | 'href'>[]
-  websitePrice: string | null
   promoActive: boolean
 }) {
   const locale = useLocale()
@@ -43,7 +42,7 @@ export function SupportWidget({ contacts, websitePrice, promoActive }: {
   function ask(value: string) {
     const question = value.trim().slice(0, 280)
     if (!question) return
-    const turn = { id: ++serial.current, question, reply: supportAnswer(question, locale, websitePrice, promoActive) }
+    const turn = { id: ++serial.current, question, reply: supportAnswer(question, locale, promoActive) }
     setTurns(history => [...history.slice(-11), turn])
   }
 

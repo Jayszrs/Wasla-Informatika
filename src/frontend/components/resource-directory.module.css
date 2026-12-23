@@ -23,6 +23,15 @@
 .empty { display: flex; align-items: center; gap: 15px; margin-top: 22px; padding: 20px; border-radius: 16px; background: #ecf4fd; }
 .empty svg { flex: none; }
 .heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 225px); gap: 20px; align-items: center; }
+.reposts { padding-block: 25px clamp(28px, 5vw, 62px); border-bottom: 1px solid #afc3d3; }
+.reposts h2 { font-size: clamp(27px, 4vw, 43px); line-height: 1.15; letter-spacing: -.04em; }
+.repost { border-radius: 12px; box-shadow: none; }
+.repostImage { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 8px; background: #edf4fa; }
+.repostImage img { object-fit: contain; }
+.repost .meta svg { width: 16px; height: 16px; }
+.repost .commentary { white-space: pre-line; overflow-wrap: anywhere; }
+.repost details { width: 100%; }
+.repost summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: #125a9a; font-weight: 600; }
 @media (max-width: 700px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero .art { width: min(100%, 350px); justify-self: center; }

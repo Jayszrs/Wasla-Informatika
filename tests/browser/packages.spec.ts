@@ -6,7 +6,7 @@ test('six approved packages form three columns and reach the correct consultatio
   await page.goto('/paket-website')
   const cards = page.locator('.package-card')
   await expect(cards).toHaveCount(6)
-  await expect(cards.locator('strong')).toHaveText([/Rp\s*5\.000\.000/, /Rp\s*8\.000\.000/, /Rp\s*10\.000\.000/, /Rp\s*750\.000/, /Rp\s*2\.000\.000/, /Rp\s*350\.000/])
+  await expect(cards.locator('strong')).toHaveText(Array(6).fill('Sesuai budget Anda'))
   const positions = await cards.filter({ visible: true }).evaluateAll(elements => elements.map(element => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y } }))
   expect(Math.abs(positions[0].y - positions[1].y)).toBeLessThan(2)
   expect(Math.abs(positions[1].y - positions[2].y)).toBeLessThan(2)
@@ -19,6 +19,7 @@ test('six approved packages form three columns and reach the correct consultatio
     await page.getByRole('link', { name: `Konsultasi paket ${name}`, exact: true }).click()
     await expect(page.locator('#service')).toHaveValue(service)
     await expect(page.locator('#message')).toHaveValue(new RegExp(name.replace(/[+]/g, '\\+')))
+    await expect(page.locator('#message')).toHaveValue(/kisaran anggaran/)
     await page.goto('/paket-website')
   }
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('none')
@@ -37,7 +38,7 @@ test('six approved packages form three columns and reach the correct consultatio
   await expect(page.getByRole('navigation', { name: 'Layanan footer' }).getByRole('link', { name: 'Fotografi Wedding & Wisuda' })).toHaveAttribute('href', '/layanan/photography')
 })
 
-test('CMS package prices and scope invalidate public cached cards immediately', async ({ page, context }) => {
+test('CMS scope updates public cards while internal prices stay private', async ({ page, context }) => {
   const base = process.env.TEST_BASE_URL || 'http://localhost:3000'
   await context.setExtraHTTPHeaders({ Origin: process.env.TEST_ORIGIN || base })
   const login = await page.request.post('/api/users/login', { data: { email: process.env.BOOTSTRAP_ADMIN_EMAIL, password: process.env.BOOTSTRAP_ADMIN_PASSWORD } })
@@ -45,18 +46,19 @@ test('CMS package prices and scope invalidate public cached cards immediately', 
   const current = await (await page.request.get('/api/globals/site-settings')).json()
   const original = current.websitePackages
   await page.goto('/paket-website')
-  await expect(page.locator('.package-card strong').first()).toContainText('5.000.000')
+  await expect(page.locator('.package-card strong').first()).toHaveText('Sesuai budget Anda')
   const modified = original.map((plan: { slug: string; price: number }) => plan.slug === 'landing-page' ? { ...plan, price: 5050000, features: [{ item: 'Rincian uji cakupan CMS' }] } : plan)
   try {
     const save = await page.request.patch('/api/globals/site-settings', { data: { websitePackages: modified, revision: current.revision } })
     expect(save.status()).toBe(200)
     await page.goto('/paket-website')
-    await expect(page.locator('.package-card strong').first()).toHaveText(/Rp\s*5\.050\.000/)
+    await expect(page.locator('.package-card strong').first()).toHaveText('Sesuai budget Anda')
+    await expect(page.locator('.package-card').first()).not.toContainText('5.050.000')
     await expect(page.locator('.package-card').first()).toContainText('Rincian uji cakupan CMS')
   } finally {
     const latest = await (await page.request.get('/api/globals/site-settings')).json()
     expect((await page.request.patch('/api/globals/site-settings', { data: { websitePackages: original, revision: latest.revision } })).status()).toBe(200)
     await page.goto('/paket-website')
-    await expect(page.locator('.package-card strong').first()).toContainText('5.000.000')
+    await expect(page.locator('.package-card strong').first()).toHaveText('Sesuai budget Anda')
   }
 })

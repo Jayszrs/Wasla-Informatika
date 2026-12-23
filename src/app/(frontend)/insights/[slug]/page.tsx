@@ -58,12 +58,14 @@ export default async function Page({ params }: Props) {
         { '@type': 'ListItem', position: 3, name: heading, item: canonical },
       ] },
     ] }}/>
-    <div className="wrap">
-      <header className="article-header">
+    <div className="page-intro editorial-intro">
+      <header className="wrap article-header">
         <TextLink href="/insights">Kembali ke insights</TextLink>
         <p className="heading-icon"><Icon name="article" size={18}/>{p.category} · {new Date(p.publishedAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })} · {person || 'Wasla Informatika'}</p>
         <h1>{p.title}</h1>
       </header>
+    </div>
+    <div className="wrap">
       <article className="article-content">
         {p.image && <div className="detail-visual project-detail-cover"><MediaImage media={p.image}/></div>}
         <p className="prose">{p.excerpt}</p>

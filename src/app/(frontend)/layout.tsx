@@ -13,19 +13,19 @@ import { getLocale } from '@/frontend/lib/locale'
 import { LocaleProvider, Translation } from '@/frontend/components/locale-provider'
 import { IntroductionFilm } from '@/frontend/components/brand-films'
 import { SupportWidget } from '@/frontend/components/support-widget'
-import { teamContacts } from '@/shared/contacts'
-import { websitePackages, formatRupiah } from '@/shared/website-packages'
+import { teamContacts, waslaOffice, waslaOfficeMap } from '@/shared/contacts'
 import { isYearEndPromoActive } from '@/shared/year-end-promo'
-import { localizedPath, translate } from '@/shared/i18n'
+import { localizedPath, translate, withoutLocale } from '@/shared/i18n'
 import './globals.css'
 import './refresh.css'
+import './public-surfaces.css'
 
 const poppins = localFont({ src: [
-  { path: '../../../public/fonts/Poppins-Light.ttf', weight: '300', style: 'normal' },
-  { path: '../../../public/fonts/Poppins-Regular.ttf', weight: '400', style: 'normal' },
-  { path: '../../../public/fonts/Poppins-Medium.ttf', weight: '500', style: 'normal' },
-  { path: '../../../public/fonts/Poppins-SemiBold.ttf', weight: '600', style: 'normal' },
-  { path: '../../../public/fonts/Poppins-Bold.ttf', weight: '700', style: 'normal' },
+  { path: '../../../public/fonts/Poppins-Light.woff2', weight: '300', style: 'normal' },
+  { path: '../../../public/fonts/Poppins-Regular.woff2', weight: '400', style: 'normal' },
+  { path: '../../../public/fonts/Poppins-Medium.woff2', weight: '500', style: 'normal' },
+  { path: '../../../public/fonts/Poppins-SemiBold.woff2', weight: '600', style: 'normal' },
+  { path: '../../../public/fonts/Poppins-Bold.woff2', weight: '700', style: 'normal' },
 ], variable: '--font-poppins', display: 'swap' })
 export const dynamic = 'force-dynamic'
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: 'website', locale: locale === 'en' ? 'en_US' : 'id_ID', siteName: 'Wasla Informatika', images: ['/opengraph-image'] },
     twitter: { card: 'summary_large_image' }, robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
     icons: {
-      icon: [{ url: '/favicon.ico', type: 'image/x-icon', sizes: '48x48' }, { url: '/images/brand/favicon-orbit.png', type: 'image/png', sizes: '128x128' }, { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }],
+      icon: [{ url: '/favicon.ico', type: 'image/x-icon', sizes: '48x48' }, { url: '/images/brand/favicon-orbit.png', type: 'image/png', sizes: '96x96' }, { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }],
       apple: [{ url: '/apple-touch-icon.png', type: 'image/png', sizes: '180x180' }],
     },
   }
@@ -49,9 +49,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const [settings, nav, requestHeaders, team] = await Promise.all([getSettings(), getNavigation(), headers(), getTeam()])
   const socials = settings.socials?.filter(s => validPublicLink(s.url)) ?? []
   const contacts = teamContacts(team.docs).map(({ id, name, href }) => ({ id, name, href }))
-  const websitePrices = (settings.websitePackages ?? websitePackages)
-    .filter(plan => /Website Development|Web Application/i.test(plan.service) && plan.price > 0)
-    .map(plan => plan.price)
+  const section = withoutLocale(requestHeaders.get('x-wasla-pathname') || '/').split('/')[1] || 'home'
   const en = locale === 'en'
   const path = (href: string) => localizedPath(href, locale)
   return <html lang={locale} className={poppins.variable} id="top" data-scroll-behavior="smooth"><body><LocaleProvider locale={locale}>
@@ -59,15 +57,18 @@ export default async function Layout({ children }: { children: React.ReactNode }
       { '@type': 'Organization', '@id': `${siteURL()}/#organization`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, description: translate(homeSEO.description, locale), foundingDate: '2026-08',
         logo: { '@type': 'ImageObject', '@id': `${siteURL()}/#logo`, url: `${siteURL()}/icons/icon-512.png`, contentUrl: `${siteURL()}/icons/icon-512.png`, width: 512, height: 512, caption: 'Wasla Informatika' },
         areaServed: serviceAreas.map(name => ({ '@type': 'City', name })),
+        location: { '@id': `${siteURL()}/kontak#office` },
         ...(settings.email ? { email: settings.email } : {}),
         ...(settings.socials?.length ? { sameAs: settings.socials.filter(s => validPublicLink(s.url) && s.url.startsWith('https://')).map(s => s.url) } : {}),
       },
       { '@type': 'WebSite', '@id': `${siteURL()}/#website`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, inLanguage: ['id-ID', 'en-US'], publisher: { '@id': `${siteURL()}/#organization` } },
+      { '@type': 'Place', '@id': `${siteURL()}/kontak#office`, name: waslaOffice.name, hasMap: waslaOfficeMap.search,
+        address: { '@type': 'PostalAddress', streetAddress: waslaOffice.streetAddress, addressLocality: waslaOffice.addressLocality, addressRegion: waslaOffice.addressRegion, addressCountry: waslaOffice.addressCountry } },
     ] }}/>
     <Translation><a className="skip-link" href="#main">Langsung ke konten</a></Translation>
     <NavigationBar navigation={nav} country={requestHeaders.get('x-vercel-ip-country')}/>
     <IntroductionFilm/>
-    <main id="main">{children}</main>
+    <main id="main" data-section={section}>{children}</main>
     <footer className="site-footer compact-footer">
       <div className="footer-art" aria-hidden="true">
         <Image src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/>
@@ -99,7 +100,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <div className="footer-bottom"><span>&copy; {new Date().getFullYear()} Wasla Informatika</span><div><Link href={path('/privasi')}>{en ? 'Privacy' : 'Privasi'}</Link><a href="#top">{en ? 'Back to top' : 'Kembali ke atas'}</a></div></div>
       </div>
     </footer>
-    <SupportWidget contacts={contacts} websitePrice={websitePrices.length ? formatRupiah(Math.min(...websitePrices)) : null} promoActive={isYearEndPromoActive()}/>
+    <SupportWidget contacts={contacts} promoActive={isYearEndPromoActive()}/>
     {process.env.VERCEL === '1' && <SiteMeasurements/>}
   </LocaleProvider></body></html>
 }

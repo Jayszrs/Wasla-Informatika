@@ -50,15 +50,18 @@ export default async function Page(props: Props) {
   const photo = teamPortrait(member)
   const profileURL = siteURL() + localizedPath(teamPath(member), locale)
 
-  return <ServerTranslation><div className={'wrap ' + styles.profile}>
+  return <ServerTranslation><>
     <StructuredData data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', url: profileURL,
       mainEntity: { '@type': 'Person', name: person.name, jobTitle: translate(person.role, locale), description: translate(member.biography, locale),
         url: profileURL, worksFor: { '@id': `${siteURL()}/#organization` },
         ...(photo?.url ? { image: new URL(mediaSource(photo.url), siteURL()).href } : {}),
       },
     }}/>
-    <Link className={styles.back} href="/tentang-kami#tim-wasla"><Arrow/>Kembali ke tim</Link>
-    <header className={styles.header}><h1>{person.name}</h1><p><Icon name="case"/>{person.role}</p></header>
+    <section className="page-intro editorial-intro"><header className="wrap article-header">
+      <Link className={styles.back} href="/tentang-kami#tim-wasla"><Arrow/>Kembali ke tim</Link>
+      <h1>{person.name}</h1><p className="heading-icon"><Icon name="case"/>{person.role}</p>
+    </header></section>
+    <div className={'wrap ' + styles.profile}>
     <div className={styles.layout}>
       <aside className={styles.contact}>
         <div className={styles.portrait}>{photo?.url ? <MediaImage media={photo} sizes="(max-width: 700px) 80vw, 32vw" priority/> : <Icon name="person" size={90}/>}</div>
@@ -95,5 +98,5 @@ export default async function Page(props: Props) {
         {hasService && <Link className={styles.back} href={'/layanan/' + networkSecuritySlug}><Icon name="shield"/>Lihat layanan Network & Cyber Security<Arrow diagonal/></Link>}
       </div>
     </div>
-  </div></ServerTranslation>
+  </div></></ServerTranslation>
 }
