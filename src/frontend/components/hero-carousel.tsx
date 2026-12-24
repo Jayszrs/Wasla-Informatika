@@ -24,7 +24,7 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
   const carousel = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const finger = useRef<{ x: number; y: number } | null>(null)
-  const labels = ['Video', ...chapters.map(item => item.label)]
+  const labels = [en ? 'Intro' : 'Pembuka', ...chapters.map(item => item.label)]
   const name = slide === 0 ? 'film' : chapters[slide - 1].id
   const step = (direction: number) => setSlide(index => (index + direction + labels.length) % labels.length)
 

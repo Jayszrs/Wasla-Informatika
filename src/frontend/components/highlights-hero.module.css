@@ -17,17 +17,16 @@
 .panel::after { background: linear-gradient(90deg, #111618c9, #1116189e 32%, #11161835 48%, transparent 64%), linear-gradient(180deg, #111618b0, transparent 20%, transparent 74%, #1116189e); }
 .chapter { width: 100%; max-width: 1410px; padding: 110px clamp(68px, 8vw, 130px) 105px; }
 .chapterCopy { max-width: 570px; }
-.chapterCopy h2 { max-width: 15ch; color: #fff; font-size: clamp(38px, 5.1vw, 74px); font-weight: 760; line-height: 1.06; letter-spacing: -.039em; text-wrap: balance; }
+.chapterCopy h2 { max-width: 15ch; color: #fff; font-size: clamp(38px, 5.1vw, 74px); font-weight: 690; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
 .chapterCopy h2 span { color: #ffc36d; }
 .chapterCopy p { max-width: 47ch; margin: 17px 0 24px; color: #f3f2ef; font-size: clamp(14px, 1.28vw, 18px); line-height: 1.7; }
-.actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.watchLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 8px; color: #f7f5ed; font-size: 13px; font-weight: 600; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.actions :global(.feature-action) { justify-content: center; padding-inline: 18px; font-size: 14px; font-weight: 650; }
+.watchLink { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 5px; color: #f7f5ed; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .watchLink:hover { color: #ffc36d; }
-.watchLink svg { width: 15px; }
 .opportunities { display: grid; margin: -7px 0 18px; padding: 0; list-style: none; }
 .opportunities a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; color: #f6f9ff; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
 .opportunities a:hover { color: #ffcb7e; }
-.opportunities svg { flex: none; width: 16px; }
 .controls { position: absolute; z-index: 4; inset: 0; display: grid; justify-items: center; align-items: end; padding: 0 8px 18px; pointer-events: none; }
 .controls button { min-height: 44px; pointer-events: auto; }
 .sound { position: absolute; bottom: 22px; left: max(18px, calc((100% - 1140px) / 2)); display: grid; place-items: center; width: 44px; padding: 0; border-radius: 50%; color: #fff; }
@@ -69,8 +68,8 @@
   .previous { grid-column: 1; }
   .next { grid-column: 2; }
   .sound { grid-column: 4; }
-  .pager { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); width: 100%; padding: 2px; }
-  .pager button { padding-inline: 1px; font-size: clamp(10px, 2.8vw, 12px); white-space: nowrap; }
+  .pager { grid-column: 1 / -1; grid-row: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; padding: 2px; }
+  .pager button { padding-inline: 1px; font-size: clamp(10px, 2.8vw, 12px); line-height: 1.2; }
 }
 @media (max-width: 730px) and (orientation: portrait) {
   .carousel { --visual-height: clamp(285px, 89vw, 470px); background: #101517; }

@@ -4,7 +4,8 @@ const nextConfig = {
   turbopack: { root: process.cwd() },
   experimental: { cpus: 2, webpackMemoryOptimizations: true },
   poweredByHeader: false,
-  images: { qualities: [75, 90], remotePatterns: [
+  // Bundled and CMS images are already compressed. Serve them directly.
+  images: { unoptimized: true, qualities: [75, 90], remotePatterns: [
     { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
     { protocol: 'https', hostname: 'img.antaranews.com', pathname: '/cache/**' },
     { protocol: 'https', hostname: 'wp.technologyreview.com', pathname: '/wp-content/uploads/**' },
