@@ -20,6 +20,7 @@ const nextConfig = {
       // Search Console's Change of Address validation checks for 301 redirects on public pages.
       { source: '/:path*', has: legacyHost, destination: 'https://wasla.my.id/:path*', statusCode: 301 },
       { source: '/site.map', destination: '/sitemap.xml', statusCode: 301 },
+      { source: '/videos/hero-:version(onstage|motion-hd)-:asset([a-z-]+).mp4', destination: '/videos/hero-motion-score-:asset.mp4', permanent: true },
       { source: '/videos/hero-onstage-:asset', destination: '/videos/hero-motion-hd-:asset', permanent: true },
       { source: '/layanan', destination: '/tentang-kami#layanan', permanent: true },
       { source: '/en/layanan', destination: '/en/tentang-kami#layanan', permanent: true },

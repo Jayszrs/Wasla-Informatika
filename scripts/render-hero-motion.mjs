@@ -1,5 +1,4 @@
 import fs from 'node:fs/promises'
-import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import sharp from 'sharp'
@@ -8,7 +7,12 @@ import { chromium } from '@playwright/test'
 const fps = 24
 const seconds = 60
 const ffmpeg = process.env.WASLA_FFMPEG || 'ffmpeg'
-const soundDir = process.env.WASLA_HERO_SOUND_DIR || '.local/hero-sound'
+const openingFilm = 'public/videos/wasla-introduction.mp4'
+const soundtrack = [
+  '[1:a]asetpts=N/SR/TB,asplit=3[first][second][third]',
+  '[first][second]acrossfade=d=0.6[twice]',
+  `[twice][third]acrossfade=d=0.6,atrim=duration=${seconds},afade=t=out:st=${seconds - 0.8}:d=0.8[audio]`,
+].join(';')
 const photos = '/images/hero-photos/'
 const projects = '/images/projects/showcase/'
 const mark = '/images/brand/wasla-orbit.webp'
@@ -390,16 +394,16 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
 
 try {
   for (const name of selected) {
-    const wav = path.resolve(soundDir, name+'.wav')
-    await fs.access(wav)
     for (const mobile of formats) {
-      const stem = 'public/videos/hero-motion-hd-'+name+(mobile?'-mobile':'')
+      const variant = name + (mobile ? '-mobile' : '')
+      const output = 'public/videos/hero-motion-score-' + variant + '.mp4'
+      const posterPath = 'public/videos/hero-motion-hd-' + variant + '.webp'
       const render = { film: films[name], mobile, fps, mark, talent: portraitPath(name) }
       const encode = spawn(ffmpeg, [
-        '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-i',wav,
-        '-map','0:v:0','-map','1:a:0','-af','loudnorm=I=-20:TP=-2:LRA=8,afade=t=in:d=0.25,afade=t=out:st=59.1:d=0.9','-c:a','aac','-ar','48000','-b:a','96k',
+        '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-i',openingFilm,
+        '-filter_complex',soundtrack,'-map','0:v:0','-map','[audio]','-c:a','aac','-ar','48000','-b:a','144k',
         '-c:v','libx264','-preset','veryfast','-threads','3','-crf',mobile?'22':'21','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
-        '-t',String(seconds),stem+'.mp4',
+        '-t',String(seconds),output,
       ], {stdio:['pipe','inherit','inherit']})
       const done = once(encode,'exit')
       for(let i=0;i<seconds*fps;i+=12) {
@@ -409,10 +413,10 @@ try {
         }
       }
       encode.stdin.end()
-      if ((await done)[0]!==0) throw Error('Encoding failed: '+stem)
+      if ((await done)[0]!==0) throw Error('Encoding failed: '+output)
       const [poster]=await page.evaluate(framesFor,{...render,start:62,count:1})
-      await sharp(Buffer.from(poster,'base64')).resize({width:mobile?720:1440}).webp({quality:82}).toFile(stem+'.webp')
-      console.log(stem)
+      await sharp(Buffer.from(poster,'base64')).resize({width:mobile?720:1440}).webp({quality:82}).toFile(posterPath)
+      console.log(output)
     }
   }
 } finally {
