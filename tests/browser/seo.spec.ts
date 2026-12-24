@@ -154,11 +154,10 @@ test('homepage brand and service remain clear on mobile, desktop, and English pa
   for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    await dismissIntroduction(page)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     const logo = page.locator('.brand img')
     await expect(logo).toBeVisible()
-    await expect(logo).toHaveAttribute('alt', 'Logo Wasla Informatika')
+    await expect(page.locator('.brand')).toHaveAccessibleName('Wasla Informatika, beranda')
     expect(await logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
     await expect(logo).toHaveCSS('filter', 'none')
     await page.screenshot({ path: `.local/seo-review/home-brand-${width}.png` })
@@ -167,9 +166,8 @@ test('homepage brand and service remain clear on mobile, desktop, and English pa
     await expect(logo).toHaveCSS('filter', 'none')
   }
   await page.goto('/en')
-  await dismissIntroduction(page)
-  await expect(page).toHaveTitle('Wasla Informatika | Website & Software Development')
-  await expect(page.locator('h1')).toHaveText('Website & Software Development')
+  await expect(page).toHaveTitle('Wasla Informatika | Web Development & IT Education')
+  await expect(page.locator('h1')).toHaveText('Wasla Informatika · Web development and IT education')
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
   expect(new URL(canonical!).pathname).toBe('/en')
   const origin = new URL(canonical!).origin
