@@ -88,6 +88,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <h2>{en ? 'Digital services' : 'Layanan digital'}</h2>
             <Link href={path('/jasa-pembuatan-website-bekasi')}>{en ? 'Web development in Bekasi' : 'Jasa pembuatan website Bekasi'}</Link>
             <Link href={path('/layanan/website-development')}>{en ? 'Web development in Greater Jakarta' : 'Jasa pembuatan website Jabodetabek'}</Link>
+            <Link href={path('/layanan/custom-software')}>{en ? 'Custom software development' : 'Jasa pembuatan sistem dan software'}</Link>
             <Link href={path('/paket-website')}>{en ? 'Website packages' : 'Paket website'}</Link>
             <Link href={path('/portofolio')}>{en ? 'Project gallery' : 'Galeri project'}</Link>
           </nav>

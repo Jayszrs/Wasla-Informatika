@@ -7,7 +7,8 @@ import { getLocale } from '@/frontend/lib/locale'
 import { bekasiWebsiteProjects, bekasiWebsiteSEO, localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { localizedPath, translate } from '@/shared/i18n'
 import { websitePackages } from '@/shared/website-packages'
-import styles from './bekasi.module.css'
+import { localServicePages } from '@/frontend/lib/local-service-pages'
+import styles from '@/frontend/components/service-landing.module.css'
 
 const { title, description, path } = bekasiWebsiteSEO
 
@@ -71,6 +72,7 @@ export default async function Page() {
           <ul>
             {!plans.length && <li><Link href="/paket-website">Lihat paket dan harga pembuatan website</Link></li>}
             <li><Link href="/layanan/website-development">Pelajari cakupan pengembangan website</Link></li>
+            <li><Link href={localServicePages.systemsBekasi.path}>{localServicePages.systemsBekasi.title[locale]}</Link></li>
             <li><Link href="/cara-membuat-website">Baca panduan cara membuat website</Link></li>
           </ul>
           <ButtonLink href={consultationHref}>Diskusikan kebutuhan</ButtonLink>

@@ -4,6 +4,7 @@ import { getTeam, serviceBySlug } from '@/backend/cms'
 import { PageIntro, Content, CTA, ButtonLink } from '@/frontend/components/ui'
 import { CharacterIcon } from '@/frontend/components/character-icon'
 import { localizedPageMeta, serviceSEO, serviceAreas, siteURL } from '@/frontend/lib/seo'
+import { localServicePages } from '@/frontend/lib/local-service-pages'
 import { StructuredData } from '@/frontend/components/structured-data'
 import Link from 'next/link'
 import { seoImageSource } from '@/shared/media'
@@ -17,6 +18,7 @@ export default async function Page({ params }: Props) {
   const service = await serviceBySlug((await params).slug); if (!service) notFound()
   const focus = serviceSEO[service.slug]
   const isNetworkSecurity = service.slug === networkSecuritySlug
+  const localPages = Object.values(localServicePages).filter(page => page.service === service.slug)
   const specialist = isNetworkSecurity && (await getTeam()).docs.find(person => person.name.trim().toLowerCase() === subandri.name.toLowerCase())
   const title = focus?.title || (isNetworkSecurity ? 'Jasa Network & Cyber Security' : service.title)
   const url = `${siteURL()}${localizedPath(`/layanan/${service.slug}`, locale)}`
@@ -48,7 +50,7 @@ export default async function Page({ params }: Props) {
           <p>Kita menyepakati ruang lingkup dan alur pengguna, merancang antarmuka, lalu mengembangkan fungsi secara bertahap. Setiap tahap ditinjau bersama sebelum dilanjutkan. Pengujian mencakup alur utama, validasi masukan, serta pembatasan akses sesuai peran. Migrasi data, dokumentasi, pelatihan, dan pemeliharaan ditentukan dalam penawaran.</p>
           <h2>Berapa biaya dan waktu pembuatan software?</h2>
           <p>Estimasi bergantung pada jumlah alur kerja, peran pengguna, kebutuhan integrasi, kondisi data awal, dan tahapan rilis. Prioritas dapat dibagi menjadi versi awal dan pengembangan lanjutan. Biaya, jadwal, revisi, kepemilikan kode, serta dukungan setelah peluncuran dibahas sebelum pekerjaan dimulai.</p>
-          <p>Lihat konteks pekerjaan melalui <Link href="/portofolio/surat-pengantar-digital-cimuning">Surat Pengantar Digital Cimuning</Link> dan <Link href="/portofolio/dh-operation-command-center">DH Operation Command Center</Link>. Halaman portofolio menjelaskan cakupan dokumentasi publik masing-masing proyek.</p>
+          <p>Lihat konteks pekerjaan melalui <Link href="/portofolio/surat-pengantar-digital-cimuning">Surat Pengantar Digital Cimuning</Link> dan <Link href="/portofolio/penggajian-wasla">demo Sistem Penggajian Wasla</Link>.</p>
           <p>Untuk sistem melalui browser, lihat <Link href="/layanan/web-application">pengembangan aplikasi web</Link>. Jika kebutuhannya profil bisnis dan halaman promosi, pelajari <Link href="/layanan/website-development">jasa pembuatan website</Link>.</p>
         </> : <>
           <p>Konsultasi membantu ketika Anda ingin membuat website atau aplikasi, memilih teknologi, menghubungkan sistem yang terpisah, atau menyusun prioritas pengembangan. Mulai dari masalah yang dialami tim, perangkat yang digunakan, batasan anggaran, dan hasil yang ingin dicapai.</p>
@@ -57,6 +59,7 @@ export default async function Page({ params }: Props) {
         </>}
         <h2>Melayani Jakarta, Bogor, Depok, Tangerang, dan Bekasi</h2>
         <p>Kami menerima kebutuhan project dari seluruh Jabodetabek. Sampaikan lokasi bisnis, target pengguna, dan ruang lingkup pekerjaan saat konsultasi agar cara koordinasi serta kebutuhan pertemuan dapat disepakati bersama.</p>
+        {localPages.length > 0 && <ul>{localPages.map(page => <li key={page.path}><Link href={page.path}>{page.title[locale]}</Link></li>)}</ul>}
       </section>}
       {!!service.deliverables?.length && <section><h2>Ruang lingkup yang bisa dibahas.</h2><ul className="deliverables">{service.deliverables.map(d => <li key={d.id}>{d.item}</li>)}</ul><p>Rincian hasil kerja disepakati sesuai konteks dan kebutuhan proyek.</p></section>}
       {specialist && <section className="prose">

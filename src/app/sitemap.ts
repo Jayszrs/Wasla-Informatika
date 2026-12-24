@@ -1,15 +1,16 @@
 import type { MetadataRoute } from 'next'
 import { getServices, getProjects, getPosts, getTeam } from '@/backend/cms'
-import { bekasiWebsiteProjects, bekasiWebsiteSEO, seoContentUpdatedAt, siteURL } from '@/frontend/lib/seo'
+import { bekasiWebsiteProjects, bekasiWebsiteSEO, localServiceContentUpdatedAt, seoContentUpdatedAt, siteURL } from '@/frontend/lib/seo'
+import { localServicePages } from '@/frontend/lib/local-service-pages'
 import { localizedPath } from '@/shared/i18n'
 import { teamPath } from '@/shared/team-profiles'
 import { showcaseArticleModified } from '@/shared/showcase'
 import { explainerPublished, heroFilms, heroFilmPath } from '@/shared/hero-films'
 export const dynamic = 'force-dynamic'
 const servicePageDates: Record<string, string> = {
-  'website-development': seoContentUpdatedAt,
+  'website-development': localServiceContentUpdatedAt,
   'it-consultation': '2026-11-15',
-  'custom-software': '2026-11-15',
+  'custom-software': localServiceContentUpdatedAt,
 }
 const pageDates: Record<string, string> = {
   '/': explainerPublished,
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, projects, posts, team] = await Promise.all([getServices(), getProjects(), getPosts(), getTeam()])
   const base = siteURL()
   const pages = [ ...['/', '/tentang-kami', '/paket-website', '/portofolio', '/insights', '/e-learning', '/karier', '/cara-membuat-website', '/kontak', '/privasi', bekasiWebsiteSEO.path].map(p => ({ url: `${base}${p}`, lastModified: pageDates[p] })),
+    ...Object.values(localServicePages).map(page => ({ url: base + page.path, lastModified: page.updatedAt })),
     ...team.docs.map(member => ({ url: base + teamPath(member), lastModified: member.updatedAt })),
     ...services.docs.map(s => {
       const pageDate = servicePageDates[s.slug]

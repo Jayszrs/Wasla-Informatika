@@ -66,6 +66,10 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
     expect(xml).toContain(`${path}</loc>`)
     expect(xml).toContain(`/en${path}</loc>`)
   }
+  for (const path of ['/jasa-pembuatan-website-jakarta', '/jasa-pembuatan-sistem-bekasi', '/jasa-pembuatan-sistem-jakarta']) {
+    expect(xml).toContain(`${path}</loc>`)
+    expect(xml).toContain(`/en${path}</loc>`)
+  }
   expect(xml).not.toMatch(/\/admin|\/preview/)
   expect(xml).toContain('hreflang="x-default"')
   expect(xml).toContain('/film/belajar-it-dari-dasar</loc>')

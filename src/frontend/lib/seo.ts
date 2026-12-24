@@ -4,13 +4,14 @@ import { localizedPath, translate } from '@/shared/i18n'
 export const siteURL = () => process.env.VERCEL_ENV === 'production' ? 'https://wasla.my.id' : new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://wasla.my.id').origin
 export const serviceAreas = ['Jakarta', 'Bogor', 'Depok', 'Tangerang', 'Bekasi']
 export const seoContentUpdatedAt = '2026-12-06'
+export const localServiceContentUpdatedAt = '2026-12-24'
 export const bekasiWebsiteSEO = {
   title: 'Jasa Pembuatan Website Bekasi',
   description: 'Jasa pembuatan website untuk Kota dan Kabupaten Bekasi. Pilih landing page atau website company profile dengan CMS sesuai anggaran dan lihat contoh proyek lokal.',
   path: '/jasa-pembuatan-website-bekasi',
-  updatedAt: '2026-12-23',
+  updatedAt: localServiceContentUpdatedAt,
 }
-export const bekasiWebsiteProjects = ['sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
+export const bekasiWebsiteProjects = ['mahameru-baja-indonesia', 'sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 export const homeSEO = {
   title: 'Jasa Pembuatan Website & Edukasi IT',
   description: 'Jasa pembuatan website dan software di Bekasi dan Jabodetabek. Belajar coding, jaringan komputer, dan keamanan siber lewat kelas IT Wasla Informatika.',
