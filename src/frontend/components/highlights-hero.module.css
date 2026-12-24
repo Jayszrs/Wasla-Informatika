@@ -22,8 +22,11 @@
 .opportunities svg { flex: none; width: 16px; }
 .controls { position: absolute; z-index: 4; inset: 0; display: grid; justify-items: center; align-items: end; padding: 0 8px 18px; pointer-events: none; }
 .controls button { min-height: 44px; pointer-events: auto; }
-.sound { position: absolute; top: clamp(83px, 11vh, 115px); right: max(20px, calc((100% - 1140px) / 2)); display: inline-flex; gap: 7px; align-items: center; padding: 0 12px; border: 1px solid #eee8d85c; border-radius: 8px; background: #171f25e8; color: #fff; font-size: 12px; font-weight: 600; }
-.sound:hover, .sound[aria-pressed=true] { background: #fff2dc; color: #192123; border-color: #fff2dc; }
+.sound { position: absolute; bottom: 22px; left: max(18px, calc((100% - 1140px) / 2)); display: grid; place-items: center; width: 44px; padding: 0; border-radius: 50%; color: #fff; }
+.sound::before { content: ''; position: absolute; inset: 7px; border: 1px solid #eee8d870; border-radius: inherit; background: #141c23e8; }
+.sound svg { position: relative; }
+.sound:hover, .sound[aria-pressed=true] { color: #192123; }
+.sound:hover::before, .sound[aria-pressed=true]::before { background: #fff2dc; border-color: #fff2dc; }
 .pager { display: flex; gap: 2px; max-width: 100%; padding: 3px; border: 1px solid #8eb6df73; border-radius: 30px; background: #0c2540ed; }
 .pager button { border: 1px solid transparent; border-radius: 25px; padding: 4px 11px; color: #e2edfb; font-size: 12px; font-weight: 550; }
 .pager button[aria-pressed=true] { color: #112238; background: #ffb64e; }
@@ -45,6 +48,6 @@
   .previous { left: 8px; }
   .next { right: 8px; }
   .controls { padding-bottom: 20px; }
-  .sound { top: 76px; right: 16px; min-height: 44px; }
+  .sound { top: 70px; bottom: auto; left: 10px; }
   .pager button { padding-inline: clamp(6px, 1.65vw, 9px); font-size: 11px; }
 }

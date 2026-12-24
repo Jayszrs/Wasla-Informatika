@@ -69,7 +69,7 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
   expect(xml).not.toMatch(/\/admin|\/preview/)
   expect(xml).toContain('hreflang="x-default"')
   expect(xml).toContain('/film/belajar-it-dari-dasar</loc>')
-  expect(xml).toContain('/videos/hero-explainer-learning.mp4</video:content_loc>')
+  expect(xml).toContain('/videos/hero-onstage-learning.mp4</video:content_loc>')
   const alias = await request.get('/site.map', { maxRedirects: 0 })
   expect(alias.status()).toBe(301)
   expect(alias.headers().location).toBe('/sitemap.xml')

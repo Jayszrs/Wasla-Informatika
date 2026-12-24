@@ -100,6 +100,7 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
   }
 
   const opening = heroFilms.film
+  const soundLabel = sound ? (en ? 'Mute sound' : 'Bisukan suara') : (en ? 'Turn on sound' : 'Nyalakan suara')
   return <section className={styles.carousel} aria-label={en ? 'Wasla highlights' : 'Sorotan Wasla'}
     onTouchStart={event => { const point = event.touches[0]; if (point) finger.current = { x: point.clientX, y: point.clientY } }} onTouchEnd={swipe} onTouchCancel={() => { finger.current = null }}
     onKeyDown={event => {
@@ -122,9 +123,8 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
       {chapter.content}
     </div>)}
     <div className={styles.controls} data-hero-controls role="group" aria-label={en ? 'Choose a slide' : 'Pilih slide'}>
-      <button type="button" className={styles.sound} aria-pressed={sound} onClick={toggleSound}>
-        <Icon name={sound ? 'speaker' : 'speakerOff'} size={18}/>
-        {sound ? (en ? 'Sound on' : 'Suara aktif') : (en ? 'Turn on sound' : 'Nyalakan suara')}
+      <button type="button" className={styles.sound} aria-label={soundLabel} title={soundLabel} aria-pressed={sound} onClick={toggleSound}>
+        <Icon name={sound ? 'speaker' : 'speakerOff'} size={16}/>
       </button>
       <button type="button" className={`${styles.direction} ${styles.previous}`} aria-label={en ? 'Previous slide' : 'Slide sebelumnya'} onClick={() => step(-1)}><Arrow className={styles.reverse}/></button>
       <div className={styles.pager}>

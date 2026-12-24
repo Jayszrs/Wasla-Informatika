@@ -64,7 +64,8 @@ const args = process.argv.slice(2)
 const names = args.filter(value => value in films)
 const formats = args.includes('--mobile-only') ? [true] : args.includes('--desktop-only') ? [false] : [false, true]
 const selected = names.length ? names : Object.keys(films)
-const assets = [...new Set([mark, ...selected.flatMap(name => films[name].scenes.flatMap(scene => [scene.photo, scene.screen, scene.phone].filter(Boolean)))])]
+const portraitPath = name => '/images/hero-motion/' + name + '.webp'
+const assets = [...new Set([mark, ...selected.map(portraitPath), ...selected.flatMap(name => films[name].scenes.flatMap(scene => [scene.photo, scene.screen, scene.phone].filter(Boolean)))])]
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage()
 await page.route('https://render.wasla.local/**', async route => {
@@ -85,151 +86,296 @@ await page.evaluate(async paths => {
   })))
 }, assets)
 
-function framesFor({ film, mobile, start, count, fps, mark }) {
+function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   const canvas = document.querySelector('canvas')
   const [width, height] = mobile ? [432, 864] : [1152, 690]
   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
   const ctx = canvas.getContext('2d', { alpha: false })
   const images = window.filmImages
+  const cuts = [0, 7.5, 17, 27.5, 38, 49, 60]
   const clamp = p => Math.min(1, Math.max(0, p))
-  const ease = p => 1 - Math.pow(1 - clamp(p), 4)
-  function shape(x, y, w, h, radius) {
+  const land = p => 1 - Math.pow(1 - clamp(p), 4)
+  const ease = p => { const q = clamp(p); return q*q*(3-2*q) }
+
+  function round(x, y, w, h, radius, color) {
     ctx.beginPath()
     ctx.roundRect(x, y, w, h, radius)
-  }
-  function block(x, y, w, h, radius, color) {
-    shape(x,y,w,h,radius)
     ctx.fillStyle = color
     ctx.fill()
   }
-  function words(text, x, y, size, color, maxWidth = 468) {
-    ctx.textBaseline = 'top'
+
+  function text(value, x, y, size, color, maxWidth = 505) {
     ctx.font = size + 'px Poppins'
+    ctx.textBaseline = 'top'
     ctx.fillStyle = color
-    ctx.fillText(text,x,y,maxWidth)
+    ctx.fillText(value, x, y, maxWidth)
   }
-  function imageAt(source, x, y, w, h, radius, top = false, focus = .63) {
-    const image = images[source]
-    const scale = Math.max(w / image.width, h / image.height)
-    const iw = w / scale, ih = h / scale
+
+  function typeIn(value, x, y, size, color, progress, maxWidth = 505) {
+    const a = land(progress)
+    if (a <= 0) return
     ctx.save()
-    shape(x,y,w,h,radius)
-    ctx.clip()
-    ctx.drawImage(image, (image.width-iw)*focus, top ? 0 : (image.height-ih)*.45, iw, ih, x, y, w, h)
-    ctx.restore()
-  }
-  function chip(label, x, y, progress) {
-    const a = ease(progress)
-    if (a <= 0) return 0
-    ctx.save()
-    ctx.globalAlpha = a
-    ctx.font = '20px Poppins'
-    const w = Math.min(460,ctx.measureText(label).width+28)
-    block(x, y+(1-a)*15, w, 36, 7, film.ink)
-    words(label,x+14,y+5+(1-a)*15,20,'#fffaf3',w-27)
-    ctx.restore()
-    return w
-  }
-  function check(x, y, fill) {
-    block(x,y,32,32,9,fill)
     ctx.beginPath()
-    ctx.moveTo(x+8,y+17);ctx.lineTo(x+14,y+23);ctx.lineTo(x+24,y+10)
-    ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()
-  }
-  function sceneArt(scene, t) {
-    if (scene.photo) {
-      const a=ease((t-.32)/.9)
-      ctx.save()
-      shape(23,84,474,246,12);ctx.clip()
-      imageAt(scene.photo,23-(1-a)*35,84,476+(1-a)*35,246,12,false,.77)
-      ctx.restore()
-    } else if (scene.screen) {
-      const a=ease((t-.35)/.7)
-      block(25,89+(1-a)*16,449,241,11,'#192327')
-      imageAt(scene.screen,31,108+(1-a)*16,437,216,6,true)
-      if (scene.phone) {
-        const b=ease((t-2.55)/.73)
-        ctx.save()
-        ctx.globalAlpha=b
-        block(393+(1-b)*36,136,103,183,12,'#18252a')
-        imageAt(scene.phone,399+(1-b)*36,142,91,170,7,true)
-        ctx.restore()
-      }
-    } else if (scene.editor) {
-      block(25,90,470,230,10,'#162721')
-      words('index.html',46,107,17,'#afceab')
-      const lines=['<main>', '  <h1>Halo, dunia!</h1>', '  <p>Website pertamaku.</p>', '</main>']
-      for(const [i,line] of lines.entries()) {
-        const a=ease((t-.7-i*.52)/.55)
-        ctx.save();ctx.globalAlpha=a
-        ctx.font='24px Consolas';ctx.fillStyle=i===1?'#ffd59e':'#ecf7db';ctx.textBaseline='top'
-        ctx.fillText(line,49+(1-a)*9,156+i*32)
-        ctx.restore()
-      }
-    } else if (scene.list) {
-      for(const [i,line] of scene.list.entries()){
-        const a=ease((t-.65-i*.75)/.57)
-        const y=89+i*77
-        ctx.save();ctx.globalAlpha=a
-        block(25+(1-a)*32,y,470,65,10,'#fffcf7')
-        check(44+(1-a)*32,y+16,film.accent)
-        words(line,90+(1-a)*32,y+17,24,film.ink,375)
-        ctx.restore()
-      }
-    } else if (scene.flow) {
-      for(const [i,label] of scene.flow.entries()){
-        const a=ease((t-.75-i*.75)/.62)
-        const x=24+i*164
-        ctx.save();ctx.globalAlpha=a
-        block(x,126+(1-a)*23,145,135,12,'#fffaf4')
-        block(x+60,151+(1-a)*23,24,24,6,film.accent)
-        words(label,x+14,195+(1-a)*23,21,film.ink,118)
-        if(i>0){
-          ctx.strokeStyle=film.ink;ctx.lineWidth=2.5;ctx.beginPath()
-          ctx.moveTo(x-17,191);ctx.lineTo(x-3,191);ctx.stroke()
-        }
-        ctx.restore()
-      }
-    } else {
-      const a=ease((t-.32)/.86), logo=images[mark]
-      ctx.save();ctx.globalAlpha=a
-      ctx.drawImage(logo,173,122+(1-a)*18,174,174*logo.height/logo.width)
-      ctx.restore()
-    }
-  }
-  function render(time) {
-    ctx.setTransform(1,0,0,1,0,0)
-    const index = Math.min(5, Math.floor(time/10))
-    const scene = film.scenes[index]
-    const t = time % 10
-    const a = ease(t/.7)
-    const depart = ease((t-9.35)/.65)
-    const backdrop = ctx.createLinearGradient(0,height,width,0)
-    backdrop.addColorStop(0,'#111718')
-    backdrop.addColorStop(1,film.ink)
-    ctx.fillStyle = backdrop
-    ctx.fillRect(0,0,width,height)
-    const scale = mobile ? .635 : .99
-    const x = mobile ? 51 : 607
-    const y = mobile ? 107 : 139
-    ctx.save()
-    ctx.translate(x+(1-a)*37-depart*41,y+(1-a)*15)
-    ctx.scale(scale,scale)
-    ctx.globalAlpha = Math.min(1,.28+.72*a)*(1-.84*depart)
-    ctx.shadowColor='#0005';ctx.shadowBlur=28;ctx.shadowOffsetY=12
-    block(0,0,520,405,17,film.paper)
-    ctx.shadowColor='transparent'
-    words(scene.headline,23,28,32,film.ink)
-    sceneArt(scene,t)
-    let chipX=23
-    for(const [i,label] of scene.labels.entries()){
-      const w=chip(label,chipX,352,(t-.95-i*.55)/.7)
-      chipX+=w+8
-    }
-    const bar=scene.end ? 475*ease(t/4.5) : 475*clamp(t/10)
-    block(23,391,bar,3,1.5,film.accent)
+    ctx.rect(x - 3, y - 2, maxWidth + 6, size * 1.24)
+    ctx.clip()
+    text(value, x, y + (1-a) * size * 1.25, size, color, maxWidth)
     ctx.restore()
   }
+
+  function photo(source, x, y, w, h, radius, focus = .5, top = false) {
+    const image = images[source]
+    const sizing = Math.max(w / image.width, h / image.height)
+    const iw = w / sizing
+    const ih = h / sizing
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, h, radius)
+    ctx.clip()
+    ctx.drawImage(image, (image.width-iw)*focus, top ? 0 : (image.height-ih)*.42, iw, ih, x, y, w, h)
+    ctx.restore()
+  }
+
+  function label(value, x, y, angle, progress, color, background, size = 25) {
+    const a = land(progress)
+    if (a <= 0) return
+    ctx.save()
+    ctx.translate(x+(1-a)*29, y+(1-a)*25)
+    ctx.rotate(angle)
+    ctx.globalAlpha *= a
+    ctx.font = size + 'px Poppins'
+    const w = ctx.measureText(value).width + 28
+    round(0, 0, w, size+14, 8, background)
+    text(value, 14, 2, size, color, w-28)
+    ctx.restore()
+  }
+
+  function line(x, y, x2, y2, stroke, thickness = 2) {
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x2, y2)
+    ctx.strokeStyle = stroke
+    ctx.lineWidth = thickness
+    ctx.lineCap = 'round'
+    ctx.stroke()
+  }
+
+  function fieldPath(progress, lean) {
+    const shift = 175 * (1-land(progress))
+    ctx.beginPath()
+    ctx.moveTo(128 + shift, 44)
+    ctx.lineTo(552 + shift, 10 + lean)
+    ctx.lineTo(552 + shift, 395)
+    ctx.lineTo(179 + shift, 354 + lean)
+    ctx.lineTo(45 + shift, 264)
+    ctx.closePath()
+  }
+
+  function planarField(color, progress, lean = 0) {
+    fieldPath(progress, lean)
+    ctx.fillStyle=color
+    ctx.fill()
+  }
+
+  function fieldTitle(value, x, y, size, progress, fieldProgress, lean = 0, maxWidth = 505) {
+    typeIn(value, x, y, size, '#fff8ee', progress, maxWidth)
+    ctx.save()
+    fieldPath(fieldProgress, lean)
+    ctx.clip()
+    typeIn(value, x, y, size, film.ink, progress, maxWidth)
+    ctx.restore()
+  }
+
+  function subject(t, length, scene, useCutout) {
+    const a = land(t /.8)
+    const drift = Math.sin(t * .55) * 9
+    planarField(film.paper, t /.65, 24)
+    fieldTitle(scene.headline, 29, 43, 58, (t-.18)/.76, t/.65, 24, 490)
+    if (useCutout) {
+      const image = images[talent]
+      const scale = Math.min(401 / image.width, 372 / image.height) * (.92 + a*.08)
+      const w = image.width * scale
+      const h = image.height * scale
+      ctx.save()
+      ctx.translate(318+drift+(1-a)*77, 207+(1-a)*32)
+      ctx.rotate(-.05+.1*(1-a)+Math.sin(t*.45)*.025)
+      ctx.globalAlpha *= a
+      ctx.shadowColor = '#18232158'
+      ctx.shadowBlur = 30
+      ctx.shadowOffsetY = 14
+      ctx.drawImage(image,-w*.48,-h*.49,w,h)
+      ctx.restore()
+    } else {
+      ctx.save()
+      ctx.translate(268+drift,226+(1-a)*50)
+      ctx.rotate(-.1+.13*ease(t/length))
+      photo(scene.photo,-215,-127,430,254,5,.72)
+      ctx.restore()
+    }
+    const points = [[16,235,-.13],[339,283,.09],[165,348,-.035]]
+    scene.labels.forEach((item,i)=>{
+      const [x,y,angle] = points[i]
+      label(item,x+(i===0?drift:-drift),y,angle,(t-.95-i*.45)/.6,i===1?film.ink:'#fff8ed',i===1?film.paper:film.ink)
+    })
+  }
+
+  function screen(scene, t) {
+    const a=land(t/.72)
+    const veryLate=ease((t-5.2)/1.5)
+    planarField(film.paper,t/.65,-23)
+    fieldTitle(scene.headline, 21, 27, 49, (t-.23)/.78, t/.65, -23)
+    ctx.save()
+    ctx.translate(278+(1-a)*115-veryLate*19,223+(1-a)*51)
+    ctx.transform(1,.018,-.085,1,0,0)
+    ctx.rotate(-.115+veryLate*.08)
+    ctx.shadowColor='#0008'
+    ctx.shadowBlur=31
+    ctx.shadowOffsetY=15
+    round(-213,-109,425,223,10,'#161b1d')
+    ctx.shadowColor='transparent'
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(-206,-91,412,199*land((t-.25)/.8))
+    ctx.clip()
+    photo(scene.screen,-206,-91,411,198,4,.5,true)
+    ctx.restore()
+    ctx.restore()
+    if(scene.phone){
+      const b=land((t-1.25)/.66)
+      ctx.save()
+      ctx.translate(439+(1-b)*65+veryLate*8,263+(1-b)*49)
+      ctx.rotate(.13-veryLate*.17)
+      ctx.globalAlpha*=b
+      round(-49,-112,98,205,14,'#161b1d')
+      photo(scene.phone,-43,-104,86,189,9,.5,true)
+      ctx.restore()
+    }
+    scene.labels.forEach((value,i)=>label(value,22+i*160,355+i*4,-.07+i*.1,(t-1.8-i*.53)/.57,film.ink,film.paper,20))
+  }
+
+  function editor(scene,t){
+    const a=land(t/.7)
+    planarField(film.paper,t/.8,13)
+    fieldTitle(scene.headline,25,36,48,(t-.25)/.7,t/.8,13)
+    ctx.save()
+    ctx.translate(42+(1-a)*116,124)
+    ctx.rotate(-.075)
+    round(0,0,329,221,11,'#182923')
+    text('index.html',20,14,16,'#b6d5c1',295)
+    const code=['<main>','  <h1>Halo, dunia!</h1>','  <p>Website pertamaku.</p>','</main>']
+    code.forEach((value,i)=>{
+      const a=clamp((t-.55-i*.62)/1.22)
+      ctx.font='21px Consolas'
+      ctx.fillStyle=i===1?'#ffd8a7':'#edf7dc'
+      ctx.fillText(value.slice(0,Math.floor(value.length*a)),22,60+i*32)
+    })
+    ctx.restore()
+    const b=land((t-2.1)/.78)
+    if(b>0){
+      ctx.save()
+      ctx.translate(306+(1-b)*75,191+(1-b)*38)
+      ctx.rotate(.09)
+      ctx.globalAlpha*=b
+      round(0,0,223,157,7,'#fffdf7')
+      text('Halo, dunia!',19,40,29,film.ink,189)
+      text('Website pertamaku.',20,84,15,film.ink,186)
+      ctx.restore()
+    }
+    scene.labels.forEach((value,i)=>label(value,33+i*120,363,i*.04-.06,(t-2-i*.55)/.6,film.ink,film.paper,21))
+  }
+
+  function list(scene,t){
+    const lead=land(t/.65)
+    ctx.save()
+    ctx.translate(270+(1-lead)*136,209+(1-lead)*34)
+    ctx.rotate(-.12+.12*ease(t/6))
+    ctx.fillStyle=film.paper
+    ctx.beginPath()
+    ctx.moveTo(-227,-112);ctx.lineTo(253,-139);ctx.lineTo(214,138);ctx.lineTo(-244,173);ctx.closePath();ctx.fill()
+    ctx.restore()
+    typeIn(scene.headline,27,44,48,'#fff9ef',(t-.16)/.71)
+    for(const [i,value] of scene.list.entries()){
+      const a=land((t-.65-i*.68)/.57)
+      const emphasis=ease((t-4-i*.65)/.4)
+      ctx.save();ctx.globalAlpha*=a
+      const x=32+i*19+(1-a)*72, y=124+i*74
+      ctx.translate(x,y)
+      ctx.rotate(-.045+i*.035)
+      const bg=emphasis > .5 ? film.ink : '#fffdf8'
+      const fg=emphasis > .5 ? '#fffdf8' : film.ink
+      round(0,0,447-i*15,60,7,bg)
+      line(15,29,23,37,emphasis>.5?film.paper:film.accent,3)
+      line(23,37,37,21,emphasis>.5?film.paper:film.accent,3)
+      text(value,55,10,29,fg,374-i*15)
+      ctx.restore()
+    }
+    label(scene.labels[0],253,355,.07,(t-2.75)/.65,'#fffaf3',film.ink,20)
+  }
+
+  function flow(scene,t){
+    const a=land(t/.7)
+    typeIn(scene.headline,23,37,53,'#fff9ef',(t-.16)/.77)
+    const nodes=[[83,236],[265,169],[444,232]]
+    let previous=null
+    for(const [i,value] of scene.flow.entries()){
+      const [x,y]=nodes[i], p=land((t-.9-i*.72)/.66)
+      if(previous) {
+        const [px,py]=previous
+        line(px,py,px+(x-px)*p,py+(y-py)*p,film.paper,3)
+      }
+      ctx.save();ctx.globalAlpha*=p
+      ctx.translate(x+(1-p)*21,y+(1-p)*31)
+      ctx.rotate(-.11+.1*i)
+      const highlight=ease((t-3.5-i*.7)/.45)
+      ctx.beginPath();ctx.arc(0,0,58,0,Math.PI*2);ctx.fillStyle=highlight>.5?film.ink:film.paper;ctx.fill()
+      ctx.beginPath();ctx.arc(0,0,45+(1-a)*7,0,Math.PI*2);ctx.strokeStyle=highlight>.5?film.paper:film.ink;ctx.lineWidth=2;ctx.stroke()
+      ctx.textAlign='center'
+      text(value,0,-14,23,highlight>.5?'#fffaf1':film.ink,111)
+      ctx.restore()
+      previous=[x,y]
+    }
+    label(scene.labels[0],43,346,-.045,(t-2.65)/.7,film.ink,film.paper,23)
+  }
+
+  function end(scene,t) {
+    const a=land(t/.82)
+    planarField(film.paper,t/.75,10)
+    const logo=images[mark]
+    const w=196+(1-a)*34
+    ctx.save()
+    ctx.globalAlpha*=a
+    ctx.translate(294,178+(1-a)*41)
+    ctx.rotate(-.08*(1-a))
+    ctx.drawImage(logo,-w/2,-w*logo.height/logo.width/2,w,w*logo.height/logo.width)
+    ctx.restore()
+    fieldTitle(scene.headline,24,253,53,(t-.58)/.8,t/.75,10)
+    label(scene.labels[0],95,338,-.035,(t-1.4)/.72,'#fff9ef',film.ink,23)
+  }
+
+  function render(time){
+    ctx.setTransform(1,0,0,1,0,0)
+    const index=cuts.findLastIndex(mark=>mark<=time)
+    const scene=film.scenes[index]
+    const t=time-cuts[index], length=cuts[index+1]-cuts[index]
+    const a=land(t/.56), exit=ease((t-length+.43)/.43)
+    const backdrop=ctx.createLinearGradient(0,height,width,0)
+    backdrop.addColorStop(0,'#101517')
+    backdrop.addColorStop(1,film.ink)
+    ctx.fillStyle=backdrop
+    ctx.fillRect(0,0,width,height)
+    ctx.save()
+    const scale = mobile ? .64 : 1.02
+    ctx.translate((mobile?37:580)+(1-a)*17-exit*73,mobile?104:130)
+    ctx.scale(scale,scale)
+    ctx.globalAlpha=(.35+.65*a)*(1-.93*exit)
+    if(scene.photo)subject(t,length,scene,index===0)
+    else if(scene.screen)screen(scene,t)
+    else if(scene.editor)editor(scene,t)
+    else if(scene.list)list(scene,t)
+    else if(scene.flow)flow(scene,t)
+    else end(scene,t)
+    ctx.restore()
+  }
+
   return Array.from({length:count},(_,i)=>{
     render((start+i)/fps)
     return canvas.toDataURL('image/jpeg',.86).split(',')[1]
@@ -241,8 +387,8 @@ try {
     const wav = path.resolve(soundDir, name+'.wav')
     await fs.access(wav)
     for (const mobile of formats) {
-      const stem = 'public/videos/hero-explainer-'+name+(mobile?'-mobile':'')
-      const render = { film: films[name], mobile, fps, mark }
+      const stem = 'public/videos/hero-onstage-'+name+(mobile?'-mobile':'')
+      const render = { film: films[name], mobile, fps, mark, talent: portraitPath(name) }
       const encode = spawn(ffmpeg, [
         '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-i',wav,
         '-map','0:v:0','-map','1:a:0','-af','loudnorm=I=-20:TP=-2:LRA=8,afade=t=in:d=0.25,afade=t=out:st=59.1:d=0.9','-c:a','aac','-ar','48000','-b:a','96k',
@@ -258,7 +404,7 @@ try {
       }
       encode.stdin.end()
       if ((await done)[0]!==0) throw Error('Encoding failed: '+stem)
-      const [poster]=await page.evaluate(framesFor,{...render,start:42,count:1})
+      const [poster]=await page.evaluate(framesFor,{...render,start:62,count:1})
       await sharp(Buffer.from(poster,'base64')).webp({quality:79}).toFile(stem+'.webp')
       console.log(stem)
     }
