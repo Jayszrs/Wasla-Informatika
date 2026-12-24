@@ -6,6 +6,13 @@
 .film::after, .panel::after { position: absolute; z-index: -1; content: ''; inset: 0; pointer-events: none; }
 .film::after { background: linear-gradient(180deg, #061526b0, transparent 23%, transparent 76%, #061526d9); }
 .player { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+@media (min-width: 731px) {
+  .carousel[data-chapter-active=true] .player, .chapterPoster img { object-position: right center; }
+}
+@media (min-width: 731px) and (max-aspect-ratio: 4/3) {
+  .carousel[data-chapter-active=true] { background: linear-gradient(135deg, #101517, #203657); }
+  .carousel[data-chapter-active=true] .player, .chapterPoster img { object-fit: contain; }
+}
 .panel { display: grid; align-items: center; }
 .panel::after { background: linear-gradient(90deg, #111618c9, #1116189e 32%, #11161835 48%, transparent 64%), linear-gradient(180deg, #111618b0, transparent 20%, transparent 74%, #1116189e); }
 .chapter { width: 100%; max-width: 1410px; padding: 110px clamp(68px, 8vw, 130px) 105px; }
