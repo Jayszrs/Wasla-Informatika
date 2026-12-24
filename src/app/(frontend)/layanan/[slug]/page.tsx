@@ -39,6 +39,12 @@ export default async function Page({ params }: Props) {
         {service.slug === 'website-development' ? <>
           <p>Landing page cocok untuk satu penawaran atau kampanye. Website company profile membantu calon pelanggan mengenal layanan dan menghubungi bisnis Anda. Jika staf perlu memperbarui konten sendiri, kita bisa membahas CMS; jika ada proses operasional khusus, pertimbangkan aplikasi web.</p>
           <p>Siapkan tujuan website, target pengguna, daftar halaman, materi tulisan dan foto, serta kebutuhan formulir atau integrasi. Alur kerja mencakup pembahasan kebutuhan, desain, pengembangan, pengujian, dan persiapan peluncuran. Jadwal, revisi, pengelolaan domain, hosting, serta pemeliharaan ditetapkan dalam penawaran.</p>
+          <h2>{locale === 'en' ? 'Examples of websites by Wasla' : 'Contoh website yang dibuat Wasla'}</h2>
+          <ul>
+            <li><Link href="/portofolio/mahameru-baja-indonesia">Mahameru Baja Indonesia</Link>{locale === 'en' ? ' presents its steel products and services on a company website.' : ' menampilkan produk baja dan layanannya lewat website company profile.'}</li>
+            <li><Link href="/portofolio/sit-permata-hati-bekasi">SIT Permata Hati Bekasi</Link>{locale === 'en' ? ' provides school information and admissions guidance for parents.' : ' menyediakan informasi sekolah dan panduan penerimaan siswa untuk orang tua.'}</li>
+            <li><Link href="/portofolio/cimuning-e-katalog">Cimuning E-Katalog</Link>{locale === 'en' ? ' makes local businesses and their products easier to find.' : ' membantu pengunjung menemukan usaha dan produk lokal.'}</li>
+          </ul>
           <p>Lihat <Link href="/paket-website">paket dan harga pembuatan website</Link>, <Link href="/portofolio">contoh project Wasla</Link>, atau baca <Link href="/cara-membuat-website">panduan cara membuat website</Link> sebelum konsultasi.</p>
           <p><Link href="/jasa-pembuatan-website-bekasi">Jasa pembuatan website Bekasi dan contoh project lokal</Link></p>
           <p>Untuk kebutuhan proses internal dan integrasi data, pelajari <Link href="/layanan/custom-software">jasa pembuatan software</Link>.</p>

@@ -28,6 +28,11 @@
 .showcase-heading .showcase-spot { width: 100%; height: auto; }
 .showcase-heading .home-work-title { margin: 0; max-width: none; font-size: clamp(37px, 6vw, 79px); line-height: 1.02; }
 .showcase-heading p { margin: 12px 0 0; max-width: 49ch; }
+.home-service-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 22px 40px; padding-block: clamp(32px, 5vw, 72px); }
+.home-service-intro h1 { max-width: 23ch; font-size: clamp(30px, 4vw, 52px); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+.home-service-intro p { max-width: 65ch; margin-top: 12px; color: var(--slate); }
+.home-service-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 900px) { .home-service-intro { grid-template-columns: 1fr; } }
 .project-showcase .project-grid { gap: clamp(18px, 2.8vw, 35px); }
 .project-showcase .project-card {
   display: grid; align-content: start; grid-template-columns: minmax(0,1fr);

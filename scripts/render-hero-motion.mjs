@@ -65,6 +65,7 @@ const films = {
 }
 
 const args = process.argv.slice(2)
+const keepAudio = args.includes('--keep-audio')
 const names = args.filter(value => value in films)
 const formats = args.includes('--mobile-only') ? [true] : args.includes('--desktop-only') ? [false] : [false, true]
 const selected = names.length ? names : Object.keys(films)
@@ -197,19 +198,26 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.restore()
   }
 
-  function label(value, x, y, angle, progress, color, background, size = 25) {
+  function labelWidth(value, size) {
+    ctx.font = '620 ' + size + 'px Wasla'
+    return Math.ceil(ctx.measureText(value).width) + size + 28
+  }
+
+  function label(value, x, y, angle, progress, color, background, size = 25, aligned = false) {
     const a = land(progress)
     if (a <= 0) return
     ctx.save()
-    ctx.translate(x+(1-a)*29, y+(1-a)*25)
+    ctx.translate(x+(aligned ? 0 : (1-a)*29), y+(1-a)*(aligned ? 8 : 25))
     ctx.rotate(angle)
     ctx.globalAlpha *= a
-    ctx.font = '620 ' + size + 'px Wasla'
     const textX = size + 15
-    const w = ctx.measureText(value).width + textX + 13
-    round(0, 0, w, size+14, 8, background)
-    icon(labelIcon(value), 9, 7, size, color)
-    text(value, textX, 2, size, color, w-textX-12)
+    const w = labelWidth(value, size)
+    const h = size + 16
+    round(0, 0, w, h, 8, background)
+    icon(labelIcon(value), 9, (h - size) / 2, size, color)
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = color
+    ctx.fillText(value, textX, h / 2)
     ctx.restore()
   }
 
@@ -313,7 +321,16 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       photo(scene.phone,-43,-104,86,189,9,.5,true)
       ctx.restore()
     }
-    scene.labels.forEach((value,i)=>label(value,22+i*160,355+i*4,-.07+i*.1,(t-1.8-i*.53)/.57,film.ink,film.paper,20))
+    const gap = 12
+    const size = 20
+    const widths = scene.labels.map(value => labelWidth(value, size))
+    const groupWidth = widths.reduce((total, width) => total + width, 0) + gap * (widths.length - 1)
+    let x = Math.max(22, (520 - groupWidth) / 2)
+    const y = scene.phone ? 374 : 365
+    scene.labels.forEach((value, i) => {
+      label(value, x, y, 0, (t - 1.95 - i * .30) / .52, film.ink, film.paper, size, true)
+      x += widths[i] + gap
+    })
   }
 
   function editor(scene,t){
@@ -463,12 +480,15 @@ try {
       const stem = 'public/videos/hero-motion-icons-' + variant
       const output = stem + '.mp4'
       const posterPath = stem + '.webp'
+      const encoded = keepAudio ? stem + '.revised.mp4' : output
+      const audio = keepAudio
+        ? ['-i',output,'-map','0:v:0','-map','1:a:0','-c:a','copy']
+        : ['-i',openingFilm,'-filter_complex',soundtrack,'-map','0:v:0','-map','[audio]','-c:a','aac','-ar','48000','-b:a','144k']
       const render = { film: films[name], mobile, fps, mark, talent: portraitPath(name) }
       const encode = spawn(ffmpeg, [
-        '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-i',openingFilm,
-        '-filter_complex',soundtrack,'-map','0:v:0','-map','[audio]','-c:a','aac','-ar','48000','-b:a','144k',
+        '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0',...audio,
         '-c:v','libx264','-preset','veryfast','-threads','2','-crf',mobile?'23':'22','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
-        '-t',String(seconds),output,
+        '-t',String(seconds),encoded,
       ], {stdio:['pipe','inherit','inherit']})
       const done = once(encode,'exit')
       for(let i=0;i<seconds*fps;i+=12) {
@@ -479,6 +499,7 @@ try {
       }
       encode.stdin.end()
       if ((await done)[0]!==0) throw Error('Encoding failed: '+output)
+      if (keepAudio) await fs.rename(encoded, output)
       const [poster]=await page.evaluate(framesFor,{...render,start:62,count:1})
       await sharp(Buffer.from(poster,'base64')).resize({width:mobile?720:1440}).webp({quality:82}).toFile(posterPath)
       console.log(output)

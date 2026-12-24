@@ -9,7 +9,7 @@ test('search crawlers receive canonical metadata, visible local content, and str
   const page = await context.newPage()
   try {
     for (const [path, title, type] of [
-      ['/', 'Wasla Informatika \\| Jasa Pembuatan Website & Software', 'Organization'],
+      ['/', 'Wasla Informatika \\| Jasa Pembuatan Website untuk Bisnis', 'Organization'],
       ['/layanan/website-development', 'Jasa Pembuatan Website di Jabodetabek', 'Service'],
       ['/layanan/it-consultation', 'Jasa IT Consultant di Jabodetabek', 'Service'],
       ['/layanan/custom-software', 'Jasa Pembuatan Software Custom di Jabodetabek', 'Service'],
@@ -38,9 +38,9 @@ test('search crawlers receive canonical metadata, visible local content, and str
       expect(website.name).toBe('Wasla Informatika')
       expect(website.url).toBe(`${origin}/`)
       if (path === '/') {
-        await expect(page).toHaveTitle('Wasla Informatika | Jasa Pembuatan Website & Software')
-        await expect(page.locator('h1')).toHaveText('Jasa Pembuatan Website & Software')
-        await expect(page.locator('.hero-caption')).toContainText('jasa pembuatan website dan jasa pembuatan software')
+        await expect(page).toHaveTitle('Wasla Informatika | Jasa Pembuatan Website untuk Bisnis')
+        await expect(page.locator('h1')).toHaveText('Jasa Pembuatan Website untuk Bisnis')
+        await expect(page.locator('.home-service-intro')).toContainText('website dengan CMS')
         const webpage = nodes.find(node => node['@type'] === 'WebPage')
         const service = nodes.find(node => node['@type'] === 'Service')
         expect(webpage.mainEntity['@id']).toBe(service['@id'])

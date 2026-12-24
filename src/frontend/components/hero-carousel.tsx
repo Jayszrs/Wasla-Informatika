@@ -117,7 +117,6 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
       if (!(event.target instanceof Element && event.target.closest('[data-hero-controls]'))) return
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); step(event.key === 'ArrowRight' ? 1 : -1) }
     }}>
-    <h1 className={styles.visuallyHidden}>{en ? 'Wasla Informatika · Web development and IT education' : 'Wasla Informatika · Jasa pembuatan website dan edukasi IT'}</h1>
     <video className={styles.player} ref={video} muted={!sound} playsInline preload="none" loop={slide !== 0} onEnded={() => { if (slide === 0) setSlide(1) }} aria-hidden="true"/>
     <div id="hero-film" className={styles.film} hidden={slide !== 0}>
       <picture className={styles.openingPoster}>

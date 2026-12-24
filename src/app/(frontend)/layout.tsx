@@ -16,7 +16,7 @@ import { IntroductionFilm } from '@/frontend/components/brand-films'
 import { SupportWidget } from '@/frontend/components/support-widget'
 import { teamContacts, waslaOffice, waslaOfficeMap } from '@/shared/contacts'
 import { isYearEndPromoActive } from '@/shared/year-end-promo'
-import { localizedPath, translate } from '@/shared/i18n'
+import { localizedPath } from '@/shared/i18n'
 import './globals.css'
 import './refresh.css'
 import './public-surfaces.css'
@@ -41,8 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteURL()),
     applicationName: 'Wasla Informatika',
     manifest: '/site.webmanifest',
-    title: { default: `Wasla Informatika | ${translate(homeSEO.title, locale)}`, template: '%s | Wasla Informatika' },
-    description: translate(homeSEO.description, locale),
+    title: { default: `Wasla Informatika | ${locale === 'en' ? homeSEO.titleEn : homeSEO.title}`, template: '%s | Wasla Informatika' },
+    description: locale === 'en' ? homeSEO.descriptionEn : homeSEO.description,
     openGraph: { type: 'website', locale: locale === 'en' ? 'en_US' : 'id_ID', siteName: 'Wasla Informatika', images: ['/opengraph-image'] },
     twitter: { card: 'summary_large_image' }, robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
     icons: {
@@ -60,7 +60,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const path = (href: string) => localizedPath(href, locale)
   return <html lang={locale} className={`${poppins.variable} ${jakarta.variable}`} id="top" data-scroll-behavior="smooth"><body><LocaleProvider locale={locale}>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Organization', '@id': `${siteURL()}/#organization`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, description: translate(homeSEO.description, locale), foundingDate: '2026-08',
+      { '@type': 'Organization', '@id': `${siteURL()}/#organization`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, description: locale === 'en' ? homeSEO.descriptionEn : homeSEO.description, foundingDate: '2026-08',
         logo: { '@type': 'ImageObject', '@id': `${siteURL()}/#logo`, url: `${siteURL()}/icons/icon-512.png`, contentUrl: `${siteURL()}/icons/icon-512.png`, width: 512, height: 512, caption: 'Wasla Informatika' },
         areaServed: serviceAreas.map(name => ({ '@type': 'City', name })),
         location: { '@id': `${siteURL()}/kontak#office` },

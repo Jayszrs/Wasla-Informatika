@@ -13,9 +13,10 @@ export const bekasiWebsiteSEO = {
 }
 export const bekasiWebsiteProjects = ['mahameru-baja-indonesia', 'sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 export const homeSEO = {
-  title: 'Jasa Pembuatan Website & Edukasi IT',
-  description: 'Jasa pembuatan website dan software di Bekasi dan Jabodetabek. Belajar coding, jaringan komputer, dan keamanan siber lewat kelas IT Wasla Informatika.',
-  introduction: 'Wasla Informatika menyediakan jasa pembuatan website dan jasa pembuatan software untuk bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi. Kami merancang website, aplikasi web, dan sistem operasional sesuai kebutuhan tim Anda.',
+  title: 'Jasa Pembuatan Website untuk Bisnis',
+  titleEn: 'Website Development for Businesses',
+  description: 'Jasa pembuatan website di Bekasi dan Jabodetabek untuk bisnis dan organisasi. Lihat contoh landing page, company profile, website CMS, serta paket Wasla Informatika.',
+  descriptionEn: 'Wasla Informatika builds websites for businesses and organisations in Bekasi and Greater Jakarta. Explore landing pages, company websites, CMS projects, and packages.',
 }
 export const serviceSEO: Record<string, { title: string; description: string }> = {
   'website-development': {
@@ -33,9 +34,10 @@ export const serviceSEO: Record<string, { title: string; description: string }> 
 }
 export function pageMeta(title: string, description: string, pathname: string, image?: string | null): Metadata {
   const isHome = pathname === '/' || pathname === '/en'
+  const canonical = new URL(pathname, siteURL())
   const fullTitle = isHome ? `Wasla Informatika | ${title}` : `${title} | Wasla Informatika`
-  return { metadataBase: new URL(siteURL()), title: { absolute: fullTitle }, description, alternates: { canonical: pathname },
-    openGraph: { title: fullTitle, description, url: pathname, locale: 'id_ID', type: 'website', siteName: 'Wasla Informatika', images: image ? [image] : ['/opengraph-image'] },
+  return { metadataBase: new URL(siteURL()), title: { absolute: fullTitle }, description, alternates: { canonical },
+    openGraph: { title: fullTitle, description, url: canonical, locale: 'id_ID', type: 'website', siteName: 'Wasla Informatika', images: image ? [image] : ['/opengraph-image'] },
     twitter: { card: 'summary_large_image', title: fullTitle, description, images: image ? [image] : ['/opengraph-image'] },
   }
 }
@@ -44,5 +46,7 @@ export async function localizedPageMeta(title: string, description: string, path
   const locale = await getLocale()
   const localized = localizedPath(pathname, locale)
   const result = pageMeta(translate(title, locale), translate(description, locale), localized, image)
-  return { ...result, alternates: { canonical: localized, languages: { 'id-ID': localizedPath(pathname, 'id'), 'en-US': localizedPath(pathname, 'en'), 'x-default': localizedPath(pathname, 'id') } }, openGraph: { ...result.openGraph, locale: locale === 'en' ? 'en_US' : 'id_ID' } }
+  const id = new URL(localizedPath(pathname, 'id'), siteURL())
+  const en = new URL(localizedPath(pathname, 'en'), siteURL())
+  return { ...result, alternates: { ...result.alternates, languages: { 'id-ID': id, 'en-US': en, 'x-default': id } }, openGraph: { ...result.openGraph, locale: locale === 'en' ? 'en_US' : 'id_ID' } }
 }

@@ -2,9 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { initialVideoItems, type VideoLibraryItem } from '@/shared/video-library'
-import { localizedPath } from '@/shared/i18n'
 import { parseVideoSource } from '@/shared/video-source'
 import { useLocale } from './locale-provider'
 import { Arrow } from './icons'
@@ -34,7 +32,7 @@ export function PortfolioNavigation() {
   return <nav className={`${styles.navigation} wrap`} aria-label={en ? 'Portfolio formats' : 'Format portofolio'}><a href="#website-portfolio">{en ? 'Websites & applications' : 'Website & aplikasi'}</a><a href="#video-portfolio">{en ? 'Video & creative work' : 'Video & karya kreatif'}<Arrow/></a></nav>
 }
 
-export function VideoPortfolio({ compact = false, items = initialVideoItems }: { compact?: boolean; items?: VideoLibraryItem[] }) {
+export function VideoPortfolio({ showAll = false, items = initialVideoItems }: { showAll?: boolean; items?: VideoLibraryItem[] }) {
   const en = useLocale() === 'en'
   const heading = useId()
   const galleryId = useId()
@@ -46,10 +44,10 @@ export function VideoPortfolio({ compact = false, items = initialVideoItems }: {
   const [retry, setRetry] = useState(0)
   const [channel, setChannel] = useState('all')
   const [expanded, setExpanded] = useState(false)
-  const films = compact ? items.filter(item => item.featured).slice(0, 2) : items.filter(item => item.channel === 'Pilihan')
+  const films = items.filter(item => item.channel === 'Pilihan')
   const channels = [...new Set(items.filter(item => item.channel !== 'Pilihan').map(item => item.channel))]
   const channelItems = items.filter(item => item.channel !== 'Pilihan' && (channel === 'all' || item.channel === channel))
-  const visibleChannelItems = expanded ? channelItems : channelItems.slice(0, 6)
+  const visibleChannelItems = showAll || expanded ? channelItems : channelItems.slice(0, 6)
   const queue = selected?.channel === 'Pilihan' ? items.filter(item => item.channel === 'Pilihan') : channelItems
   const open = useCallback((item: VideoLibraryItem) => { setStatus('loading'); setRetry(0); setSelected(item) }, [])
 
@@ -75,7 +73,7 @@ export function VideoPortfolio({ compact = false, items = initialVideoItems }: {
       <div className={styles.heading}><h2 id={heading}>{en ? <>Stories.<br/>In motion.</> : <>Cerita.<br/>Dalam gerak.</>}</h2><div><p>{en ? 'Films, editing and visual content from the Wasla portfolio.' : 'Film, editing, dan konten visual dari portofolio Wasla.'}</p><span>{items.length} {en ? 'works in the collection' : 'karya dalam koleksi'}</span></div></div>
       {!!films.length && <div className={styles.grid} aria-label={en ? 'Selected films' : 'Film pilihan'}>{films.map(item => <WorkCard key={item.key} item={item} open={open}/>)}</div>}
       {!items.length && <p>{en ? 'New work is being prepared.' : 'Karya baru sedang disiapkan.'}</p>}
-      {compact ? <div className={styles.more}><Link href={localizedPath('/portofolio#video-portfolio', en ? 'en' : 'id')}>{en ? 'Explore the full collection' : 'Jelajahi seluruh koleksi'}<Arrow diagonal/></Link></div> : !!channels.length && <div className={styles.channelSection}>
+      {!!channels.length && <div className={styles.channelSection}>
         <div className={styles.channelHeading}><h3>{en ? 'Across the channels.' : 'Karya lintas kanal.'}</h3><p>{en ? 'Choose a channel, then play a work from its gallery.' : 'Pilih kanal, lalu putar karya dari galerinya.'}</p></div>
         <div className={styles.tabs} role="tablist" aria-label={en ? 'Work channels' : 'Kanal karya'} onKeyDown={event => {
           const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))

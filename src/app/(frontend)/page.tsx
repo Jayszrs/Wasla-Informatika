@@ -8,7 +8,7 @@ import Image from 'next/image'
 import websiteCharacters from '../../../public/images/campaign/website-characters.webp'
 import { ButtonLink, ProjectCard } from '@/frontend/components/ui'
 import { ContactForm } from '@/frontend/components/contact-form'
-import { homeSEO, localizedPageMeta, serviceAreas, siteURL } from '@/frontend/lib/seo'
+import { homeSEO, localizedPageMeta, serviceAreas, serviceSEO, siteURL } from '@/frontend/lib/seo'
 import { StructuredData } from '@/frontend/components/structured-data'
 import { getLocale } from '@/frontend/lib/locale'
 import { localizedPath, translate } from '@/shared/i18n'
@@ -21,21 +21,38 @@ import { ProjectInstitutions } from '@/frontend/components/homepage-proof'
 import { VideoPortfolio } from '@/frontend/components/video-portfolio'
 import { SocialGallery } from '@/frontend/components/social-gallery'
 
-export async function generateMetadata() { return localizedPageMeta(homeSEO.title, homeSEO.description, '/') }
+export async function generateMetadata() {
+  const locale = await getLocale()
+  return locale === 'en' ? localizedPageMeta(homeSEO.titleEn, homeSEO.descriptionEn, '/') : localizedPageMeta(homeSEO.title, homeSEO.description, '/')
+}
 
 export default async function Home() {
   const locale = await getLocale()
   const url = `${siteURL()}${localizedPath('/', locale)}`
   const [settings, services, projects, testimonials, team, videos] = await Promise.all([getSettings(), getServices(), getProjects(), getTestimonials(), getTeam(), getVideoLibrary()])
-  const featured = projects.docs.filter(p => p.featured).sort(showcaseOrder).slice(0, 10)
+  const en = locale === 'en'
+  const title = en ? homeSEO.titleEn : homeSEO.title
+  const description = en ? homeSEO.descriptionEn : homeSEO.description
+  const orderedProjects = [...projects.docs].sort(showcaseOrder)
+  const websiteService = serviceSEO['website-development']
   const contacts = teamContacts(team.docs)
   return <ServerTranslation>{<>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: `Wasla Informatika | ${translate(homeSEO.title, locale)}`, description: translate(homeSEO.description, locale), inLanguage: locale === 'en' ? 'en-US' : 'id-ID', isPartOf: { '@id': `${siteURL()}/#website` }, about: { '@id': `${siteURL()}/#organization` }, mainEntity: { '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service` } },
-      { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(homeSEO.title, locale), description: translate(homeSEO.introduction, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: `Wasla Informatika | ${title}`, description, inLanguage: locale === 'en' ? 'en-US' : 'id-ID', isPartOf: { '@id': `${siteURL()}/#website` }, about: { '@id': `${siteURL()}/#organization` }, mainEntity: { '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service` } },
+      { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(websiteService.title, locale), description: translate(websiteService.description, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
     ] }}/>
     <HighlightsHero locale={locale}/>
+    <section className="wrap home-service-intro" aria-labelledby="home-service-title">
+      <div>
+        <h1 id="home-service-title">{title}</h1>
+        <p>{en ? 'Wasla Informatika builds landing pages, company websites and sites with a CMS for businesses and organisations across Jakarta, Bogor, Depok, Tangerang and Bekasi.' : 'Wasla Informatika membuat landing page, website company profile, dan website dengan CMS untuk bisnis dan organisasi di Jakarta, Bogor, Depok, Tangerang, dan Bekasi.'}</p>
+      </div>
+      <div className="home-service-actions">
+        <ButtonLink href="/layanan/website-development" arrow>{en ? 'Explore website development' : 'Lihat jasa pembuatan website'}</ButtonLink>
+        <ButtonLink href="/paket-website" variant="button-outline">{en ? 'Website packages' : 'Lihat paket website'}</ButtonLink>
+      </div>
+    </section>
     <ProjectInstitutions projects={projects.docs} locale={locale}/>
 
     <section className="project-showcase" id="featured-works"><div className="works-section wrap">
@@ -43,11 +60,10 @@ export default async function Home() {
         <div><h2 className="home-work-title">{locale === 'en' ? 'Built by Wasla' : 'Galeri karya Wasla'}</h2><p>Website dan aplikasi yang telah kami kerjakan untuk pendidikan, organisasi, dan bisnis.</p></div>
         <Image className="showcase-spot" src={websiteCharacters} alt="" sizes="(max-width: 620px) 106px, 184px"/>
       </div>
-      <div className="project-grid homepage-projects">{featured.map((p, index) => <ProjectCard key={p.id} project={p} lead={index === 0}/>)}</div>
-      {!featured.length && <p>Project sedang diperbarui. Mari diskusikan kebutuhan Anda.</p>}
-      <div className="section-action"><ButtonLink href="/portofolio" variant="button-outline">Lihat semua project</ButtonLink></div>
+      <div className="project-grid homepage-projects">{orderedProjects.map((p, index) => <ProjectCard key={p.id} project={p} lead={index === 0}/>)}</div>
+      {!orderedProjects.length && <p>Project sedang diperbarui. Mari diskusikan kebutuhan Anda.</p>}
     </div></section>
-    <VideoPortfolio compact items={videos}/>
+    <VideoPortfolio showAll items={videos}/>
     <WebsitePackages packages={settings.websitePackages}/>
 
     <div className="wrap home-resources">
