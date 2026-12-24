@@ -13,11 +13,11 @@ type Film = {
 }
 
 export const explainerPublished = '2026-12-24'
+export const heroPortraitMedia = '(max-width: 730px) and (orientation: portrait)'
 
 function explainer(name: string, slug: string, related: string, id: Copy, en: Copy): Film {
-  const video = '/videos/hero-motion-score-' + name
-  const poster = '/videos/hero-motion-hd-' + name
-  return { slug, source: video + '.mp4', mobileSource: video + '-mobile.mp4', poster: poster + '.webp', mobilePoster: poster + '-mobile.webp', uploaded: explainerPublished, duration: 60, related, id, en }
+  const root = '/videos/hero-motion-icons-' + name
+  return { slug, source: root + '.mp4', mobileSource: root + '-mobile.mp4', poster: root + '.webp', mobilePoster: root + '-mobile.webp', uploaded: explainerPublished, duration: 60, related, id, en }
 }
 
 export const heroFilms = {

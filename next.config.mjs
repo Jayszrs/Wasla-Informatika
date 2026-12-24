@@ -8,6 +8,7 @@ const nextConfig = {
     { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
     { protocol: 'https', hostname: 'img.antaranews.com', pathname: '/cache/**' },
     { protocol: 'https', hostname: 'wp.technologyreview.com', pathname: '/wp-content/uploads/**' },
+    { protocol: 'https', hostname: 'akcdn.detik.net.id', pathname: '/community/media/visual/**' },
     ...(process.env.S3_PUBLIC_URL ? [{ protocol: 'https', hostname: new URL(process.env.S3_PUBLIC_URL).hostname }] : []),
   ] },
   async redirects() {
@@ -20,8 +21,7 @@ const nextConfig = {
       // Search Console's Change of Address validation checks for 301 redirects on public pages.
       { source: '/:path*', has: legacyHost, destination: 'https://wasla.my.id/:path*', statusCode: 301 },
       { source: '/site.map', destination: '/sitemap.xml', statusCode: 301 },
-      { source: '/videos/hero-:version(onstage|motion-hd)-:asset([a-z-]+).mp4', destination: '/videos/hero-motion-score-:asset.mp4', permanent: true },
-      { source: '/videos/hero-onstage-:asset', destination: '/videos/hero-motion-hd-:asset', permanent: true },
+      { source: '/videos/hero-:version(onstage|motion-hd|motion-score)-:asset([a-z-]+).:format(mp4|webp)', destination: '/videos/hero-motion-icons-:asset.:format', permanent: true },
       { source: '/layanan', destination: '/tentang-kami#layanan', permanent: true },
       { source: '/en/layanan', destination: '/en/tentang-kami#layanan', permanent: true },
     ]

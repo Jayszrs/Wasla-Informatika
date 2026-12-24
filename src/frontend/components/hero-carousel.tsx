@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import Image from 'next/image'
-import { heroFilms, type HeroFilmName } from '@/shared/hero-films'
+import { heroFilms, heroPortraitMedia as portraitMedia, type HeroFilmName } from '@/shared/hero-films'
 import { Arrow, Icon } from './icons'
 import { useLocale } from './locale-provider'
 import styles from './highlights-hero.module.css'
 
-const portraitMedia = '(max-width: 730px) and (orientation: portrait)'
 const motionMedia = '(prefers-reduced-motion: reduce)'
 
 function setSource(video: HTMLVideoElement, name: HeroFilmName, portrait: boolean) {
@@ -22,11 +21,22 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
   const [slide, setSlide] = useState(0)
   const [sound, setSound] = useState(false)
   const [manualMotion, setManualMotion] = useState(false)
+  const carousel = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const finger = useRef<{ x: number; y: number } | null>(null)
   const labels = ['Video', ...chapters.map(item => item.label)]
   const name = slide === 0 ? 'film' : chapters[slide - 1].id
   const step = (direction: number) => setSlide(index => (index + direction + labels.length) % labels.length)
+
+  useEffect(() => {
+    const hero = carousel.current
+    if (!hero) return
+    const observer = new IntersectionObserver(([entry]) => {
+      hero.dataset.heroInView = String(entry.isIntersecting)
+    }, { rootMargin: '0px 0px -55px' })
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const player = video.current
@@ -101,7 +111,7 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
 
   const opening = heroFilms.film
   const soundLabel = sound ? (en ? 'Mute sound' : 'Bisukan suara') : (en ? 'Turn on sound' : 'Nyalakan suara')
-  return <section className={styles.carousel} aria-label={en ? 'Wasla highlights' : 'Sorotan Wasla'}
+  return <section ref={carousel} className={styles.carousel} data-hero-in-view="true" data-chapter-active={slide !== 0} aria-label={en ? 'Wasla highlights' : 'Sorotan Wasla'}
     onTouchStart={event => { const point = event.touches[0]; if (point) finger.current = { x: point.clientX, y: point.clientY } }} onTouchEnd={swipe} onTouchCancel={() => { finger.current = null }}
     onKeyDown={event => {
       if (!(event.target instanceof Element && event.target.closest('[data-hero-controls]'))) return

@@ -1,5 +1,22 @@
 #main { --ice: #f8f8f6; background: #fff; }
 
+@media (min-width: 1180px) {
+  #main { position: relative; }
+  #main::before, #main::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block: clamp(430px, 41vw, 660px) 24px;
+    width: min(145px, calc((100% - 1140px) / 2));
+    background: url('/images/brand/circuit-edge.svg') left top / 100% auto repeat-y;
+    opacity: .28;
+    pointer-events: none;
+  }
+  #main::before { inset-inline-start: 0; }
+  #main::after { inset-inline-end: 0; transform: scaleX(-1); background-position-y: 70px; }
+  #main:has([data-hero-controls])::before, #main:has([data-hero-controls])::after { inset-block-start: 100svh; }
+}
+
 #main :is(.illustrated-feature, .service-illustration, .home-learning, .process-section, .services-section),
 #main .services-section .service-card { background: #fff; color: var(--navy); }
 #main :is(.process-section, .services-section) :is(p, .process-number) { color: var(--slate); }

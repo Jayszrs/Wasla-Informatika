@@ -92,8 +92,8 @@ await page.evaluate(async paths => {
 
 function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   const canvas = document.querySelector('canvas')
-  const [width, height] = mobile ? [432, 864] : [1152, 648]
-  const [pixelWidth, pixelHeight] = mobile ? [720, 1440] : [1920, 1080]
+  const [width, height] = mobile ? [432, 768] : [1152, 648]
+  const [pixelWidth, pixelHeight] = mobile ? [1080, 1920] : [2560, 1440]
   if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
     canvas.width = pixelWidth
     canvas.height = pixelHeight
@@ -104,6 +104,45 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   const clamp = p => Math.min(1, Math.max(0, p))
   const land = p => 1 - Math.pow(1 - clamp(p), 4)
   const ease = p => { const q = clamp(p); return q*q*(3-2*q) }
+  const glyphs = {
+    window: new Path2D('M3 4h18v16H3zM3 8h18m-15-2h.01m3 0h.01'),
+    code: new Path2D('m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-3 16'),
+    document: new Path2D('M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6'),
+    grid: new Path2D('M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z'),
+    phone: new Path2D('M7 3h10v18H7zm3 15h4'),
+    router: new Path2D('M3 15h18v5H3zm4 2.5h.01m4 0h.01M7 10a7 7 0 0 1 10 0m-12-3a10 10 0 0 1 14 0m-9 5a3 3 0 0 1 4 0'),
+    globe: new Path2D('M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18Z'),
+    shield: new Path2D('m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6zm-4 9 3 3 5-6'),
+    check: new Path2D('M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm5 0 3 3 5-6'),
+    briefcase: new Path2D('M3 8h18v12H3zM8 8V4h8v4M3 13h18m-10 0v2h2v-2'),
+    coin: new Path2D('M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm9-5v10m3-8h-4a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9'),
+  }
+
+  function icon(name, x, y, size, color) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(size/24, size/24)
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1.65
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.stroke(glyphs[name])
+    ctx.restore()
+  }
+
+  function labelIcon(value) {
+    if (/anggaran|budget|penawaran/i.test(value)) return 'coin'
+    if (/router|alur/i.test(value)) return 'router'
+    if (/internet|website/i.test(value)) return 'globe'
+    if (/aman|sandi|tautan|autentikasi/i.test(value)) return 'shield'
+    if (/baca|materi|ajukan|cetak|brief/i.test(value)) return 'document'
+    if (/css|html|javascript|coba|latihan/i.test(value)) return 'code'
+    if (/magang|lowongan|intern|karier|profil/i.test(value)) return 'briefcase'
+    if (/ponsel|perangkat/i.test(value)) return 'phone'
+    if (/dashboard|jadwal|cakupan|operasi/i.test(value)) return 'grid'
+    if (/uji|cek|kuis|periksa|absensi/i.test(value)) return 'check'
+    return 'window'
+  }
 
   function round(x, y, w, h, radius, color) {
     ctx.beginPath()
@@ -132,6 +171,19 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.restore()
   }
 
+  function portraitHeadline(value, progress) {
+    const size = 44
+    ctx.font = '770 ' + size + 'px Wasla'
+    const rows = ['']
+    for (const word of value.split(' ')) {
+      const index = rows.length - 1
+      const line = rows[index] ? rows[index] + ' ' + word : word
+      if (ctx.measureText(line).width > 358 && rows[index]) rows.push(word)
+      else rows[index] = line
+    }
+    rows.forEach((row, index) => typeIn(row, 36, 427 + index * 51, size, '#fff9ef', progress - index * .15, 358))
+  }
+
   function photo(source, x, y, w, h, radius, focus = .5, top = false) {
     const image = images[source]
     const sizing = Math.max(w / image.width, h / image.height)
@@ -153,9 +205,11 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.rotate(angle)
     ctx.globalAlpha *= a
     ctx.font = '620 ' + size + 'px Wasla'
-    const w = ctx.measureText(value).width + 28
+    const textX = size + 15
+    const w = ctx.measureText(value).width + textX + 13
     round(0, 0, w, size+14, 8, background)
-    text(value, 14, 2, size, color, w-28)
+    icon(labelIcon(value), 9, 7, size, color)
+    text(value, textX, 2, size, color, w-textX-12)
     ctx.restore()
   }
 
@@ -199,7 +253,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     const a = land(t /.8)
     const drift = Math.sin(t * .55) * 9
     planarField(film.paper, t /.65, 24)
-    fieldTitle(scene.headline, 29, 43, 58, (t-.18)/.76, t/.65, 24, 490)
+    if (!mobile) fieldTitle(scene.headline, 29, 43, 58, (t-.18)/.76, t/.65, 24, 490)
     if (useCutout) {
       const image = images[talent]
       const scale = Math.min(401 / image.width, 372 / image.height) * (.92 + a*.08)
@@ -232,7 +286,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     const a=land(t/.72)
     const veryLate=ease((t-5.2)/1.5)
     planarField(film.paper,t/.65,-23)
-    fieldTitle(scene.headline, 21, 27, 49, (t-.23)/.78, t/.65, -23)
+    if (!mobile) fieldTitle(scene.headline, 21, 27, 49, (t-.23)/.78, t/.65, -23)
     ctx.save()
     ctx.translate(278+(1-a)*115-veryLate*19,223+(1-a)*51)
     ctx.transform(1,.018,-.085,1,0,0)
@@ -265,7 +319,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   function editor(scene,t){
     const a=land(t/.7)
     planarField(film.paper,t/.8,13)
-    fieldTitle(scene.headline,25,36,48,(t-.25)/.7,t/.8,13)
+    if (!mobile) fieldTitle(scene.headline,25,36,48,(t-.25)/.7,t/.8,13)
     ctx.save()
     ctx.translate(42+(1-a)*116,124)
     ctx.rotate(-.075)
@@ -302,7 +356,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.beginPath()
     ctx.moveTo(-227,-112);ctx.lineTo(253,-139);ctx.lineTo(214,138);ctx.lineTo(-244,173);ctx.closePath();ctx.fill()
     ctx.restore()
-    typeIn(scene.headline,27,22,48,'#fff9ef',(t-.16)/.71)
+    if (!mobile) typeIn(scene.headline,27,22,48,'#fff9ef',(t-.16)/.71)
     for(const [i,value] of scene.list.entries()){
       const a=land((t-.65-i*.68)/.57)
       const emphasis=ease((t-4-i*.65)/.4)
@@ -313,8 +367,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       const bg=emphasis > .5 ? film.ink : '#fffdf8'
       const fg=emphasis > .5 ? '#fffdf8' : film.ink
       round(0,0,447-i*15,60,7,bg)
-      line(15,29,23,37,emphasis>.5?film.paper:film.accent,3)
-      line(23,37,37,21,emphasis>.5?film.paper:film.accent,3)
+      icon(labelIcon(value), 13, 16, 28, emphasis > .5 ? film.paper : film.ink)
       text(value,55,10,29,fg,374-i*15)
       ctx.restore()
     }
@@ -323,7 +376,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
 
   function flow(scene,t){
     const a=land(t/.7)
-    typeIn(scene.headline,23,37,53,'#fff9ef',(t-.16)/.77)
+    if (!mobile) typeIn(scene.headline,23,37,53,'#fff9ef',(t-.16)/.77)
     const nodes=[[83,236],[265,169],[444,232]]
     let previous=null
     for(const [i,value] of scene.flow.entries()){
@@ -338,8 +391,10 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       const highlight=ease((t-3.5-i*.7)/.45)
       ctx.beginPath();ctx.arc(0,0,58,0,Math.PI*2);ctx.fillStyle=highlight>.5?film.ink:film.paper;ctx.fill()
       ctx.beginPath();ctx.arc(0,0,45+(1-a)*7,0,Math.PI*2);ctx.strokeStyle=highlight>.5?film.paper:film.ink;ctx.lineWidth=2;ctx.stroke()
+      const ink=highlight>.5?'#fffaf1':film.ink
+      icon(labelIcon(value), -14, -30, 28, ink)
       ctx.textAlign='center'
-      text(value,0,-14,23,highlight>.5?'#fffaf1':film.ink,111)
+      text(value,0,4,19,ink,86)
       ctx.restore()
       previous=[x,y]
     }
@@ -357,7 +412,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.rotate(-.08*(1-a))
     ctx.drawImage(logo,-w/2,-w*logo.height/logo.width/2,w,w*logo.height/logo.width)
     ctx.restore()
-    fieldTitle(scene.headline,24,253,53,(t-.58)/.8,t/.75,10)
+    if (!mobile) fieldTitle(scene.headline,24,253,53,(t-.58)/.8,t/.75,10)
     label(scene.labels[0],95,338,-.035,(t-1.4)/.72,'#fff9ef',film.ink,23)
   }
 
@@ -373,8 +428,8 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.fillStyle=backdrop
     ctx.fillRect(0,0,width,height)
     ctx.save()
-    const scale = mobile ? .64 : 1.02
-    ctx.translate((mobile?37:580)+(1-a)*17-exit*73,mobile?104:111)
+    const scale = mobile ? .68 : 1.02
+    ctx.translate((mobile?24:580)+(1-a)*17-exit*73,mobile?84:111)
     ctx.scale(scale,scale)
     ctx.globalAlpha=(.35+.65*a)*(1-.93*exit)
     if(scene.photo)subject(t,length,scene,index===0)
@@ -384,6 +439,15 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     else if(scene.flow)flow(scene,t)
     else end(scene,t)
     ctx.restore()
+    if (mobile) {
+      ctx.save()
+      ctx.globalAlpha = 1 - exit
+      portraitHeadline(scene.headline, (t-.22)/.78)
+      const logo = images[mark]
+      ctx.globalAlpha *= land((t-.6)/.8)
+      ctx.drawImage(logo,36,677,58,58*logo.height/logo.width)
+      ctx.restore()
+    }
   }
 
   return Array.from({length:count},(_,i)=>{
@@ -396,13 +460,14 @@ try {
   for (const name of selected) {
     for (const mobile of formats) {
       const variant = name + (mobile ? '-mobile' : '')
-      const output = 'public/videos/hero-motion-score-' + variant + '.mp4'
-      const posterPath = 'public/videos/hero-motion-hd-' + variant + '.webp'
+      const stem = 'public/videos/hero-motion-icons-' + variant
+      const output = stem + '.mp4'
+      const posterPath = stem + '.webp'
       const render = { film: films[name], mobile, fps, mark, talent: portraitPath(name) }
       const encode = spawn(ffmpeg, [
         '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-i',openingFilm,
         '-filter_complex',soundtrack,'-map','0:v:0','-map','[audio]','-c:a','aac','-ar','48000','-b:a','144k',
-        '-c:v','libx264','-preset','veryfast','-threads','3','-crf',mobile?'22':'21','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
+        '-c:v','libx264','-preset','veryfast','-threads','2','-crf',mobile?'23':'22','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
         '-t',String(seconds),output,
       ], {stdio:['pipe','inherit','inherit']})
       const done = once(encode,'exit')

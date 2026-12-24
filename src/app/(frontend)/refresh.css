@@ -62,7 +62,13 @@
 .promo-terms ul { padding: 12px 0 18px 22px; color: #385775; }
 .promo-terms li + li { margin-top: 6px; }
 
-.site-footer.compact-footer { padding-block: 42px 0; border-top: 1px solid var(--line); background: #fff; color: var(--navy); }
+.site-footer.compact-footer {
+  --footer-wave-height: clamp(46px, 6.5vw, 106px);
+  padding-block: calc(var(--footer-wave-height) + 30px) 0;
+  background: linear-gradient(#fff 0 var(--footer-wave-height), #f8fafb var(--footer-wave-height));
+  color: var(--navy);
+}
+.compact-footer::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--footer-wave-height); background: url('/images/brand/footer-wave.svg') center / 100% 100% no-repeat; pointer-events: none; }
 .compact-footer .footer-top { grid-template-columns: 1.1fr 1fr .85fr minmax(100px, 185px); padding-bottom: 24px; gap: 22px 32px; }
 .compact-footer .footer-spot { align-self: center; width: 100%; height: auto; }
 .compact-footer .footer-brand { margin-bottom: 7px; }
@@ -75,9 +81,14 @@
 .compact-footer :is(.compact-socials, .footer-statement, .footer-explore, .footer-bottom) a { color: var(--slate); }
 .compact-footer :is(.compact-socials, .footer-statement, .footer-explore, .footer-bottom) a:hover { color: var(--action); }
 .compact-footer .footer-bottom { border-top: 1px solid var(--line); color: var(--slate); }
+@media (min-width: 768px) and (max-width: 1550px) {
+  .compact-footer .footer-bottom { padding-bottom: 62px; }
+}
 @media (max-width: 767px) {
-  .site-footer.compact-footer { padding-top: 29px; }
-  .compact-footer .footer-top { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+  .site-footer.compact-footer { padding-top: calc(var(--footer-wave-height) + 23px); }
+  .compact-footer .footer-top { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 21px 14px; }
   .compact-footer .footer-statement { grid-column: 1; }
   .compact-footer .footer-spot { grid-column: 2; grid-row: 1; justify-self: end; max-width: 135px; }
+  .compact-footer .footer-bottom { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .compact-footer .footer-explore a { line-height: 1.4; padding-block: 5px; }
 }

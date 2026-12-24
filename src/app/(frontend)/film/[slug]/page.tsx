@@ -7,6 +7,7 @@ import { getLocale } from '@/frontend/lib/locale'
 import { localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { heroFilms, heroFilmPath } from '@/shared/hero-films'
 import { localizedPath } from '@/shared/i18n'
+import { FilmPlayer } from './film-player'
 import styles from './film.module.css'
 
 const films = Object.values(heroFilms)
@@ -54,10 +55,7 @@ export default async function FilmPage({ params }: Props) {
       publisher: { '@id': siteURL() + '/#organization' },
     }}/>
     <h1>{copy.title}</h1>
-    <video className={styles.player} poster={film.poster} preload="none" controls playsInline aria-label={copy.title}>
-      <source src={film.source} type="video/mp4"/>
-      <a href={film.source}>{en ? 'Open video' : 'Buka video'}</a>
-    </video>
+    <FilmPlayer source={film.source} mobileSource={film.mobileSource} poster={film.poster} mobilePoster={film.mobilePoster} title={copy.title} fallback={en ? 'Open video' : 'Buka video'}/>
     <div className={styles.details}>
       <p>{copy.description}</p>
       <ul aria-label={en ? 'Topics in this film' : 'Topik dalam film'}>{copy.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
