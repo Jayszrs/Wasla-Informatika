@@ -72,6 +72,11 @@ test('sitemap, crawler rules, and stable branded icons are accessible', async ({
   }
   expect(xml).not.toMatch(/\/admin|\/preview/)
   expect(xml).toContain('hreflang="x-default"')
+  const english = await page.goto('/en')
+  expect(english?.status()).toBe(200)
+  expect(new URL((await page.locator('link[rel="canonical"]').getAttribute('href'))!).pathname).toBe('/en')
+  expect(new URL((await page.locator('link[rel="alternate"][hreflang="id-ID"]').getAttribute('href'))!).pathname).toBe('/')
+  expect(new URL((await page.locator('link[rel="alternate"][hreflang="en-US"]').getAttribute('href'))!).pathname).toBe('/en')
   expect(xml).toContain('/film/belajar-it-dari-dasar</loc>')
   expect(xml).toContain('/videos/hero-motion-icons-learning.mp4</video:content_loc>')
   const alias = await request.get('/site.map', { maxRedirects: 0 })

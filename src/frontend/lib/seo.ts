@@ -34,7 +34,7 @@ export const serviceSEO: Record<string, { title: string; description: string }> 
 }
 export function pageMeta(title: string, description: string, pathname: string, image?: string | null): Metadata {
   const isHome = pathname === '/' || pathname === '/en'
-  const canonical = new URL(pathname, siteURL())
+  const canonical = new URL(pathname, siteURL()).href
   const fullTitle = isHome ? `Wasla Informatika | ${title}` : `${title} | Wasla Informatika`
   return { metadataBase: new URL(siteURL()), title: { absolute: fullTitle }, description, alternates: { canonical },
     openGraph: { title: fullTitle, description, url: canonical, locale: 'id_ID', type: 'website', siteName: 'Wasla Informatika', images: image ? [image] : ['/opengraph-image'] },
@@ -46,7 +46,7 @@ export async function localizedPageMeta(title: string, description: string, path
   const locale = await getLocale()
   const localized = localizedPath(pathname, locale)
   const result = pageMeta(translate(title, locale), translate(description, locale), localized, image)
-  const id = new URL(localizedPath(pathname, 'id'), siteURL())
-  const en = new URL(localizedPath(pathname, 'en'), siteURL())
+  const id = new URL(localizedPath(pathname, 'id'), siteURL()).href
+  const en = new URL(localizedPath(pathname, 'en'), siteURL()).href
   return { ...result, alternates: { ...result.alternates, languages: { 'id-ID': id, 'en-US': en, 'x-default': id } }, openGraph: { ...result.openGraph, locale: locale === 'en' ? 'en_US' : 'id_ID' } }
 }
