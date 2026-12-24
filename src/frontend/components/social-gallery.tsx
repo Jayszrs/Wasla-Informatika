@@ -1,18 +1,15 @@
 import Image from 'next/image'
-import creative from '../../../public/images/campaign/creative-studio.webp'
-import web from '../../../public/images/campaign/web-studio.webp'
-import workflow from '../../../public/images/campaign/workflow-characters.webp'
+import verifiedPosts from '@/shared/data/wasla-social-posts.json'
 import type { SiteSetting } from '@/shared/content-types'
 import type { Locale } from '@/shared/i18n'
 import { seoImageSource } from '@/shared/media'
 import { parseSocialLink, parseSocialPost, type SocialPlatform } from '@/shared/social-posts'
-import { Arrow } from './icons'
 import styles from './social-gallery.module.css'
 
 const channels = [
-  { id: 'instagram', name: 'Instagram', profile: 'https://www.instagram.com/waslaformatika.id/', artwork: web },
-  { id: 'facebook', name: 'Facebook', profile: 'https://www.facebook.com/profile.php?id=61578055406538', artwork: workflow },
-  { id: 'tiktok', name: 'TikTok', profile: 'https://www.tiktok.com/@waslainformatika', artwork: creative },
+  { id: 'instagram', name: 'Instagram', profile: 'https://www.instagram.com/waslaformatika.id/' },
+  { id: 'facebook', name: 'Facebook', profile: 'https://www.facebook.com/profile.php?id=61578055406538' },
+  { id: 'tiktok', name: 'TikTok', profile: 'https://www.tiktok.com/@waslainformatika' },
 ] as const
 const socialGlyphs: Record<SocialPlatform, string> = {
   instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm10.5 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
@@ -23,46 +20,57 @@ const socialGlyphs: Record<SocialPlatform, string> = {
 export function SocialGallery({ settings, locale }: { settings: Pick<SiteSetting, 'socials' | 'socialPosts'>; locale: Locale }) {
   const en = locale === 'en'
   const profiles = settings.socials?.flatMap(item => parseSocialLink(item.url) ?? []) ?? []
-  const posts = settings.socialPosts?.flatMap(item => {
+  const saved = settings.socialPosts?.map(item => ({
+    url: item.url,
+    title: item.title,
+    thumbnail: seoImageSource(item.thumbnail),
+  })) ?? []
+  const defaults = verifiedPosts.map(item => ({ url: item.url, title: item.title[locale], thumbnail: item.thumbnail }))
+  const posts = new Map<string, { url: string; title?: string | null; thumbnail?: string; platform: SocialPlatform }>()
+  for (const item of [...saved, ...defaults]) {
     const social = parseSocialPost(item.url)
-    return social ? [{ ...item, platform: social.platform, href: social.url.href }] : []
-  }) ?? []
+    if (!social) continue
+    const path = social.url.pathname.replace(/\/$/, '')
+    const query = social.platform === 'facebook' ? social.url.searchParams : new URLSearchParams()
+    const identifiers = ['id', 'story_fbid', 'fbid', 'v'].flatMap(key => query.has(key) ? [[key, query.get(key)!]] : [])
+    const key = social.platform + ':' + path + ':' + new URLSearchParams(identifiers).toString()
+    const previous = posts.get(key)
+    if (previous) {
+      previous.thumbnail ||= item.thumbnail
+      previous.title ||= item.title
+      continue
+    }
+    posts.set(key, { url: social.url.href, title: item.title, thumbnail: item.thumbnail, platform: social.platform })
+  }
 
   return <section className={styles.section} id="media-sosial" aria-labelledby="social-title">
     <div className="wrap">
       <header className={styles.heading}>
         <h2 id="social-title">{en ? 'Wasla on social media' : 'Wasla di media sosial'}</h2>
-        <p>{en ? 'Follow Wasla projects and updates on Instagram, Facebook and TikTok.' : 'Ikuti karya dan kabar Wasla di Instagram, Facebook, dan TikTok.'}</p>
+        <nav className={styles.profiles} aria-label={en ? 'Wasla social accounts' : 'Akun media sosial Wasla'}>
+          {channels.map(channel => {
+            const profile = profiles.find(item => item.platform === channel.id)?.url.href ?? channel.profile
+            return <a key={channel.id} className={styles.profile} href={profile} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={socialGlyphs[channel.id]}/></svg>
+              {channel.name}
+            </a>
+          })}
+        </nav>
       </header>
       <div className={styles.grid}>
-        {channels.flatMap(channel => {
-          const profile = profiles.find(item => item.platform === channel.id)?.url ?? new URL(channel.profile)
-          const username = channel.id === 'facebook' ? undefined : profile.pathname.match(/^\/@?([\w.]+)\/?$/)?.[1]
-          const handle = username ? '@' + username : 'Wasla Informatika'
-          const entries = [...new Map(posts.filter(item => item.platform === channel.id).map(item => [item.href, item])).values()]
-          const cards = entries.length ? entries : [{ href: profile.href, title: null, thumbnail: null }]
-
-          return cards.map(card => {
-            const isPost = entries.length > 0
-            const image = seoImageSource(card.thumbnail)
-            const action = isPost ? (en ? 'View post' : 'Lihat postingan') : (en ? 'Open profile' : 'Buka profil')
-            return <article className={styles.card} key={card.href} data-social-platform={channel.id} data-social-post={isPost}>
-              <a className={styles.link} href={card.href} target="_blank" rel="noopener noreferrer" aria-label={`${action} ${channel.name}${card.title ? ' · ' + card.title : ''}`}>
-                <div className={styles.channel}>
-                  <span className={styles.icon} aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d={socialGlyphs[channel.id]}/></svg></span>
-                  <h3>{channel.name}</h3>
-                  <span className={styles.handle}>{handle}</span>
-                </div>
-                <div className={styles.cover}>
-                  <Image src={image ?? channel.artwork} alt="" fill sizes="(max-width: 600px) 93vw, (max-width: 900px) 46vw, 355px" className={!image ? styles.illustration : undefined}/>
-                </div>
-                <div className={styles.details}>
-                  {card.title && <strong>{card.title}</strong>}
-                  <span className={styles.action}>{action}<Arrow diagonal/></span>
-                </div>
-              </a>
-            </article>
-          })
+        {[...posts.values()].map(post => {
+          const channel = channels.find(item => item.id === post.platform)!
+          return <article className={styles.card} key={post.url} data-social-platform={post.platform} data-social-post="true">
+            <a className={styles.link} href={post.url} target="_blank" rel="noopener noreferrer">
+              {post.thumbnail && <div className={styles.cover}>
+                <Image src={post.thumbnail} alt="" fill sizes="(max-width: 600px) 46vw, (max-width: 1000px) 31vw, 260px"/>
+              </div>}
+              <div className={styles.details}>
+                <span>{channel.name}</span>
+                <h3>{post.title || (en ? 'Open post on ' : 'Buka unggahan di ') + channel.name}</h3>
+              </div>
+            </a>
+          </article>
         })}
       </div>
     </div>
