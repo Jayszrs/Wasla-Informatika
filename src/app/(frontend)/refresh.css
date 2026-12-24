@@ -64,23 +64,25 @@
 
 .site-footer.compact-footer {
   --footer-wave-height: clamp(46px, 6.5vw, 106px);
+  --footer-copy: #d2e0ee;
+  --footer-accent: #ffd58b;
   padding-block: calc(var(--footer-wave-height) + 30px) 0;
-  background: linear-gradient(#fff 0 var(--footer-wave-height), #f8fafb var(--footer-wave-height));
-  color: var(--navy);
+  background: linear-gradient(#fff 0 var(--footer-wave-height), #102945 var(--footer-wave-height), #091a30);
+  color: #fff;
 }
 .compact-footer::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--footer-wave-height); background: url('/images/brand/footer-wave.svg') center / 100% 100% no-repeat; pointer-events: none; }
 .compact-footer .footer-top { grid-template-columns: 1.1fr 1fr .85fr minmax(100px, 185px); padding-bottom: 24px; gap: 22px 32px; }
 .compact-footer .footer-spot { align-self: center; width: 100%; height: auto; }
 .compact-footer .footer-brand { margin-bottom: 7px; }
-.compact-footer .footer-statement p { color: var(--slate); font-size: 14px; margin-bottom: 9px; }
+.compact-footer .footer-statement p { color: var(--footer-copy); font-size: 14px; margin-bottom: 9px; }
 .compact-footer .footer-email { display: inline-flex; min-height: 41px; align-items: center; }
 .compact-footer .footer-explore { gap: 0; }
-.compact-footer .footer-explore h2 { margin-bottom: 6px; color: var(--navy); font-weight: 750; }
+.compact-footer .footer-explore h2 { margin-bottom: 6px; color: #fff; font-weight: 750; }
 .compact-footer .compact-socials { display: flex; flex-wrap: wrap; gap: 5px 15px; font-size: 12px; }
 .compact-footer .compact-socials a { display: inline-flex; min-height: 37px; align-items: center; }
-.compact-footer :is(.compact-socials, .footer-statement, .footer-explore, .footer-bottom) a { color: var(--slate); }
-.compact-footer :is(.compact-socials, .footer-statement, .footer-explore, .footer-bottom) a:hover { color: var(--action); }
-.compact-footer .footer-bottom { border-top: 1px solid var(--line); color: var(--slate); }
+.compact-footer :is(.compact-socials, .footer-statement, .footer-explore, .footer-bottom) a { color: var(--footer-copy); }
+.compact-footer :is(.compact-socials, .footer-statement, .footer-explore, .footer-bottom) a:is(:hover, :focus-visible) { color: var(--footer-accent); }
+.compact-footer .footer-bottom { border-top: 1px solid #a9c6e34d; color: var(--footer-copy); }
 @media (min-width: 768px) and (max-width: 1550px) {
   .compact-footer .footer-bottom { padding-bottom: 62px; }
 }

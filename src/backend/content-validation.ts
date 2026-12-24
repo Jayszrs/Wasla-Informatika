@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { studioSchema, type Field } from '../shared/studio-schema'
 import { validPublicLink } from '../shared/validation'
 import { parseVideoSource } from '../shared/video-source'
+import { parseSocialPost } from '../shared/social-posts'
 const link = (v: string) => !v || validPublicLink(v)
 function fieldSchema(field: Field): z.ZodType {
   let schema: z.ZodType
@@ -33,6 +34,9 @@ export function validateDocument(collection: string, input: unknown, partial = f
   const parsed = validator.safeParse(input)
   if (!parsed.success) return { error: parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('\n') }
   const data = parsed.data as Record<string, unknown>
+  if (collection === 'site-settings' && Array.isArray(data.socialPosts) && data.socialPosts.some(post => !parseSocialPost(post.url))) {
+    return { error: 'Gunakan tautan yang menuju ke postingan tertentu di Instagram, Facebook, atau TikTok.' }
+  }
   if (collection === 'careers') {
     try {
       const source = new URL(String(data.url))

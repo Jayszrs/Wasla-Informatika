@@ -19,6 +19,7 @@ import { HighlightsHero } from '@/frontend/components/highlights-hero'
 import { showcaseOrder } from '@/shared/showcase'
 import { ProjectInstitutions } from '@/frontend/components/homepage-proof'
 import { VideoPortfolio } from '@/frontend/components/video-portfolio'
+import { SocialGallery } from '@/frontend/components/social-gallery'
 
 export async function generateMetadata() { return localizedPageMeta(homeSEO.title, homeSEO.description, '/') }
 
@@ -53,6 +54,8 @@ export default async function Home() {
       <article><HighlightArt subject="learning" sizes="(max-width: 640px) 115px, 170px"/><div><h2>{locale === 'en' ? 'IT education' : 'Edukasi IT'}</h2><p>{locale === 'en' ? 'Practice web coding, computer networks, and defensive cybersecurity.' : 'Belajar coding web, jaringan komputer, dan keamanan siber defensif.'}</p><Link className="feature-action" href="/e-learning">{locale === 'en' ? 'Browse IT classes' : 'Lihat kelas IT'}<Arrow diagonal/></Link></div></article>
       <article><HighlightArt subject="career" sizes="(max-width: 640px) 115px, 170px"/><div><h2>{locale === 'en' ? 'Jobs & internships' : 'Lowongan & magang'}</h2><p>{locale === 'en' ? 'Find job listings and internships shared in the Wasla career directory.' : 'Cari info lowongan IT dan magang di direktori Karier Wasla.'}</p><Link className="feature-action" href="/karier">{locale === 'en' ? 'Browse job listings' : 'Buka info lowongan'}<Arrow diagonal/></Link></div></article>
     </div>
+
+    <SocialGallery settings={settings} locale={locale}/>
 
     <section className="agency-feature wrap">
       <div className="agency-feature-visual agency-feature-static illustrated-feature"><Image src="/images/campaign/workflow-characters.webp" quality={90} alt="" width={1393} height={1037} sizes="(max-width: 768px) 100vw, 50vw"/></div>

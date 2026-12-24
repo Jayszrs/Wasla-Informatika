@@ -1,0 +1,33 @@
+.section {
+  padding-block: clamp(42px, 7vw, 94px);
+  background: radial-gradient(ellipse at 12% 10%, #fbf7eb, transparent 64%);
+  scroll-margin-top: 100px;
+}
+.heading { margin: 0 auto clamp(24px, 4vw, 48px); text-align: center; }
+.heading h2 { font-size: clamp(29px, 4.4vw, 54px); line-height: 1.12; }
+.heading p { margin: 10px auto 0; color: var(--slate); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(13px, 2vw, 25px); }
+.card { min-width: 0; border: 1px solid #d9e3eb; border-radius: 15px; background: #fff; }
+.link { display: flex; flex-direction: column; height: 100%; border-radius: inherit; }
+.channel { display: flex; align-items: center; gap: 8px; min-height: 55px; padding: 10px 13px; }
+.channel h3 { flex: none; font-size: 15px; }
+.icon { display: grid; flex: none; place-items: center; width: 31px; height: 31px; border-radius: 8px; color: #89344f; background: #f7e9ee; }
+.card[data-social-platform="facebook"] .icon { color: #18508e; background: #e7f0fa; }
+.card[data-social-platform="tiktok"] .icon { color: #124640; background: #e3f1ef; }
+.handle { min-width: 0; margin-inline-start: auto; color: var(--slate); font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; text-align: end; }
+.cover { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: #f9f3e9; }
+.cover img { object-fit: cover; }
+.cover .illustration { box-sizing: border-box; object-fit: contain; padding: clamp(12px, 2vw, 24px); }
+.card[data-social-platform="facebook"] .cover { background: #edf3fa; }
+.card[data-social-platform="tiktok"] .cover { background: #edf5f3; }
+.details { display: grid; gap: 9px; padding: 12px 14px; }
+.details strong { font-family: var(--font-display); font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.action { display: flex; align-items: center; justify-content: space-between; min-height: 25px; color: var(--navy); font-size: 12px; font-weight: 650; }
+.link:is(:hover, :focus-visible) .action { color: var(--action); }
+.action svg { width: 17px; height: 17px; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .cover { aspect-ratio: 16 / 9; }
+  .heading { text-align: left; }
+}

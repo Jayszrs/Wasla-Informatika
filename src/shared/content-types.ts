@@ -289,6 +289,7 @@ export interface SiteSetting {
       }[]
     | null;
   footerNote?: string | null;
+  socialPosts?: { url: string; title?: string | null; thumbnail?: number | Media | null; id?: string | null }[] | null;
   seoDescription?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
