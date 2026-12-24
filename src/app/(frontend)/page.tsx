@@ -5,6 +5,7 @@ import { getServices, getProjects, getSettings, getTestimonials, getTeam, getVid
 import { Arrow, Icon } from '@/frontend/components/icons'
 import { HighlightArt } from '@/frontend/components/highlight-art'
 import Image from 'next/image'
+import websiteCharacters from '../../../public/images/campaign/website-characters.webp'
 import { ButtonLink, ProjectCard } from '@/frontend/components/ui'
 import { ContactForm } from '@/frontend/components/contact-form'
 import { homeSEO, localizedPageMeta, serviceAreas, siteURL } from '@/frontend/lib/seo'
@@ -37,7 +38,10 @@ export default async function Home() {
     <ProjectInstitutions projects={projects.docs} locale={locale}/>
 
     <section className="project-showcase" id="featured-works"><div className="works-section wrap">
-      <div className="section-heading showcase-heading"><h2 className="home-work-title">{locale === 'en' ? 'Built by Wasla' : 'Galeri karya Wasla'}</h2><p>Website dan aplikasi yang telah kami kerjakan untuk pendidikan, organisasi, dan bisnis.</p></div>
+      <div className="section-heading showcase-heading">
+        <div><h2 className="home-work-title">{locale === 'en' ? 'Built by Wasla' : 'Galeri karya Wasla'}</h2><p>Website dan aplikasi yang telah kami kerjakan untuk pendidikan, organisasi, dan bisnis.</p></div>
+        <Image className="showcase-spot" src={websiteCharacters} alt="" sizes="(max-width: 620px) 106px, 184px"/>
+      </div>
       <div className="project-grid homepage-projects">{featured.map((p, index) => <ProjectCard key={p.id} project={p} lead={index === 0}/>)}</div>
       {!featured.length && <p>Project sedang diperbarui. Mari diskusikan kebutuhan Anda.</p>}
       <div className="section-action"><ButtonLink href="/portofolio" variant="button-outline">Lihat semua project</ButtonLink></div>

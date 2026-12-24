@@ -1,4 +1,4 @@
-.section { position: relative; isolation: isolate; overflow: hidden; padding-block: 80px 90px; background: #f0f4f8; color: #071a33; scroll-margin-top: 80px; }
+.section { position: relative; isolation: isolate; overflow: hidden; padding-block: 80px 90px; background: #fff; color: #071a33; scroll-margin-top: 80px; }
 .ornament { position: absolute; top: -70px; right: -190px; z-index: -1; width: min(80vw, 1000px); color: #8ca3bc; opacity: .35; pointer-events: none; }
 .content { position: relative; }
 .navigation { display: flex; gap: 12px 30px; flex-wrap: wrap; padding-bottom: 20px; }

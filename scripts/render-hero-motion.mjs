@@ -71,13 +71,13 @@ const page = await browser.newPage()
 await page.route('https://render.wasla.local/**', async route => {
   const pathname = new URL(route.request().url()).pathname
   if (pathname === '/') {
-    return route.fulfill({ contentType: 'text/html', body: '<style>@font-face{font-family:Poppins;src:url(/fonts/Poppins-SemiBold.woff2)}body{margin:0}</style><canvas></canvas>' })
+    return route.fulfill({ contentType: 'text/html', body: '<style>@font-face{font-family:Wasla;src:url(/fonts/PlusJakartaSans-Latin.woff2);font-weight:200 800}body{margin:0}</style><canvas></canvas>' })
   }
   return route.fulfill({ contentType: pathname.endsWith('.woff2') ? 'font/woff2' : 'image/webp', body: await fs.readFile('public' + pathname) })
 })
 await page.goto('https://render.wasla.local')
 await page.evaluate(async paths => {
-  await document.fonts.load('32px Poppins')
+  await document.fonts.load('760 48px Wasla')
   window.filmImages = Object.fromEntries(await Promise.all(paths.map(async pathname => {
     const image = new Image()
     image.src = pathname
@@ -88,8 +88,12 @@ await page.evaluate(async paths => {
 
 function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   const canvas = document.querySelector('canvas')
-  const [width, height] = mobile ? [432, 864] : [1152, 690]
-  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
+  const [width, height] = mobile ? [432, 864] : [1152, 648]
+  const [pixelWidth, pixelHeight] = mobile ? [720, 1440] : [1920, 1080]
+  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+    canvas.width = pixelWidth
+    canvas.height = pixelHeight
+  }
   const ctx = canvas.getContext('2d', { alpha: false })
   const images = window.filmImages
   const cuts = [0, 7.5, 17, 27.5, 38, 49, 60]
@@ -104,11 +108,13 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.fill()
   }
 
-  function text(value, x, y, size, color, maxWidth = 505) {
-    ctx.font = size + 'px Poppins'
+  function text(value, x, y, size, color, maxWidth = 505, weight = 620) {
+    ctx.font = weight + ' ' + size + 'px Wasla'
+    const measured = ctx.measureText(value).width
+    if (measured > maxWidth) ctx.font = weight + ' ' + Math.floor(size * maxWidth / measured) + 'px Wasla'
     ctx.textBaseline = 'top'
     ctx.fillStyle = color
-    ctx.fillText(value, x, y, maxWidth)
+    ctx.fillText(value, x, y)
   }
 
   function typeIn(value, x, y, size, color, progress, maxWidth = 505) {
@@ -118,7 +124,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.beginPath()
     ctx.rect(x - 3, y - 2, maxWidth + 6, size * 1.24)
     ctx.clip()
-    text(value, x, y + (1-a) * size * 1.25, size, color, maxWidth)
+    text(value, x, y + (1-a) * size * 1.25, size, color, maxWidth, 770)
     ctx.restore()
   }
 
@@ -142,7 +148,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.translate(x+(1-a)*29, y+(1-a)*25)
     ctx.rotate(angle)
     ctx.globalAlpha *= a
-    ctx.font = size + 'px Poppins'
+    ctx.font = '620 ' + size + 'px Wasla'
     const w = ctx.measureText(value).width + 28
     round(0, 0, w, size+14, 8, background)
     text(value, 14, 2, size, color, w-28)
@@ -292,7 +298,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.beginPath()
     ctx.moveTo(-227,-112);ctx.lineTo(253,-139);ctx.lineTo(214,138);ctx.lineTo(-244,173);ctx.closePath();ctx.fill()
     ctx.restore()
-    typeIn(scene.headline,27,44,48,'#fff9ef',(t-.16)/.71)
+    typeIn(scene.headline,27,22,48,'#fff9ef',(t-.16)/.71)
     for(const [i,value] of scene.list.entries()){
       const a=land((t-.65-i*.68)/.57)
       const emphasis=ease((t-4-i*.65)/.4)
@@ -352,7 +358,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   }
 
   function render(time){
-    ctx.setTransform(1,0,0,1,0,0)
+    ctx.setTransform(pixelWidth/width,0,0,pixelHeight/height,0,0)
     const index=cuts.findLastIndex(mark=>mark<=time)
     const scene=film.scenes[index]
     const t=time-cuts[index], length=cuts[index+1]-cuts[index]
@@ -364,7 +370,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.fillRect(0,0,width,height)
     ctx.save()
     const scale = mobile ? .64 : 1.02
-    ctx.translate((mobile?37:580)+(1-a)*17-exit*73,mobile?104:130)
+    ctx.translate((mobile?37:580)+(1-a)*17-exit*73,mobile?104:111)
     ctx.scale(scale,scale)
     ctx.globalAlpha=(.35+.65*a)*(1-.93*exit)
     if(scene.photo)subject(t,length,scene,index===0)
@@ -378,7 +384,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
 
   return Array.from({length:count},(_,i)=>{
     render((start+i)/fps)
-    return canvas.toDataURL('image/jpeg',.86).split(',')[1]
+    return canvas.toDataURL('image/jpeg',.93).split(',')[1]
   })
 }
 
@@ -387,12 +393,12 @@ try {
     const wav = path.resolve(soundDir, name+'.wav')
     await fs.access(wav)
     for (const mobile of formats) {
-      const stem = 'public/videos/hero-onstage-'+name+(mobile?'-mobile':'')
+      const stem = 'public/videos/hero-motion-hd-'+name+(mobile?'-mobile':'')
       const render = { film: films[name], mobile, fps, mark, talent: portraitPath(name) }
       const encode = spawn(ffmpeg, [
         '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0','-i',wav,
         '-map','0:v:0','-map','1:a:0','-af','loudnorm=I=-20:TP=-2:LRA=8,afade=t=in:d=0.25,afade=t=out:st=59.1:d=0.9','-c:a','aac','-ar','48000','-b:a','96k',
-        '-c:v','libx264','-preset','veryfast','-threads','3','-crf',mobile?'25':'24','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
+        '-c:v','libx264','-preset','veryfast','-threads','3','-crf',mobile?'22':'21','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
         '-t',String(seconds),stem+'.mp4',
       ], {stdio:['pipe','inherit','inherit']})
       const done = once(encode,'exit')
@@ -405,7 +411,7 @@ try {
       encode.stdin.end()
       if ((await done)[0]!==0) throw Error('Encoding failed: '+stem)
       const [poster]=await page.evaluate(framesFor,{...render,start:62,count:1})
-      await sharp(Buffer.from(poster,'base64')).webp({quality:79}).toFile(stem+'.webp')
+      await sharp(Buffer.from(poster,'base64')).resize({width:mobile?720:1440}).webp({quality:82}).toFile(stem+'.webp')
       console.log(stem)
     }
   }

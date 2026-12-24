@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import learningCharacters from '../../../../public/images/campaign/learning-characters.webp'
 import { Arrow, Icon, type IconName } from '@/frontend/components/icons'
 import { LearningHub } from '@/frontend/components/learning-hub'
 import { IntroPhoto } from '@/frontend/components/intro-photo'
@@ -48,6 +50,7 @@ export default async function ELearningPage() {
       <div className={resources.heading}>
         <div><h2 id="external-courses-title">{en ? 'Courses from other platforms' : 'Kelas dari platform lain'}</h2>
           <p>{en ? 'Open the official course page for enrollment, fees, and any certificate requirements.' : 'Buka halaman resmi masing-masing kelas untuk cek pendaftaran, biaya, dan ketentuan sertifikat.'}</p></div>
+        <Image className={resources.characters} src={learningCharacters} alt="" sizes="(max-width: 700px) 100px, 175px"/>
       </div>
       <div className={resources.grid}>{courses.map(course => <article className={resources.card} key={course.url}>
         <span className={resources.cardIcon}><Icon name={course.icon}/></span>

@@ -3,9 +3,7 @@
 .catalog { padding-block: 62px 48px; scroll-margin-top: 95px; }
 .catalog h2, .workspaceIntro h2 { font-size: clamp(30px,4.2vw,54px); letter-spacing: -.036em; line-height: 1.1; text-wrap: balance; }
 .courses { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 17px; list-style: none; padding: 0; margin: 24px 0 0; }
-.courses li { display: flex; flex-direction: column; align-items: start; padding: clamp(17px,2.3vw,31px); border-radius: 15px; background: #eaf3fc; }
-.courses li[data-course=network] { background: #fff0da; }
-.courses li[data-course=cyber-security] { background: #e4f0ef; }
+.courses li { display: flex; flex-direction: column; align-items: start; padding: clamp(17px,2.3vw,31px); border: 1px solid var(--line); border-radius: 15px; background: #fff; }
 .courseArt { width: clamp(91px,10vw,132px); margin-bottom: 10px; }
 .courses h3 { font-size: clamp(19px,2.15vw,27px); line-height: 1.25; letter-spacing: -.022em; }
 .courses p, .workspaceIntro p { color: #415871; margin-top: 8px; line-height: 1.68; font-size: 15px; }
@@ -19,7 +17,7 @@
 .workspaceIntro h2, .lesson h3 { scroll-margin-top: 105px; }
 .studyLayout { display: grid; grid-template-columns: minmax(235px,.38fr) minmax(0,1fr); align-items: start; gap: 17px; }
 .lessons, .lesson { min-width: 0; padding: clamp(17px,2.4vw,31px); border: 1px solid #cbd9e8; border-radius: 14px; }
-.lessons { background: #f4f8fc; }
+.lessons { background: #fff; }
 .lessons h3 { font-size: 18px; }
 .lessons ol { display: grid; gap: 6px; margin: 11px 0 17px; padding: 0; list-style: none; }
 .lessons button { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 8px; text-align: left; border: 0; border-radius: 8px; color: #183654; background: transparent; font-size: 13px; line-height: 1.34; }
@@ -35,7 +33,7 @@
 .lesson h4 { font-size: 17px; margin-block: 0 7px; }
 .lesson p { max-width: 65ch; margin: 12px 0 0; color: #40556b; font-size: 15px; line-height: 1.78; }
 .lesson pre { margin-block: 18px; padding: 15px; border-radius: 9px; background: #0c233b; color: #f6f9ff; font-size: 13px; line-height: 1.7; overflow: auto; }
-.practice { margin: 19px 0 25px; padding: 15px; border-radius: 9px; background: #ecf4fd; }
+.practice { margin: 19px 0 25px; padding: 15px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
 .practice p { margin: 0; }
 .lesson fieldset { min-width: 0; display: grid; gap: 8px; }
 .lesson legend { margin: 0 0 9px; color: #344d68; font-size: 14px; line-height: 1.6; }

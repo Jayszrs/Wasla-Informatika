@@ -9,12 +9,13 @@
 .panel { display: grid; align-items: center; }
 .panel::after { background: linear-gradient(90deg, #111618c9, #1116189e 32%, #11161835 48%, transparent 64%), linear-gradient(180deg, #111618b0, transparent 20%, transparent 74%, #1116189e); }
 .chapter { width: 100%; max-width: 1410px; padding: 110px clamp(68px, 8vw, 130px) 105px; }
-.chapterCopy { max-width: 610px; }
-.chapterCopy h2 { max-width: 13ch; color: #f7fbff; font-size: clamp(42px, 6.05vw, 84px); line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
+.chapterCopy { max-width: 570px; }
+.chapterCopy h2 { max-width: 15ch; color: #fff; font-size: clamp(38px, 5.1vw, 74px); font-weight: 760; line-height: 1.06; letter-spacing: -.039em; text-wrap: balance; }
 .chapterCopy h2 span { color: #ffc36d; }
-.chapterCopy p { max-width: 43ch; margin: 20px 0 24px; color: #e1edf8; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.68; }
+.chapterCopy p { max-width: 47ch; margin: 17px 0 24px; color: #f3f2ef; font-size: clamp(14px, 1.28vw, 18px); line-height: 1.7; }
 .actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.watchLink { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-inline: 8px; color: #f7f5ed; font-size: 13px; font-weight: 550; text-decoration: underline; text-underline-offset: 4px; }
+.watchLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 8px; color: #f7f5ed; font-size: 13px; font-weight: 600; }
+.watchLink:hover { color: #ffc36d; }
 .watchLink svg { width: 15px; }
 .opportunities { display: grid; margin: -7px 0 18px; padding: 0; list-style: none; }
 .opportunities a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; color: #f6f9ff; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
@@ -42,7 +43,7 @@
   .panel { align-items: end; }
   .panel::after { background: linear-gradient(180deg, #11161880, transparent 20%, transparent 38%, #111618e8 60%); }
   .chapter { padding: clamp(190px, 36svh, 330px) 24px 132px; }
-  .chapterCopy h2 { max-width: 17ch; font-size: clamp(32px, 8.5vw, 55px); }
+  .chapterCopy h2 { max-width: 17ch; font-size: clamp(31px, 8.1vw, 52px); }
   .chapterCopy p { margin: 12px 0 16px; font-size: 14px; }
   .direction { width: 44px; top: auto; bottom: 77px; }
   .previous { left: 8px; }

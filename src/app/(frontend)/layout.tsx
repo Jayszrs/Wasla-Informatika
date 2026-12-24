@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import Link from 'next/link'
 import Image from 'next/image'
+import workflowCharacters from '../../../public/images/campaign/workflow-characters.webp'
 import { getNavigation, getSettings, getTeam } from '@/backend/cms'
 import { headers } from 'next/headers'
 import { NavigationBar } from '@/frontend/components/navigation'
@@ -27,6 +28,12 @@ const poppins = localFont({ src: [
   { path: '../../../public/fonts/Poppins-SemiBold.woff2', weight: '600', style: 'normal' },
   { path: '../../../public/fonts/Poppins-Bold.woff2', weight: '700', style: 'normal' },
 ], variable: '--font-poppins', display: 'swap' })
+const jakarta = localFont({
+  src: '../../../public/fonts/PlusJakartaSans-Latin.woff2',
+  weight: '200 800',
+  variable: '--font-jakarta',
+  display: 'swap',
+})
 export const dynamic = 'force-dynamic'
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale()
@@ -51,7 +58,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const contacts = teamContacts(team.docs).map(({ id, name, href }) => ({ id, name, href }))
   const en = locale === 'en'
   const path = (href: string) => localizedPath(href, locale)
-  return <html lang={locale} className={poppins.variable} id="top" data-scroll-behavior="smooth"><body><LocaleProvider locale={locale}>
+  return <html lang={locale} className={`${poppins.variable} ${jakarta.variable}`} id="top" data-scroll-behavior="smooth"><body><LocaleProvider locale={locale}>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
       { '@type': 'Organization', '@id': `${siteURL()}/#organization`, name: 'Wasla Informatika', alternateName: 'Wasla', url: `${siteURL()}/`, description: translate(homeSEO.description, locale), foundingDate: '2026-08',
         logo: { '@type': 'ImageObject', '@id': `${siteURL()}/#logo`, url: `${siteURL()}/icons/icon-512.png`, contentUrl: `${siteURL()}/icons/icon-512.png`, width: 512, height: 512, caption: 'Wasla Informatika' },
@@ -69,10 +76,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <IntroductionFilm/>
     <main id="main">{children}</main>
     <footer className="site-footer compact-footer">
-      <div className="footer-art" aria-hidden="true">
-        <Image src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/>
-        <Image className="footer-characters" src="/images/campaign/workflow-characters.webp" quality={90} alt="" width={1393} height={1037} sizes="(max-width: 600px) 80vw, 450px"/>
-      </div>
       <div className="wrap">
         <div className="footer-top">
           <div className="footer-statement">
@@ -96,6 +99,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <Link href={path('/film/perkenalan-wasla')}>{en ? 'Wasla films' : 'Film Wasla'}</Link>
             <Link href={path('/tentang-kami')}>{en ? 'About Wasla' : 'Tentang Wasla'}</Link>
           </nav>
+          <Image className="footer-spot" src={workflowCharacters} alt="" sizes="(max-width: 620px) 118px, 185px"/>
         </div>
         <div className="footer-bottom"><span>&copy; {new Date().getFullYear()} Wasla Informatika</span><div><Link href={path('/privasi')}>{en ? 'Privacy' : 'Privasi'}</Link><a href="#top">{en ? 'Back to top' : 'Kembali ke atas'}</a></div></div>
       </div>

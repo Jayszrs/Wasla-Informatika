@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import Image from 'next/image'
+import careerCharacters from '../../../../public/images/campaign/career-characters.webp'
 import { IntroPhoto } from '@/frontend/components/intro-photo'
 import { LinkedInReposts } from '@/frontend/components/linkedin-reposts'
 import { getCareers } from '@/backend/cms'
@@ -45,8 +47,13 @@ export default async function CareersPage() {
     </section>
     <Suspense fallback={null}><LinkedInReposts locale={locale}/></Suspense>
     <section className={`wrap ${styles.directory}`} aria-labelledby="opportunities-title">
-      <h2 id="opportunities-title">{en ? 'Jobs and internships' : 'Lowongan dan magang'}</h2>
-      <p>{en ? 'See each LinkedIn post for current availability, requirements, and how to apply.' : 'Cek status, syarat, dan cara melamar di setiap postingan LinkedIn.'}</p>
+      <div className={styles.heading}>
+        <div>
+          <h2 id="opportunities-title">{en ? 'Jobs and internships' : 'Lowongan dan magang'}</h2>
+          <p>{en ? 'See each LinkedIn post for current availability, requirements, and how to apply.' : 'Cek status, syarat, dan cara melamar di setiap postingan LinkedIn.'}</p>
+        </div>
+        <Image className={styles.characters} src={careerCharacters} alt="" sizes="(max-width: 700px) 100px, 175px"/>
+      </div>
       {opportunities.length ? <div className={styles.grid}>{opportunities.map(item => {
         const category = categories[item.category]
         return <article className={styles.card} key={item.url}>
