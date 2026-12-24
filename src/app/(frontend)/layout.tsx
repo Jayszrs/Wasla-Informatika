@@ -15,7 +15,7 @@ import { IntroductionFilm } from '@/frontend/components/brand-films'
 import { SupportWidget } from '@/frontend/components/support-widget'
 import { teamContacts, waslaOffice, waslaOfficeMap } from '@/shared/contacts'
 import { isYearEndPromoActive } from '@/shared/year-end-promo'
-import { localizedPath, translate, withoutLocale } from '@/shared/i18n'
+import { localizedPath, translate } from '@/shared/i18n'
 import './globals.css'
 import './refresh.css'
 import './public-surfaces.css'
@@ -49,7 +49,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const [settings, nav, requestHeaders, team] = await Promise.all([getSettings(), getNavigation(), headers(), getTeam()])
   const socials = settings.socials?.filter(s => validPublicLink(s.url)) ?? []
   const contacts = teamContacts(team.docs).map(({ id, name, href }) => ({ id, name, href }))
-  const section = withoutLocale(requestHeaders.get('x-wasla-pathname') || '/').split('/')[1] || 'home'
   const en = locale === 'en'
   const path = (href: string) => localizedPath(href, locale)
   return <html lang={locale} className={poppins.variable} id="top" data-scroll-behavior="smooth"><body><LocaleProvider locale={locale}>
@@ -68,7 +67,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <Translation><a className="skip-link" href="#main">Langsung ke konten</a></Translation>
     <NavigationBar navigation={nav} country={requestHeaders.get('x-vercel-ip-country')}/>
     <IntroductionFilm/>
-    <main id="main" data-section={section}>{children}</main>
+    <main id="main">{children}</main>
     <footer className="site-footer compact-footer">
       <div className="footer-art" aria-hidden="true">
         <Image src="/images/campaign/digital-transformation.webp" alt="" fill sizes="100vw"/>

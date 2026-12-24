@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { HighlightArt } from '@/frontend/components/highlight-art'
+import { IntroPhoto } from '@/frontend/components/intro-photo'
 import { LinkedInReposts } from '@/frontend/components/linkedin-reposts'
 import { getCareers } from '@/backend/cms'
 import { Arrow, Icon, LinkedInIcon, type IconName } from '@/frontend/components/icons'
@@ -33,14 +33,14 @@ export default async function CareersPage() {
   ]
 
   return <>
-    <section className={`page-intro ${styles.intro}`} aria-labelledby="career-title">
-      <div className={`wrap ${styles.hero}`}>
+    <section className="page-intro" aria-labelledby="career-title">
+      <IntroPhoto name="careers"/>
+      <div className="wrap photo-intro-copy">
         <div>
           <h1 id="career-title">{en ? 'Find your next opportunity.' : 'Cari peluang karier.'}</h1>
           <p>{en ? 'Jobs, internships, and programs shared by Jaelani Surya Saputra on LinkedIn.' : 'Lowongan, magang, dan program yang dibagikan Jaelani Surya Saputra di LinkedIn.'}</p>
           <a href={linkedInActivity} className="feature-action" target="_blank" rel="noopener noreferrer"><LinkedInIcon/>{en ? 'LinkedIn activity' : 'Aktivitas LinkedIn'}<Arrow diagonal/></a>
         </div>
-        <HighlightArt subject="career" className={styles.art} sizes="(max-width: 700px) 75vw, 480px" priority/>
       </div>
     </section>
     <Suspense fallback={null}><LinkedInReposts locale={locale}/></Suspense>

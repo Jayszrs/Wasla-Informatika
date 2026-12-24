@@ -1,4 +1,5 @@
 import { ServerTranslation } from '@/frontend/components/server-translation'
+import { IntroPhoto } from '@/frontend/components/intro-photo'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { postBySlug, projectBySlug } from '@/backend/cms'
@@ -59,6 +60,7 @@ export default async function Page({ params }: Props) {
       ] },
     ] }}/>
     <div className="page-intro editorial-intro">
+      <IntroPhoto name="insights"/>
       <header className="wrap article-header">
         <TextLink href="/insights">Kembali ke insights</TextLink>
         <p className="heading-icon"><Icon name="article" size={18}/>{p.category} · {new Date(p.publishedAt).toLocaleDateString(locale === 'en' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })} · {person || 'Wasla Informatika'}</p>

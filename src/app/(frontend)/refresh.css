@@ -24,11 +24,6 @@
 .language-panel small { color: #42617e; line-height: 1.5; }
 
 .project-showcase { position: relative; isolation: isolate; background: #eaf3fb; }
-.project-showcase::before {
-  content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0 0 auto; height: min(950px,100%);
-  background: linear-gradient(to bottom, transparent, #eaf3fb), url('/images/campaign/digital-transformation.webp') center top / cover no-repeat;
-  opacity: .14;
-}
 .project-showcase .showcase-heading { display: grid; grid-template-columns: 1fr minmax(220px, .66fr); align-items: end; gap: 25px; }
 .showcase-heading .home-work-title { margin: 0; max-width: none; font-size: clamp(37px, 6vw, 79px); line-height: 1.02; }
 .showcase-heading p { margin: 0; max-width: 49ch; }

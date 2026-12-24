@@ -6,10 +6,10 @@ import { Arrow } from './icons'
 import { useLocale } from './locale-provider'
 import styles from './highlights-hero.module.css'
 
-const portraitMedia = '(max-width: 660px) and (orientation: portrait)'
+const portraitMedia = '(max-width: 730px) and (orientation: portrait)'
 const motionMedia = '(prefers-reduced-motion: reduce)'
-const landscapePoster = '/videos/wasla-introduction.jpg'
-const portraitPoster = '/videos/wasla-sales-reel.jpg'
+const landscapePoster = '/videos/hero-motion-film.webp'
+const portraitPoster = '/videos/hero-motion-film-mobile.webp'
 
 function SlideFilm({ name, onEnded }: { name: string; onEnded?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
@@ -29,7 +29,7 @@ function SlideFilm({ name, onEnded }: { name: string; onEnded?: () => void }) {
         return
       }
       if (opening) film.poster = portrait.matches ? portraitPoster : landscapePoster
-      const source = `/videos/hero-${opening && portrait.matches ? 'film-mobile' : name}.mp4`
+      const source = `/videos/hero-motion-${name}${portrait.matches ? '-mobile' : ''}.mp4`
       if (film.getAttribute('src') !== source) film.src = source
       void film.play().catch(() => {})
     }
@@ -79,7 +79,7 @@ export function HeroCarousel({ chapters }: { chapters: { id: string; label: stri
     }}>
     <h1 className={styles.visuallyHidden}>{en ? 'Wasla Informatika · Web development and IT education' : 'Wasla Informatika · Jasa pembuatan website dan edukasi IT'}</h1>
     <div id="hero-film" className={styles.film} hidden={slide !== 0}>
-      <picture className={styles.openingPoster} aria-hidden="true">
+      <picture className={styles.openingPoster}>
         <source media={portraitMedia} srcSet={portraitPoster}/>
         <Image fill unoptimized loading="eager" fetchPriority="high" src={landscapePoster} alt=""/>
       </picture>

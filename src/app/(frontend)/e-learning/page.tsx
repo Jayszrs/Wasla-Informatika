@@ -1,12 +1,11 @@
 import { Arrow, Icon, type IconName } from '@/frontend/components/icons'
 import { LearningHub } from '@/frontend/components/learning-hub'
-import { HighlightArt } from '@/frontend/components/highlight-art'
+import { IntroPhoto } from '@/frontend/components/intro-photo'
 import { StructuredData } from '@/frontend/components/structured-data'
 import { getLocale } from '@/frontend/lib/locale'
 import { localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { localizedPath } from '@/shared/i18n'
 import { courses as waslaCourses } from '@/shared/learning'
-import styles from '@/frontend/components/learning-hub.module.css'
 import resources from '@/frontend/components/resource-directory.module.css'
 
 const courses: { provider: string; title: string; topic: [string, string]; url: string; icon: IconName }[] = [
@@ -35,13 +34,13 @@ export default async function ELearningPage() {
           description: course.content[locale].summary, provider: { '@type': 'Organization', name: 'Wasla Informatika', '@id': `${siteURL()}/#organization` } },
       })) },
     }}/>
-    <section className={`page-intro ${styles.hero}`} aria-labelledby="learning-title">
-      <div className={`wrap ${styles.heroInner}`}>
+    <section className="page-intro" aria-labelledby="learning-title">
+      <IntroPhoto name="learning"/>
+      <div className="wrap photo-intro-copy">
         <div><h1 id="learning-title">{en ? <>IT education with <span>Wasla.</span></> : <>Edukasi IT <span>Wasla.</span></>}</h1>
           <p>{en ? 'Pick a class in coding, computer networks, or defensive cybersecurity. Practice at your own pace and download a certificate after passing every quiz in your class.' : 'Pilih kelas coding, jaringan komputer, atau keamanan siber defensif. Belajar sesuai waktumu, lalu unduh sertifikat setelah lulus semua kuis di kelas pilihanmu.'}</p>
           <a className="feature-action" href="#pilih-kelas">{en ? 'Browse IT classes' : 'Lihat kelas IT'}<Arrow diagonal/></a>
         </div>
-        <HighlightArt subject="learning" sizes="(max-width: 680px) 70vw, 430px" priority/>
       </div>
     </section>
     <LearningHub locale={locale}/>

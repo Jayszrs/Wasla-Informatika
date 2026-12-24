@@ -4,7 +4,12 @@ const nextConfig = {
   turbopack: { root: process.cwd() },
   experimental: { cpus: 2, webpackMemoryOptimizations: true },
   poweredByHeader: false,
-  images: { qualities: [75, 90], remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }, ...(process.env.S3_PUBLIC_URL ? [{ protocol: 'https', hostname: new URL(process.env.S3_PUBLIC_URL).hostname }] : [])] },
+  images: { qualities: [75, 90], remotePatterns: [
+    { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
+    { protocol: 'https', hostname: 'img.antaranews.com', pathname: '/cache/**' },
+    { protocol: 'https', hostname: 'wp.technologyreview.com', pathname: '/wp-content/uploads/**' },
+    ...(process.env.S3_PUBLIC_URL ? [{ protocol: 'https', hostname: new URL(process.env.S3_PUBLIC_URL).hostname }] : []),
+  ] },
   async redirects() {
     const legacyHosts = process.env.VERCEL_ENV === 'preview'
       ? 'waslainformatika\\.vercel\\.app'

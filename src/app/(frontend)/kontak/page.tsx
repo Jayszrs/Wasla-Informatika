@@ -26,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
     ? locale === 'en' ? 'I’m interested in the year-end website offer. My website requirements and estimated budget are:' : 'Saya tertarik dengan promo website akhir tahun. Berikut kebutuhan website dan kisaran anggaran saya:'
     : planMessage
   return <ServerTranslation>{<>
-    <PageIntro icon="mail" title="Mari terhubung." copy="Rekan diskusi untuk setiap kebutuhan digital Anda."/>
+    <PageIntro photo="contact" title="Mari terhubung." copy="Rekan diskusi untuk setiap kebutuhan digital Anda."/>
     <section className="wrap office-location" aria-labelledby="office-title">
       <div>
         <h2 id="office-title">{waslaOffice.name}</h2>

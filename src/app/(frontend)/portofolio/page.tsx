@@ -11,7 +11,7 @@ export default async function Page() {
   const [{ docs }, videos, team] = await Promise.all([getProjects(), getVideoLibrary(), getTeam()])
   const specialist = team.docs.find(person => person.name.trim().toLowerCase() === subandri.name.toLowerCase())
   return <ServerTranslation><>
-    <PageIntro icon="grid" title="Project" copy="Website, aplikasi, video, dan karya kreatif. Jelajahi project dan tonton hasil pengerjaannya."/>
+    <PageIntro photo="portfolio" title="Project" copy="Website, aplikasi, video, dan karya kreatif. Jelajahi project dan tonton hasil pengerjaannya."/>
     <PortfolioNavigation/>
     <section id="website-portfolio" className="project-showcase"><div className="wrap page-content"><ProjectListing projects={[...docs].sort(showcaseOrder)}/></div></section>
     <VideoPortfolio items={videos}/>

@@ -21,7 +21,7 @@ export default async function Page({ params }: Props) {
   if (!project) notFound()
   const gallery = projectGalleryImages(project.gallery)
   return <ServerTranslation><>
-    <PageIntro title={project.title} copy={project.excerpt} icon={categoryIcon(project.category)}/>
+    <PageIntro photo="portfolio" title={project.title} copy={project.excerpt}/>
     <section className="wrap page-content">
       {project.isConcept && <p className="concept-disclosure"><strong>Konsep eksplorasi.</strong> Demonstrasi desain orisinal oleh Wasla.</p>}
       <div className="detail-visual project-detail-cover"><ProjectImage project={project} priority/></div>

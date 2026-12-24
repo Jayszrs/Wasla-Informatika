@@ -22,7 +22,7 @@ export default async function Page() {
     'Pengerjaan dimulai setelah biaya akhir, fitur, domain, hosting, revisi, dan jadwal disepakati.',
   ]
   return <ServerTranslation><>
-    <PageIntro icon="package" title="Paket layanan." copy="Website, fotografi, dan video editing untuk bisnis dan momen Anda."/>
+    <PageIntro photo="packages" title="Paket layanan." copy="Website, fotografi, dan video editing untuk bisnis dan momen Anda."/>
     <WebsitePackages packages={settings.websitePackages} standalone/>
     <section className="wrap promo-terms" id="syarat-promo" aria-labelledby="promo-terms-title">
       <h2 id="promo-terms-title">{en ? 'Year-end website offer terms' : 'Syarat promo website akhir tahun'}</h2>

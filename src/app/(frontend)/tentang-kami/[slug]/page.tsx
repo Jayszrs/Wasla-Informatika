@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { IntroPhoto } from '@/frontend/components/intro-photo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getProjects, getServices, getTeam } from '@/backend/cms'
@@ -57,7 +58,7 @@ export default async function Page(props: Props) {
         ...(photo?.url ? { image: new URL(mediaSource(photo.url), siteURL()).href } : {}),
       },
     }}/>
-    <section className="page-intro editorial-intro"><header className="wrap article-header">
+    <section className="page-intro editorial-intro"><IntroPhoto name="about"/><header className="wrap article-header">
       <Link className={styles.back} href="/tentang-kami#tim-wasla"><Arrow/>Kembali ke tim</Link>
       <h1>{person.name}</h1><p className="heading-icon"><Icon name="case"/>{person.role}</p>
     </header></section>

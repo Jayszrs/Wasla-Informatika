@@ -36,7 +36,7 @@ export default async function Page() {
         ],
       },
     ] }}/>
-    <PageIntro icon="globe" title={title} copy={description}><ButtonLink href={consultationHref}>Konsultasikan website Anda</ButtonLink></PageIntro>
+    <PageIntro photo="portfolio" title={title} copy={description}><ButtonLink href={consultationHref}>Konsultasikan website Anda</ButtonLink></PageIntro>
     <div className={`wrap page-content ${styles.content}`}>
       <section className={styles.split}>
         <h2>Pilih website sesuai tujuan bisnis Anda</h2>

@@ -1,12 +1,5 @@
-.hero { margin: 0; text-align: left; background: #0b223b; }
-.heroInner { display: grid; grid-template-columns: minmax(0,1.17fr) minmax(0,.83fr); align-items: center; gap: clamp(25px,6vw,95px); padding-block: 140px 65px; }
-.heroInner h1 { font-size: clamp(47px,7vw,91px); line-height: .99; letter-spacing: -.04em; text-wrap: balance; }
-.heroInner h1 span { color: #ffba61; }
-.heroInner p { max-width: 54ch; margin: 20px 0 24px; color: #e0ebf7; font-size: clamp(15px,1.25vw,18px); line-height: 1.7; }
-.heroInner img { width: 100%; height: auto; align-self: end; }
-.heroAction, .primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 47px; padding: 9px 15px; background: #ffb34f; border: 1px solid #ffb34f; border-radius: 9px; color: #102946; font-size: 13px; font-weight: 650; }
-.heroAction:hover { background: #fff0d8; border-color: #fff0d8; }
-.heroAction svg, .primary svg { width: 17px; }
+.primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 47px; padding: 9px 15px; background: #ffb34f; border: 1px solid #ffb34f; border-radius: 9px; color: #102946; font-size: 13px; font-weight: 650; }
+.primary svg { width: 17px; }
 .catalog { padding-block: 62px 48px; scroll-margin-top: 95px; }
 .catalog h2, .workspaceIntro h2 { font-size: clamp(30px,4.2vw,54px); letter-spacing: -.036em; line-height: 1.1; text-wrap: balance; }
 .courses { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 17px; list-style: none; padding: 0; margin: 24px 0 0; }
@@ -66,12 +59,8 @@
 .reference { margin-top: 16px; color: #42617d; font-size: 13px; }
 .reference a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #144c77; font-weight: 650; }
 .reference svg { width: 13px; }
-.catalog :is(a,button):focus-visible, .workspace :is(a,button,input,pre):focus-visible, .hero a:focus-visible { outline: 3px solid #ce6d09; outline-offset: 3px; }
+.catalog :is(a,button):focus-visible, .workspace :is(a,button,input,pre):focus-visible { outline: 3px solid #ce6d09; outline-offset: 3px; }
 @media (max-width: 680px) {
-  .heroInner { grid-template-columns: 1fr; align-items: start; gap: 14px; padding-block: 111px 30px; }
-  .heroInner h1 { font-size: clamp(42px,11vw,63px); }
-  .heroInner p { margin-block: 12px 14px; }
-  .heroInner img { width: min(69%,260px); justify-self: end; margin-top: -9px; }
   .catalog { padding-block: 42px 32px; }
   .courses, .studyLayout { grid-template-columns: minmax(0,1fr); }
   .courses { margin-top: 17px; gap: 12px; }

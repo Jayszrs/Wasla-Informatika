@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { getNews } from '@/backend/news-feed'
 import { type Locale } from '@/shared/i18n'
 import { Arrow } from './icons'
@@ -8,6 +9,7 @@ const labels = {
   ai: { id: 'Kecerdasan buatan', en: 'Artificial intelligence' },
   general: { id: 'Berita umum', en: 'General news' },
 }
+const previewPhotos = { tech: 'portfolio', ai: 'learning', general: 'insights' } as const
 
 export async function NewsBrief({ locale }: { locale: Locale }) {
   const feeds = (await getNews()).filter(feed => feed.items.length)
@@ -17,9 +19,14 @@ export async function NewsBrief({ locale }: { locale: Locale }) {
     <div className={styles.heading}><h2 id="news-title">{en ? 'Latest news' : 'Kabar terkini'}</h2><p>{en ? 'Technology, AI and general news from the original publishers.' : 'Berita teknologi, AI, dan kabar umum dari penerbit aslinya.'}</p></div>
     {feeds.length ? <div className={styles.columns}>{feeds.map(feed => <div className={styles.column} key={feed.id}>
       <h3>{labels[feed.id][locale]}</h3>
-      <ul>{feed.items.map(item => <li key={item.url}>
-        <p>{feed.name} <span aria-hidden="true">·</span> <time dateTime={item.publishedAt}>{format.format(new Date(item.publishedAt))}</time></p>
-        <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}<Arrow diagonal/></a>
+      <ul>{feed.items.map((item, index) => <li key={item.url}>
+        <a className={styles.story} href={item.url} target="_blank" rel="noopener noreferrer">
+          <span className={styles.picture}><Image src={item.image ?? `/images/hero-photos/${previewPhotos[feed.id]}.webp`} alt="" fill sizes={index === 0 ? '(max-width: 700px) 90vw, 30vw' : '112px'}/></span>
+          <span className={styles.storyCopy}>
+            <span className={styles.metadata}>{feed.name} <span aria-hidden="true">·</span> <time dateTime={item.publishedAt}>{format.format(new Date(item.publishedAt))}</time></span>
+            <span className={styles.headline}>{item.title}<Arrow diagonal/></span>
+          </span>
+        </a>
       </li>)}</ul>
     </div>)}</div> : <p>{en ? 'The news feed is temporarily unavailable.' : 'Kabar terkini belum bisa dimuat.'}</p>}
   </section>

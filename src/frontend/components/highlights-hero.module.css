@@ -1,18 +1,18 @@
-.carousel { position: relative; isolation: isolate; background: #08182b; color: #f5f9ff; touch-action: pan-y; }
+.carousel { position: relative; isolation: isolate; background: #171918; color: #f5f9ff; touch-action: pan-y; }
 .film, .panel { position: relative; isolation: isolate; min-height: max(640px, 100svh); overflow: clip; }
 .film[hidden], .panel[hidden] { display: none; }
-.film { background: #08182b; }
+.film { background: #171918; }
 .openingPoster { position: absolute; z-index: -3; inset: 0; }
 .openingPoster img { object-fit: cover; }
 .film::after, .panel::after { position: absolute; z-index: -1; content: ''; inset: 0; pointer-events: none; }
-.film::after { background: linear-gradient(180deg, #061526b0, transparent 23%, transparent 76%, #061526d9); }
+.film::after { background: linear-gradient(180deg, #1014139e, transparent 18%, transparent 80%, #101413bd); }
 .film video, .panel video { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.panel { display: grid; align-items: center; background: #08182b var(--poster) center / cover no-repeat; }
-.panel[data-chapter=welcome] { --poster: url('/videos/hero-welcome.webp'); }
-.panel[data-chapter=learning] { --poster: url('/videos/hero-learning.webp'); }
-.panel[data-chapter=career] { --poster: url('/videos/hero-career.webp'); }
-.panel[data-chapter=offer] { --poster: url('/videos/hero-offer.webp'); }
-.panel::after { background: linear-gradient(90deg, #071827f2 0%, #071827eb 22%, #0718279e 44%, transparent 66%), linear-gradient(180deg, #061526b0, transparent 23%, transparent 73%, #061526d6); }
+.panel { display: grid; align-items: center; background: #171918 var(--poster) center / cover no-repeat; }
+.panel[data-chapter=welcome] { --poster: url('/videos/hero-motion-welcome.webp'); }
+.panel[data-chapter=learning] { --poster: url('/videos/hero-motion-learning.webp'); }
+.panel[data-chapter=career] { --poster: url('/videos/hero-motion-career.webp'); }
+.panel[data-chapter=offer] { --poster: url('/videos/hero-motion-offer.webp'); }
+.panel::after { background: linear-gradient(90deg, #111411eb, #111411bc 30%, #11141138 52%, transparent 67%), linear-gradient(180deg, #0d100dba, transparent 23%, transparent 74%, #0d100daf); }
 .chapter { width: 100%; max-width: 1410px; padding: 110px clamp(68px, 8vw, 130px) 105px; }
 .chapterCopy { max-width: 610px; }
 .chapterCopy h2 { max-width: 13ch; color: #f7fbff; font-size: clamp(42px, 6.05vw, 84px); line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
@@ -37,10 +37,9 @@
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 730px) {
   .film, .panel { min-height: max(610px, 100svh); }
-  .panel { align-items: end; background-position: 77% top; background-size: auto 78%; }
-  .panel video { height: 78%; object-position: 77% top; }
-  .panel::after { background: linear-gradient(180deg, #08182b80 0%, transparent 25%, #08182bd6 52%, #08182b 72%); }
-  .chapter { padding: 240px 24px 132px; }
+  .panel { align-items: end; }
+  .panel::after { background: linear-gradient(180deg, #11141180, transparent 24%, #11141180 43%, #111411ec 66%); }
+  .chapter { padding: clamp(160px, 32svh, 270px) 24px 132px; }
   .chapterCopy h2 { max-width: 17ch; font-size: clamp(32px, 8.5vw, 55px); }
   .chapterCopy p { margin: 12px 0 16px; font-size: 14px; }
   .direction { width: 44px; top: auto; bottom: 77px; }
@@ -48,4 +47,10 @@
   .next { right: 8px; }
   .controls { padding-bottom: 20px; }
   .pager button { padding-inline: clamp(6px, 1.65vw, 9px); font-size: 11px; }
+}
+@media (max-width: 730px) and (orientation: portrait) {
+  .panel[data-chapter=welcome] { --poster: url('/videos/hero-motion-welcome-mobile.webp'); }
+  .panel[data-chapter=learning] { --poster: url('/videos/hero-motion-learning-mobile.webp'); }
+  .panel[data-chapter=career] { --poster: url('/videos/hero-motion-career-mobile.webp'); }
+  .panel[data-chapter=offer] { --poster: url('/videos/hero-motion-offer-mobile.webp'); }
 }

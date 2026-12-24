@@ -15,7 +15,7 @@ export async function generateMetadata() {
 export default async function Page() {
   const [{ docs }, locale] = await Promise.all([getPosts(), getLocale()])
   return <>
-    <ServerTranslation><PageIntro icon="article" title="Artikel" copy="Catatan tentang teknologi, desain, dan cara membuat keputusan digital yang lebih terarah."><ButtonLink href="/cara-membuat-website">Baca cara membuat website</ButtonLink></PageIntro></ServerTranslation>
+    <ServerTranslation><PageIntro photo="insights" title="Artikel" copy="Catatan tentang teknologi, desain, dan cara membuat keputusan digital yang lebih terarah."><ButtonLink href="/cara-membuat-website">Baca cara membuat website</ButtonLink></PageIntro></ServerTranslation>
     <Suspense fallback={null}><NewsBrief locale={locale}/></Suspense>
     <section className="wrap page-content" aria-labelledby="wasla-articles"><h2 id="wasla-articles">{locale === 'en' ? 'Wasla articles' : 'Artikel Wasla'}</h2><PostListing posts={docs}/></section>
     <CTA/>

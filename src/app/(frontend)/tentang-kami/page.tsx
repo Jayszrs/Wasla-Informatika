@@ -4,7 +4,7 @@ import { getProjects, getServices, getTeam } from '@/backend/cms'
 import { CTA, TeamSection } from '@/frontend/components/ui'
 import { TechnologyLogos } from '@/frontend/components/technology-logos'
 import { ProjectInstitutions } from '@/frontend/components/homepage-proof'
-import { HighlightArt } from '@/frontend/components/highlight-art'
+import { IntroPhoto } from '@/frontend/components/intro-photo'
 import { Arrow, Icon, serviceIcon, type IconName } from '@/frontend/components/icons'
 import { getLocale } from '@/frontend/lib/locale'
 import { localizedPageMeta, siteURL } from '@/frontend/lib/seo'
@@ -65,8 +65,9 @@ export default async function AboutPage() {
     <StructuredData data={{ '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${url}#webpage`, url,
       name: copy.title, description: copy.description, inLanguage: en ? 'en-US' : 'id-ID', about: { '@id': `${siteURL()}/#organization` },
     }}/>
-    <section className={`page-intro ${styles.intro}`} aria-labelledby="about-title">
-      <div className={`wrap ${styles.hero}`}>
+    <section className="page-intro" aria-labelledby="about-title">
+      <IntroPhoto name="about"/>
+      <div className="wrap photo-intro-copy">
         <div><h1 id="about-title">{copy.title}</h1>
           <p>{copy.intro}</p>
           <div className={styles.heroActions}>
@@ -74,7 +75,6 @@ export default async function AboutPage() {
             {!!team.length && <a href="#tim-wasla" className="feature-action feature-action-quiet"><Icon name="team" size={17}/>{en ? 'Meet the team' : 'Kenali tim Wasla'}</a>}
           </div>
         </div>
-        <HighlightArt subject="welcome" sizes="(max-width: 700px) 67vw, 450px" priority/>
       </div>
     </section>
     <section className={`wrap ${styles.mission}`} aria-label={en ? 'Vision and mission' : 'Visi dan misi'}>
