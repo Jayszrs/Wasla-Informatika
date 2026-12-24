@@ -93,6 +93,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <Link href={path('/e-learning')}>{en ? 'Learn coding and IT' : 'Belajar coding dan IT'}</Link>
             <Link href={path('/karier')}>{en ? 'IT jobs and internships' : 'Lowongan IT dan magang'}</Link>
             <Link href={path('/insights')}>{en ? 'Articles' : 'Artikel'}</Link>
+            <Link href={path('/film/perkenalan-wasla')}>{en ? 'Wasla films' : 'Film Wasla'}</Link>
             <Link href={path('/tentang-kami')}>{en ? 'About Wasla' : 'Tentang Wasla'}</Link>
           </nav>
         </div>

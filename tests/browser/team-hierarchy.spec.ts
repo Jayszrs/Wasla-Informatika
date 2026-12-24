@@ -42,11 +42,11 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   await expect(page.getByRole('heading', { name: 'Adelya Amanda' })).toBeVisible()
 })
 
-test('hero plays the active slide muted on desktop and phone', async ({ page }) => {
+test('hero preserves the original opening and carries sound across one-minute slides', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
-    const film = page.locator('#hero-film video')
+    const film = page.locator('main video').first()
     await expect(film).toBeVisible()
     const bounds = (await film.boundingBox())!
     expect(bounds.x).toBe(0)
@@ -57,12 +57,17 @@ test('hero plays the active slide muted on desktop and phone', async ({ page }) 
     expect(await film.evaluate(v => (v as HTMLVideoElement).controls)).toBe(false)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(true)
+    await expect(film).toHaveAttribute('src', width <= 730 ? '/videos/wasla-sales-reel.mp4' : '/videos/wasla-introduction.mp4')
     const controls = page.getByRole('group', { name: 'Pilih slide' })
+    await controls.getByRole('button', { name: 'Nyalakan suara' }).click()
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
-    await expect(page.locator('#hero-welcome video')).toHaveAttribute('src', width <= 730 ? '/videos/hero-motion-welcome-mobile.mp4' : '/videos/hero-motion-welcome.mp4')
+    await expect(film).toHaveAttribute('src', width <= 730 ? '/videos/hero-explainer-welcome-mobile.mp4' : '/videos/hero-explainer-welcome.mp4')
     await controls.getByRole('button', { name: 'E-learning', exact: true }).click()
-    const learning = page.locator('#hero-learning video')
-    await expect.poll(() => learning.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+    await expect(film).toHaveAttribute('src', width <= 730 ? '/videos/hero-explainer-learning-mobile.mp4' : '/videos/hero-explainer-learning.mp4')
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeCloseTo(60, 0)
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+    expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await expect(page.locator('main video')).toHaveCount(1)
   }
 })

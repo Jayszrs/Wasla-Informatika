@@ -1,0 +1,11 @@
+.page { max-width: 1120px; padding-block: clamp(100px, 11vw, 143px) clamp(60px, 8vw, 100px); }
+.page h1 { max-width: 25ch; margin-bottom: clamp(16px, 2.6vw, 32px); font-size: clamp(31px, 5vw, 58px); line-height: 1.1; letter-spacing: -.035em; }
+.player { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #111718; }
+.details { margin-block: 24px 38px; color: var(--slate); }
+.details p { max-width: 62ch; margin-bottom: 12px; font-size: clamp(15px, 1.4vw, 18px); }
+.details ul { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-inline-start: 19px; }
+.related { display: grid; max-width: 670px; border-top: 1px solid var(--line); }
+.related h2 { margin-block: 21px 8px; font-size: 24px; }
+.related a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); color: var(--action); }
+.related a:hover { text-decoration: underline; }
+.related a svg { width: 17px; flex: none; }

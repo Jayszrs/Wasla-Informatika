@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { localizedPath, type Locale } from '@/shared/i18n'
 import { isYearEndPromoActive, yearEndPromo } from '@/shared/year-end-promo'
 import { careerReposts } from '@/shared/career-reposts'
+import { heroFilms, heroFilmPath } from '@/shared/hero-films'
 import { HeroCarousel } from './hero-carousel'
 import type { HighlightSubject } from './highlight-art'
 import { Arrow, Icon } from './icons'
@@ -46,6 +47,7 @@ export function HighlightsHero({ locale }: { locale: Locale }) {
           <Link className="feature-action" href={localizedPath(chapter.href, locale)}>{copy.action}<Arrow diagonal/></Link>
           {subject === 'offer' && <Link className="feature-action feature-action-quiet" href={localizedPath(yearEndPromo.termsHref, locale)}>{locale === 'en' ? 'Terms & conditions' : 'Syarat & ketentuan'}<Arrow diagonal/></Link>}
           {subject === 'welcome' && <Link className="feature-action feature-action-quiet" href="#featured-works">{locale === 'en' ? 'See our work' : 'Lihat karya kami'}<Arrow diagonal/></Link>}
+          <Link className={styles.watchLink} href={localizedPath(heroFilmPath(heroFilms[subject]), locale)}>{locale === 'en' ? 'Watch the full film' : 'Tonton film lengkap'}<Arrow diagonal/></Link>
         </div>
       </div>
     </div> }

@@ -4,6 +4,7 @@ import { bekasiWebsiteProjects, bekasiWebsiteSEO, seoContentUpdatedAt, siteURL }
 import { localizedPath } from '@/shared/i18n'
 import { teamPath } from '@/shared/team-profiles'
 import { showcaseArticleModified } from '@/shared/showcase'
+import { explainerPublished, heroFilms, heroFilmPath } from '@/shared/hero-films'
 export const dynamic = 'force-dynamic'
 const servicePageDates: Record<string, string> = {
   'website-development': seoContentUpdatedAt,
@@ -11,7 +12,7 @@ const servicePageDates: Record<string, string> = {
   'custom-software': '2026-11-15',
 }
 const pageDates: Record<string, string> = {
-  '/': '2026-12-23',
+  '/': explainerPublished,
   '/tentang-kami': '2026-12-23',
   '/e-learning': '2026-12-23',
   '/karier': '2026-12-23',
@@ -37,9 +38,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...posts.docs.map(p => ({ url: `${base}/insights/${p.slug}`, lastModified: showcaseArticleModified(p.slug, p.updatedAt) })),
   ]
-  return pages.flatMap(page => {
+  const localizedPages = pages.flatMap(page => {
     const path = new URL(page.url).pathname
     const languages = { 'id-ID': `${base}${localizedPath(path, 'id')}`, 'en-US': `${base}${localizedPath(path, 'en')}`, 'x-default': `${base}${localizedPath(path, 'id')}` }
     return [{ ...page, alternates: { languages } }, { ...page, url: languages['en-US'], alternates: { languages } }]
   })
+  return [...localizedPages, ...Object.values(heroFilms).flatMap(film => {
+    const path = heroFilmPath(film)
+    const id = base + path
+    const en = base + localizedPath(path, 'en')
+    const alternates = { languages: { 'id-ID': id, 'en-US': en, 'x-default': id } }
+    return [
+      { url: id, alternates, lastModified: explainerPublished, videos: [{
+        title: film.id.title,
+        description: film.id.description,
+        thumbnail_loc: base + film.poster,
+        content_loc: base + film.source,
+        duration: film.duration,
+        publication_date: film.uploaded + 'T00:00:00+07:00',
+      }] },
+      { url: en, alternates, lastModified: explainerPublished },
+    ]
+  })]
 }

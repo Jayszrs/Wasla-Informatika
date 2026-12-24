@@ -1,30 +1,29 @@
 .carousel { position: relative; isolation: isolate; background: #171918; color: #f5f9ff; touch-action: pan-y; }
-.film, .panel { position: relative; isolation: isolate; min-height: max(640px, 100svh); overflow: clip; }
+.film, .panel { position: relative; min-height: max(640px, 100svh); }
 .film[hidden], .panel[hidden] { display: none; }
-.film { background: #171918; }
-.openingPoster { position: absolute; z-index: -3; inset: 0; }
-.openingPoster img { object-fit: cover; }
+.openingPoster, .chapterPoster { position: absolute; z-index: -3; inset: 0; }
+.openingPoster img, .chapterPoster img { object-fit: cover; }
 .film::after, .panel::after { position: absolute; z-index: -1; content: ''; inset: 0; pointer-events: none; }
-.film::after { background: linear-gradient(180deg, #1014139e, transparent 18%, transparent 80%, #101413bd); }
-.film video, .panel video { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.panel { display: grid; align-items: center; background: #171918 var(--poster) center / cover no-repeat; }
-.panel[data-chapter=welcome] { --poster: url('/videos/hero-motion-welcome.webp'); }
-.panel[data-chapter=learning] { --poster: url('/videos/hero-motion-learning.webp'); }
-.panel[data-chapter=career] { --poster: url('/videos/hero-motion-career.webp'); }
-.panel[data-chapter=offer] { --poster: url('/videos/hero-motion-offer.webp'); }
-.panel::after { background: linear-gradient(90deg, #111411eb, #111411bc 30%, #11141138 52%, transparent 67%), linear-gradient(180deg, #0d100dba, transparent 23%, transparent 74%, #0d100daf); }
+.film::after { background: linear-gradient(180deg, #061526b0, transparent 23%, transparent 76%, #061526d9); }
+.player { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.panel { display: grid; align-items: center; }
+.panel::after { background: linear-gradient(90deg, #111618c9, #1116189e 32%, #11161835 48%, transparent 64%), linear-gradient(180deg, #111618b0, transparent 20%, transparent 74%, #1116189e); }
 .chapter { width: 100%; max-width: 1410px; padding: 110px clamp(68px, 8vw, 130px) 105px; }
 .chapterCopy { max-width: 610px; }
 .chapterCopy h2 { max-width: 13ch; color: #f7fbff; font-size: clamp(42px, 6.05vw, 84px); line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
 .chapterCopy h2 span { color: #ffc36d; }
 .chapterCopy p { max-width: 43ch; margin: 20px 0 24px; color: #e1edf8; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.68; }
 .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.watchLink { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-inline: 8px; color: #f7f5ed; font-size: 13px; font-weight: 550; text-decoration: underline; text-underline-offset: 4px; }
+.watchLink svg { width: 15px; }
 .opportunities { display: grid; margin: -7px 0 18px; padding: 0; list-style: none; }
 .opportunities a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; color: #f6f9ff; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
 .opportunities a:hover { color: #ffcb7e; }
 .opportunities svg { flex: none; width: 16px; }
 .controls { position: absolute; z-index: 4; inset: 0; display: grid; justify-items: center; align-items: end; padding: 0 8px 18px; pointer-events: none; }
 .controls button { min-height: 44px; pointer-events: auto; }
+.sound { position: absolute; top: clamp(83px, 11vh, 115px); right: max(20px, calc((100% - 1140px) / 2)); display: inline-flex; gap: 7px; align-items: center; padding: 0 12px; border: 1px solid #eee8d85c; border-radius: 8px; background: #171f25e8; color: #fff; font-size: 12px; font-weight: 600; }
+.sound:hover, .sound[aria-pressed=true] { background: #fff2dc; color: #192123; border-color: #fff2dc; }
 .pager { display: flex; gap: 2px; max-width: 100%; padding: 3px; border: 1px solid #8eb6df73; border-radius: 30px; background: #0c2540ed; }
 .pager button { border: 1px solid transparent; border-radius: 25px; padding: 4px 11px; color: #e2edfb; font-size: 12px; font-weight: 550; }
 .pager button[aria-pressed=true] { color: #112238; background: #ffb64e; }
@@ -38,19 +37,14 @@
 @media (max-width: 730px) {
   .film, .panel { min-height: max(610px, 100svh); }
   .panel { align-items: end; }
-  .panel::after { background: linear-gradient(180deg, #11141180, transparent 24%, #11141180 43%, #111411ec 66%); }
-  .chapter { padding: clamp(160px, 32svh, 270px) 24px 132px; }
+  .panel::after { background: linear-gradient(180deg, #11161880, transparent 20%, transparent 38%, #111618e8 60%); }
+  .chapter { padding: clamp(190px, 36svh, 330px) 24px 132px; }
   .chapterCopy h2 { max-width: 17ch; font-size: clamp(32px, 8.5vw, 55px); }
   .chapterCopy p { margin: 12px 0 16px; font-size: 14px; }
   .direction { width: 44px; top: auto; bottom: 77px; }
   .previous { left: 8px; }
   .next { right: 8px; }
   .controls { padding-bottom: 20px; }
+  .sound { top: 76px; right: 16px; min-height: 44px; }
   .pager button { padding-inline: clamp(6px, 1.65vw, 9px); font-size: 11px; }
-}
-@media (max-width: 730px) and (orientation: portrait) {
-  .panel[data-chapter=welcome] { --poster: url('/videos/hero-motion-welcome-mobile.webp'); }
-  .panel[data-chapter=learning] { --poster: url('/videos/hero-motion-learning-mobile.webp'); }
-  .panel[data-chapter=career] { --poster: url('/videos/hero-motion-career-mobile.webp'); }
-  .panel[data-chapter=offer] { --poster: url('/videos/hero-motion-offer-mobile.webp'); }
 }
