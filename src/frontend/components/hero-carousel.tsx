@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import Image from 'next/image'
-import { heroFilms, heroPortraitMedia as portraitMedia, type HeroFilmName } from '@/shared/hero-films'
+import { heroFilms, heroPlaybackAsset, heroPortraitMedia as portraitMedia, type HeroFilmName } from '@/shared/hero-films'
 import { Arrow, Icon } from './icons'
 import { useLocale } from './locale-provider'
 import styles from './highlights-hero.module.css'
@@ -11,8 +11,8 @@ const motionMedia = '(prefers-reduced-motion: reduce)'
 
 function setSource(video: HTMLVideoElement, name: HeroFilmName, portrait: boolean) {
   const film = heroFilms[name]
-  const source = portrait ? film.mobileSource : film.source
-  video.poster = portrait ? film.mobilePoster : film.poster
+  const source = heroPlaybackAsset(portrait ? film.mobileSource : film.source)
+  video.poster = heroPlaybackAsset(portrait ? film.mobilePoster : film.poster)
   if (video.getAttribute('src') !== source) video.src = source
 }
 
@@ -126,8 +126,8 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
     </div>
     {chapters.map((chapter, index) => <div key={chapter.id} id={`hero-${chapter.id}`} className={styles.panel} data-chapter={chapter.id} hidden={slide !== index + 1}>
       <picture className={styles.chapterPoster}>
-        <source media={portraitMedia} srcSet={heroFilms[chapter.id].mobilePoster}/>
-        <Image fill unoptimized src={heroFilms[chapter.id].poster} alt=""/>
+        <source media={portraitMedia} srcSet={heroPlaybackAsset(heroFilms[chapter.id].mobilePoster)}/>
+        <Image fill unoptimized src={heroPlaybackAsset(heroFilms[chapter.id].poster)} alt=""/>
       </picture>
       {chapter.content}
     </div>)}

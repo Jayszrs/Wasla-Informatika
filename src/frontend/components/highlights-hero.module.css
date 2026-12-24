@@ -78,7 +78,7 @@
     width: min(100%, 540px);
     height: var(--visual-height);
     translate: -50% 0;
-    mask-image: linear-gradient(#000 92%, transparent);
+    mask-image: linear-gradient(#000 97%, transparent);
   }
   .carousel[data-chapter-active=true] .player, .chapterPoster img { object-position: center top; }
   .panel { align-items: start; grid-template-rows: var(--visual-height) auto; }

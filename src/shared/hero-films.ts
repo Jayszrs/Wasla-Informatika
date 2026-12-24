@@ -49,3 +49,5 @@ export const heroFilms = {
 
 export type HeroFilmName = keyof typeof heroFilms
 export const heroFilmPath = (film: Film) => '/film/' + film.slug
+
+export const heroPlaybackAsset = (path: string) => path.startsWith('/videos/hero-motion-icons-') ? path + '?v=20261224-type' : path

@@ -31,9 +31,10 @@ export function SocialGallery({ settings, locale }: { settings: Pick<SiteSetting
     const social = parseSocialPost(item.url)
     if (!social) continue
     const path = social.url.pathname.replace(/\/$/, '')
+    const postPath = social.platform === 'instagram' ? path.split('/').at(-1) : path
     const query = social.platform === 'facebook' ? social.url.searchParams : new URLSearchParams()
     const identifiers = ['id', 'story_fbid', 'fbid', 'v'].flatMap(key => query.has(key) ? [[key, query.get(key)!]] : [])
-    const key = social.platform + ':' + path + ':' + new URLSearchParams(identifiers).toString()
+    const key = social.platform + ':' + postPath + ':' + new URLSearchParams(identifiers).toString()
     const previous = posts.get(key)
     if (previous) {
       previous.thumbnail ||= item.thumbnail

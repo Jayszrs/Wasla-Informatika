@@ -21,7 +21,7 @@ const films = {
   welcome: {
     ink: '#203657', paper: '#e9eff8', accent: '#df8b44',
     scenes: [
-      { photo: photos+'about.webp', headline: 'Dari ide jadi website', labels: ['Desain', 'Pengembangan'] },
+      { photo: photos+'about.webp', headline: 'Desain dan pengembangan web', labels: ['Desain', 'Pengembangan'] },
       { screen: projects+'mahameru-baja-indonesia-beranda.webp', phone: projects+'mahameru-baja-indonesia-seluler.webp', headline: 'Website untuk bisnis', labels: ['Mahameru Baja Indonesia'] },
       { screen: projects+'penggajian-wasla-admin-dashboard.webp', phone: projects+'penggajian-wasla-slip-ponsel.webp', headline: 'Aplikasi untuk operasi', labels: ['Dashboard', 'Akses mandiri'] },
       { screen: projects+'surat-pengantar-digital-cimuning-beranda.webp', headline: 'Portal untuk warga', labels: ['Ajukan', 'Periksa', 'Cetak'] },
@@ -32,7 +32,7 @@ const films = {
   learning: {
     ink: '#203d36', paper: '#eaf2e8', accent: '#54856d',
     scenes: [
-      { photo: photos+'learning.webp', headline: 'Belajar IT dari dasar', labels: ['Baca', 'Coba', 'Uji'] },
+      { photo: photos+'learning.webp', headline: 'Belajar IT dari dasar', labels: ['Materi', 'Latihan', 'Kuis'] },
       { editor: true, headline: 'Coding Web Dasar', labels: ['HTML', 'CSS', 'JavaScript'] },
       { flow: ['Perangkat', 'Router', 'Internet'], headline: 'Jaringan komputer', labels: ['Pahami alurnya'] },
       { list: ['Gunakan kata sandi unik', 'Aktifkan autentikasi ganda', 'Periksa sumber tautan'], headline: 'Keamanan defensif', labels: ['Latihan untuk keseharian'] },
@@ -56,7 +56,7 @@ const films = {
     scenes: [
       { photo: photos+'packages.webp', headline: 'Mulai dari kebutuhanmu', labels: ['Website', 'Anggaran'] },
       { list: ['Tampilkan profil bisnis', 'Perkenalkan produk', 'Terima pertanyaan pelanggan'], headline: 'Tentukan tujuannya', labels: ['Urutkan prioritas'] },
-      { screen: projects+'digital-multi-sinergy-beranda.webp', phone: projects+'digital-multi-sinergy-seluler.webp', headline: 'Rancang pengalaman web', labels: ['Desktop', 'Ponsel'] },
+      { screen: projects+'digital-multi-sinergy-beranda.webp', phone: projects+'digital-multi-sinergy-seluler.webp', headline: 'Desain untuk desktop dan ponsel', labels: ['Desktop', 'Ponsel'] },
       { flow: ['Cakupan', 'Prioritas', 'Anggaran'], headline: 'Bahas fitur dan budget', labels: ['Penawaran sesuai kebutuhan'] },
       { list: ['Siapkan referensi', 'Kumpulkan materi', 'Sampaikan kisaran budget'], headline: 'Siapkan brief singkat', labels: ['Ceritakan rencana project'] },
       { end: true, headline: 'Bahas website Anda', labels: ['Konsultasi dengan Wasla'] },
@@ -165,16 +165,14 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     const a = land(progress)
     if (a <= 0) return
     ctx.save()
-    ctx.beginPath()
-    ctx.rect(x - 3, y - 2, maxWidth + 6, size * 1.24)
-    ctx.clip()
-    text(value, x, y + (1-a) * size * 1.25, size, color, maxWidth, 770)
+    ctx.globalAlpha *= a
+    text(value, x, y + (1 - a) * 8, size, color, maxWidth, 700)
     ctx.restore()
   }
 
   function portraitHeadline(value, progress) {
-    const size = 44
-    ctx.font = '770 ' + size + 'px Wasla'
+    const size = 42
+    ctx.font = '700 ' + size + 'px Wasla'
     const rows = ['']
     for (const word of value.split(' ')) {
       const index = rows.length - 1
@@ -198,26 +196,30 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.restore()
   }
 
-  function labelWidth(value, size) {
-    ctx.font = '620 ' + size + 'px Wasla'
-    return Math.ceil(ctx.measureText(value).width) + size + 28
-  }
-
-  function label(value, x, y, angle, progress, color, background, size = 25, aligned = false) {
-    const a = land(progress)
-    if (a <= 0) return
+  function labelRow(values, y, t, delay, color = film.ink, background = film.paper) {
+    const size = 21
+    const height = 38
+    const gap = 10
     ctx.save()
-    ctx.translate(x+(aligned ? 0 : (1-a)*29), y+(1-a)*(aligned ? 8 : 25))
-    ctx.rotate(angle)
-    ctx.globalAlpha *= a
-    const textX = size + 15
-    const w = labelWidth(value, size)
-    const h = size + 16
-    round(0, 0, w, h, 8, background)
-    icon(labelIcon(value), 9, (h - size) / 2, size, color)
+    ctx.font = '620 ' + size + 'px Wasla'
+    ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillStyle = color
-    ctx.fillText(value, textX, h / 2)
+    const widths = values.map(value => Math.ceil(ctx.measureText(value).width) + 28)
+    const groupWidth = widths.reduce((total, width) => total + width, 0) + gap * (widths.length - 1)
+    let x = (520 - groupWidth) / 2
+    for (const [index, value] of values.entries()) {
+      const opacity = land((t - delay - index * .14) / .4)
+      const width = widths[index]
+      if (opacity > 0) {
+        ctx.save()
+        ctx.globalAlpha *= opacity
+        round(x, y, width, height, 7, background)
+        ctx.fillStyle = color
+        ctx.fillText(value, x + width / 2, y + height / 2)
+        ctx.restore()
+      }
+      x += width + gap
+    }
     ctx.restore()
   }
 
@@ -234,8 +236,8 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   function fieldPath(progress, lean) {
     const shift = 175 * (1-land(progress))
     ctx.beginPath()
-    ctx.moveTo(128 + shift, 44)
-    ctx.lineTo(552 + shift, 10 + lean)
+    ctx.moveTo(128 + shift, mobile ? 44 : 82)
+    ctx.lineTo(552 + shift, (mobile ? 10 : 48) + lean)
     ctx.lineTo(552 + shift, 395)
     ctx.lineTo(179 + shift, 354 + lean)
     ctx.lineTo(45 + shift, 264)
@@ -248,27 +250,18 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.fill()
   }
 
-  function fieldTitle(value, x, y, size, progress, fieldProgress, lean = 0, maxWidth = 505) {
-    typeIn(value, x, y, size, '#fff8ee', progress, maxWidth)
-    ctx.save()
-    fieldPath(fieldProgress, lean)
-    ctx.clip()
-    typeIn(value, x, y, size, film.ink, progress, maxWidth)
-    ctx.restore()
-  }
-
   function subject(t, length, scene, useCutout) {
     const a = land(t /.8)
     const drift = Math.sin(t * .55) * 9
     planarField(film.paper, t /.65, 24)
-    if (!mobile) fieldTitle(scene.headline, 29, 43, 58, (t-.18)/.76, t/.65, 24, 490)
+    if (!mobile) typeIn(scene.headline, 25, -19, 47, '#fff8ee', (t - .18) / .64, 495)
     if (useCutout) {
       const image = images[talent]
-      const scale = Math.min(401 / image.width, 372 / image.height) * (.92 + a*.08)
+      const scale = Math.min(401 / image.width, (mobile ? 372 : 302) / image.height) * (.92 + a*.08)
       const w = image.width * scale
       const h = image.height * scale
       ctx.save()
-      ctx.translate(318+drift+(1-a)*77, 207+(1-a)*32)
+      ctx.translate(318+drift+(1-a)*77, (mobile ? 207 : 232)+(1-a)*32)
       ctx.rotate(-.05+.1*(1-a)+Math.sin(t*.45)*.025)
       ctx.globalAlpha *= a
       ctx.shadowColor = '#18232158'
@@ -283,18 +276,14 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       photo(scene.photo,-215,-127,430,254,5,.72)
       ctx.restore()
     }
-    const points = [[16,235,-.13],[339,283,.09],[165,348,-.035]]
-    scene.labels.forEach((item,i)=>{
-      const [x,y,angle] = points[i]
-      label(item,x+(i===0?drift:-drift),y,angle,(t-.95-i*.45)/.6,i===1?film.ink:'#fff8ed',i===1?film.paper:film.ink)
-    })
+    labelRow(scene.labels, 389, t, 1.05)
   }
 
   function screen(scene, t) {
     const a=land(t/.72)
     const veryLate=ease((t-5.2)/1.5)
     planarField(film.paper,t/.65,-23)
-    if (!mobile) fieldTitle(scene.headline, 21, 27, 49, (t-.23)/.78, t/.65, -23)
+    if (!mobile) typeIn(scene.headline, 24, -24, 45, '#fff8ee', (t - .23) / .64, 490)
     ctx.save()
     ctx.translate(278+(1-a)*115-veryLate*19,223+(1-a)*51)
     ctx.transform(1,.018,-.085,1,0,0)
@@ -321,22 +310,13 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       photo(scene.phone,-43,-104,86,189,9,.5,true)
       ctx.restore()
     }
-    const gap = 12
-    const size = 20
-    const widths = scene.labels.map(value => labelWidth(value, size))
-    const groupWidth = widths.reduce((total, width) => total + width, 0) + gap * (widths.length - 1)
-    let x = Math.max(22, (520 - groupWidth) / 2)
-    const y = scene.phone ? 374 : 365
-    scene.labels.forEach((value, i) => {
-      label(value, x, y, 0, (t - 1.95 - i * .30) / .52, film.ink, film.paper, size, true)
-      x += widths[i] + gap
-    })
+    labelRow(scene.labels, scene.phone ? 374 : 365, t, 1.95)
   }
 
   function editor(scene,t){
     const a=land(t/.7)
     planarField(film.paper,t/.8,13)
-    if (!mobile) fieldTitle(scene.headline,25,36,48,(t-.25)/.7,t/.8,13)
+    if (!mobile) typeIn(scene.headline, 25, -16, 47, '#fff8ee', (t - .25) / .64, 490)
     ctx.save()
     ctx.translate(42+(1-a)*116,124)
     ctx.rotate(-.075)
@@ -361,7 +341,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       text('Website pertamaku.',20,84,15,film.ink,186)
       ctx.restore()
     }
-    scene.labels.forEach((value,i)=>label(value,33+i*120,363,i*.04-.06,(t-2-i*.55)/.6,film.ink,film.paper,21))
+    labelRow(scene.labels, 365, t, 2)
   }
 
   function list(scene,t){
@@ -384,11 +364,10 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       const bg=emphasis > .5 ? film.ink : '#fffdf8'
       const fg=emphasis > .5 ? '#fffdf8' : film.ink
       round(0,0,447-i*15,60,7,bg)
-      icon(labelIcon(value), 13, 16, 28, emphasis > .5 ? film.paper : film.ink)
-      text(value,55,10,29,fg,374-i*15)
+      text(value,20,12,26,fg,407-i*15,660)
       ctx.restore()
     }
-    label(scene.labels[0],253,355,.07,(t-2.75)/.65,'#fffaf3',film.ink,20)
+    labelRow(scene.labels, 365, t, 2.75)
   }
 
   function flow(scene,t){
@@ -415,7 +394,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
       ctx.restore()
       previous=[x,y]
     }
-    label(scene.labels[0],43,346,-.045,(t-2.65)/.7,film.ink,film.paper,23)
+    labelRow(scene.labels, 350, t, 2.65)
   }
 
   function end(scene,t) {
@@ -429,8 +408,8 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.rotate(-.08*(1-a))
     ctx.drawImage(logo,-w/2,-w*logo.height/logo.width/2,w,w*logo.height/logo.width)
     ctx.restore()
-    if (!mobile) fieldTitle(scene.headline,24,253,53,(t-.58)/.8,t/.75,10)
-    label(scene.labels[0],95,338,-.035,(t-1.4)/.72,'#fff9ef',film.ink,23)
+    if (!mobile) typeIn(scene.headline, 24, -19, 47, '#fff8ee', (t - .18) / .64, 490)
+    labelRow(scene.labels, 347, t, 1.4)
   }
 
   function render(time){
@@ -501,7 +480,10 @@ try {
       if ((await done)[0]!==0) throw Error('Encoding failed: '+output)
       if (keepAudio) await fs.rename(encoded, output)
       const [poster]=await page.evaluate(framesFor,{...render,start:62,count:1})
-      await sharp(Buffer.from(poster,'base64')).resize({width:mobile?720:1440}).webp({quality:82}).toFile(posterPath)
+      const posterBytes = await sharp(Buffer.from(poster, 'base64')).resize({ width: mobile ? 720 : 1440 }).webp({ quality: 82 }).toBuffer()
+      const stagedPoster = posterPath + '.tmp'
+      await fs.writeFile(stagedPoster, posterBytes)
+      await fs.rename(stagedPoster, posterPath)
       console.log(output)
     }
   }

@@ -26,7 +26,7 @@ export function parseSocialPost(value: string) {
   const pathname = url.pathname.replace(/\/$/, '')
   switch (platform) {
     case 'instagram':
-      if (/^\/(?:p|reel|reels|tv)\/[\w-]+$/.test(pathname)) return social
+      if (/^\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/[\w-]+$/.test(pathname)) return social
       break
     case 'facebook':
       if (/^\/(?:[^/]+\/posts\/[\w-]+|groups\/[^/]+\/posts\/\d+|(?:reel|videos)\/\d+|[^/]+\/videos\/\d+|share\/(?:[prv]\/)?[\w-]+)$/.test(pathname)) return social

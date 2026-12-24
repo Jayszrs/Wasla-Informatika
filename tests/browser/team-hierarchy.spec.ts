@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { dismissIntroduction } from './helpers/introduction'
+import { heroPlaybackAsset } from '../../src/shared/hero-films'
 
 test('Subandri is beside Ahmad above the team on home and about pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -68,9 +69,9 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await sound.click()
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
-    await expect(film).toHaveAttribute('src', width <= 730 ? '/videos/hero-motion-icons-welcome-mobile.mp4' : '/videos/hero-motion-icons-welcome.mp4')
-    await controls.getByRole('button', { name: 'E-learning', exact: true }).click()
-    await expect(film).toHaveAttribute('src', width <= 730 ? '/videos/hero-motion-icons-learning-mobile.mp4' : '/videos/hero-motion-icons-learning.mp4')
+    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? '/videos/hero-motion-icons-welcome-mobile.mp4' : '/videos/hero-motion-icons-welcome.mp4'))
+    await controls.getByRole('button', { name: 'Kelas IT', exact: true }).click()
+    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? '/videos/hero-motion-icons-learning-mobile.mp4' : '/videos/hero-motion-icons-learning.mp4'))
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeCloseTo(60, 0)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 2560)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
