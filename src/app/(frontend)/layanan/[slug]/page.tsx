@@ -11,6 +11,7 @@ import { seoImageSource } from '@/shared/media'
 import { getLocale } from '@/frontend/lib/locale'
 import { localizedPath, translate } from '@/shared/i18n'
 import { networkSecuritySlug, subandri, subandriPath } from '@/shared/network-security'
+import { indonesiaIT } from '@/shared/it-service-area'
 type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props) { const { slug } = await params; const s = await serviceBySlug(slug); return s ? localizedPageMeta(s.seo?.title || serviceSEO[s.slug]?.title || s.title, s.seo?.description || serviceSEO[s.slug]?.description || s.excerpt, `/layanan/${s.slug}`, seoImageSource(s.seo?.image)) : {} }
 export default async function Page({ params }: Props) {
@@ -21,11 +22,14 @@ export default async function Page({ params }: Props) {
   const localPages = Object.values(localServicePages).filter(page => page.service === service.slug)
   const specialist = isNetworkSecurity && (await getTeam()).docs.find(person => person.name.trim().toLowerCase() === subandri.name.toLowerCase())
   const title = focus?.title || (isNetworkSecurity ? 'Jasa Network & Cyber Security' : service.title)
+  const remote = Boolean(focus) || service.slug === 'web-application'
+  const areaServed: { '@type': string; name: string }[] = serviceAreas.map(name => ({ '@type': 'City', name }))
+  if (remote) areaServed.push(indonesiaIT.area)
   const url = `${siteURL()}${localizedPath(`/layanan/${service.slug}`, locale)}`
   return <ServerTranslation>{<>
     <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
       { '@type': 'Service', '@id': `${url}#service`, name: translate(title, locale), description: translate(focus?.description || service.excerpt, locale), url, serviceType: translate(service.slug === 'custom-software' ? 'Jasa Pembuatan Software' : service.title, locale),
-        provider: { '@id': `${siteURL()}/#organization` }, areaServed: serviceAreas.map(name => ({ '@type': 'City', name })) },
+        provider: { '@id': `${siteURL()}/#organization` }, areaServed },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: translate('Beranda', locale), item: `${siteURL()}${localizedPath('/', locale)}` },
         { '@type': 'ListItem', position: 2, name: translate('Layanan', locale), item: `${siteURL()}${localizedPath('/tentang-kami#layanan', locale)}` },
@@ -66,6 +70,11 @@ export default async function Page({ params }: Props) {
         <h2>Melayani Jakarta, Bogor, Depok, Tangerang, dan Bekasi</h2>
         <p>Kami menerima kebutuhan project dari seluruh Jabodetabek. Sampaikan lokasi bisnis, target pengguna, dan ruang lingkup pekerjaan saat konsultasi agar cara koordinasi serta kebutuhan pertemuan dapat disepakati bersama.</p>
         {localPages.length > 0 && <ul>{localPages.map(page => <li key={page.path}><Link href={page.path}>{page.title[locale]}</Link></li>)}</ul>}
+      </section>}
+      {remote && <section className="prose">
+        <h2>{locale === 'en' ? 'Online consultations across Indonesia' : 'Konsultasi online untuk seluruh Indonesia'}</h2>
+        <p>{locale === 'en' ? 'Share your city, the people who will use the website or system, and your target date. We can discuss scope, review milestones, and prepare handover online.' : 'Sampaikan kota, siapa yang akan memakai website atau sistem, dan target peluncuran. Pembahasan kebutuhan, peninjauan pengerjaan, dan serah terima bisa dikoordinasikan secara online.'}</p>
+        <Link href={indonesiaIT.path}>{locale === 'en' ? 'Explore nationwide IT services' : 'Lihat layanan IT seluruh Indonesia'}</Link>
       </section>}
       {!!service.deliverables?.length && <section><h2>Ruang lingkup yang bisa dibahas.</h2><ul className="deliverables">{service.deliverables.map(d => <li key={d.id}>{d.item}</li>)}</ul><p>Rincian hasil kerja disepakati sesuai konteks dan kebutuhan proyek.</p></section>}
       {specialist && <section className="prose">

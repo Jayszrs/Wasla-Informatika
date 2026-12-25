@@ -15,8 +15,8 @@ export const bekasiWebsiteProjects = ['mahameru-baja-indonesia', 'sit-permata-ha
 export const homeSEO = {
   title: 'Jasa Pembuatan Website untuk Bisnis',
   titleEn: 'Website Development for Businesses',
-  description: 'Jasa pembuatan website di Bekasi dan Jabodetabek untuk bisnis dan organisasi. Lihat contoh landing page, company profile, website CMS, serta paket Wasla Informatika.',
-  descriptionEn: 'Wasla Informatika builds websites for businesses and organisations in Bekasi and Greater Jakarta. Explore landing pages, company websites, CMS projects, and packages.',
+  description: 'Jasa pembuatan website bisnis dari Bekasi untuk seluruh Indonesia. Lihat paket dan contoh landing page, company profile, serta website dengan CMS dari Wasla Informatika.',
+  descriptionEn: 'Wasla Informatika builds business websites from Bekasi for organisations across Indonesia. Explore landing pages, company websites, CMS projects, and packages.',
 }
 export const serviceSEO: Record<string, { title: string; description: string }> = {
   'website-development': {

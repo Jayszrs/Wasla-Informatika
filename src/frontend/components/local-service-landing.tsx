@@ -4,6 +4,7 @@ import { getLocale } from '@/frontend/lib/locale'
 import { localServicePages, type LocalServicePage } from '@/frontend/lib/local-service-pages'
 import { localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { localizedPath } from '@/shared/i18n'
+import { indonesiaIT } from '@/shared/it-service-area'
 import { StructuredData } from './structured-data'
 import { ButtonLink, PageIntro } from './ui'
 import styles from './service-landing.module.css'
@@ -72,6 +73,7 @@ export async function LocalServiceLanding({ page }: { page: LocalServicePage }) 
           <p>{detail.preparation.text[locale]}</p>
           <ul>
             <li><Link href={path(parent)}>{parentTitle}</Link></li>
+            <li><Link href={path(indonesiaIT.path)}>{indonesiaIT.title[locale]}</Link></li>
             {website && <li><Link href={path('/paket-website')}>{en ? 'Explore website packages' : 'Lihat cakupan paket website'}</Link></li>}
           </ul>
           <ButtonLink href={contact}>{action}</ButtonLink>

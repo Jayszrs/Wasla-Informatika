@@ -16,6 +16,7 @@ import { IntroductionFilm } from '@/frontend/components/brand-films'
 import { SupportWidget } from '@/frontend/components/support-widget'
 import { teamContacts, waslaOffice, waslaOfficeMap } from '@/shared/contacts'
 import { isYearEndPromoActive } from '@/shared/year-end-promo'
+import { indonesiaIT } from '@/shared/it-service-area'
 import { localizedPath } from '@/shared/i18n'
 import './globals.css'
 import './refresh.css'
@@ -80,7 +81,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <div className="footer-top">
           <div className="footer-statement">
             <Link className="footer-brand" href={path('/')} aria-label="Wasla Informatika"><Image src="/images/brand/wasla-orbit.webp" alt="" width={81} height={51} quality={90}/></Link>
-            <p>{en ? 'Digital transformation and IT education from Bekasi.' : 'Transformasi digital dan edukasi IT dari Bekasi.'}</p>
+            <p>{en ? 'IT services and education from Bekasi, working across Indonesia.' : 'Layanan dan edukasi IT dari Bekasi untuk seluruh Indonesia.'}</p>
             <Link className="footer-email" href={path('/kontak')}>{en ? 'Contact Wasla' : 'Hubungi Wasla'}</Link>
             {socials.length > 0 && <div className="compact-socials" aria-label={en ? 'Social media' : 'Media sosial'}>{socials.map(s => <a href={s.url} key={s.id || s.url}>{s.label}</a>)}</div>}
           </div>
@@ -88,6 +89,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <h2>{en ? 'Digital services' : 'Layanan digital'}</h2>
             <Link href={path('/jasa-pembuatan-website-bekasi')}>{en ? 'Web development in Bekasi' : 'Jasa pembuatan website Bekasi'}</Link>
             <Link href={path('/layanan/website-development')}>{en ? 'Web development in Greater Jakarta' : 'Jasa pembuatan website Jabodetabek'}</Link>
+            <Link href={path(indonesiaIT.path)}>{en ? 'IT services across Indonesia' : 'Jasa IT seluruh Indonesia'}</Link>
             <Link href={path('/layanan/custom-software')}>{en ? 'Custom software development' : 'Jasa pembuatan sistem dan software'}</Link>
             <Link href={path('/paket-website')}>{en ? 'Website packages' : 'Paket website'}</Link>
             <Link href={path('/portofolio')}>{en ? 'Project gallery' : 'Galeri project'}</Link>

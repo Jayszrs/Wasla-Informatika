@@ -1,7 +1,10 @@
-.support { --support-gap: max(16px, env(safe-area-inset-bottom)); }
+.support {
+  --support-gap: max(16px, env(safe-area-inset-bottom));
+  --support-edge: max(18px, env(safe-area-inset-right));
+}
 .launchers {
   display: flex; align-items: center; gap: 9px; position: fixed; z-index: 90;
-  inset: auto max(18px, env(safe-area-inset-right)) var(--support-gap) auto;
+  inset: auto var(--support-edge) var(--support-gap) auto;
 }
 .launchers button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -9,18 +12,19 @@
   font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
   box-shadow: 0 4px 16px #04162c3a;
 }
-.launchers .chatLauncher { padding: 0 15px; color: #fff; background: #153c66; }
+.launchers .chatLauncher { padding: 0 16px; color: #fff; background: #153c66; }
 .launchers .whatsAppLauncher { width: 49px; padding: 0; color: #fff; background: #116c43; }
 .launchers .chatLauncher:hover { background: #1d5289; }
 .launchers .whatsAppLauncher:hover { background: #095633; }
 .dialog {
-  position: fixed; inset: auto max(18px, env(safe-area-inset-right)) var(--support-gap) auto;
-  width: min(405px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+  position: fixed; inset: auto var(--support-edge) var(--support-gap) auto;
+  width: min(400px, calc(100vw - 2 * var(--support-edge)));
+  max-height: calc(100dvh - var(--support-gap) - max(12px, env(safe-area-inset-top)));
   margin: 0; padding: 0; overflow: hidden; border: 1px solid #adcae4;
   border-radius: 18px; color: #112d4a; background: #f5f9fd; box-shadow: 0 15px 55px #04162c42;
 }
 .dialog[open] { display: flex; flex-direction: column; }
-.dialog::backdrop { background: #06122150; }
+.dialog::backdrop { background: #0612213d; }
 .header {
   display: grid; align-items: center; grid-template-columns: 42px minmax(0, 1fr) 44px; gap: 10px;
   padding: 13px 14px; background: #102d4c; color: #fff;
@@ -31,24 +35,42 @@
 .header p { margin-top: 3px; color: #cadff3; font-size: 12px; }
 .close { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #7294b6; border-radius: 9px; color: #fff; cursor: pointer; }
 .close:hover { background: #264e76; }
-.conversation { display: flex; flex-direction: column; gap: 11px; min-height: 0; max-height: min(53dvh, 455px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+.conversation {
+  display: flex; flex: 1 1 auto; flex-direction: column; gap: 14px;
+  height: min(55dvh, 400px); min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain; padding: 16px;
+}
+.greeting { display: flex; align-items: flex-end; gap: 9px; }
+.avatar {
+  display: grid; flex: 0 0 30px; height: 30px; place-items: center;
+  border-radius: 50%; background: #e0edfb; color: #153c66;
+}
 .answer, .question { overflow-wrap: anywhere; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.65; }
-.answer { width: fit-content; max-width: 94%; background: #fff; border: 1px solid #d7e4f0; }
-.question { max-width: 87%; margin-left: auto; background: #dceeff; }
+.answer { width: fit-content; max-width: 94%; background: #fff; border: 1px solid #d7e4f0; border-bottom-left-radius: 3px; }
+.question { max-width: 87%; margin-left: auto; background: #153c66; color: #fff; border-bottom-right-radius: 3px; }
 .log { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .log li { display: grid; gap: 6px; }
 .answer :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #155087; font-size: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .answer svg { width: 15px; }
-.suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 7px; }
 .suggestions button {
-  min-height: 44px; padding: 5px 9px; border: 1px solid #bbd3ea; border-radius: 9px;
-  background: #eaf4fe; color: #123c63; font: inherit; font-size: 11px; text-align: left; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 6px 10px; border: 1px solid #bbd3ea; border-radius: 9px;
+  background: #eaf4fe; color: #123c63; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
 }
 .suggestions button:hover { background: #d9ecff; }
-.form { display: grid; grid-template-columns: minmax(0,1fr) 46px; gap: 8px; padding: 11px 14px; border-top: 1px solid #cddceb; background: white; }
+.composer { flex: 0 0 auto; padding: 10px 14px 2px; border-top: 1px solid #cddceb; background: white; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 8px; }
 .form input { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #99b7d3; border-radius: 8px; background: #fff; color: #102d4c; font: inherit; font-size: 16px; }
 .form button { display: grid; place-items: center; min-height: 46px; border-radius: 9px; color: #14253a; background: #ffb64e; cursor: pointer; }
 .form button:hover { background: #ffc879; }
+.handoff {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+  color: #115b3c; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
+}
+.handoff:hover { text-decoration: underline; }
+.support :is(a, button, input, [tabindex]):focus-visible { outline: 2px solid #1760a1; outline-offset: 2px; }
+.header .close:focus-visible { outline-color: #fff; }
 .contacts { display: grid; gap: 9px; overflow: auto; padding: 16px; }
 .person { display: grid; grid-template-columns: 38px minmax(0,1fr) 20px; align-items: center; gap: 10px; padding: 10px; border: 1px solid #cbdceb; border-radius: 11px; background: #fff; }
 .person:hover { border-color: #168553; }
@@ -58,9 +80,7 @@
 .person small { margin-top: 3px; color: #42617d; font-size: 12px; }
 .back { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; color: #164f84; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 @media(max-width: 730px) {
-  .launchers { gap: 7px; right: max(11px, env(safe-area-inset-right)); }
-  .launchers .chatLauncher { width: 48px; padding: 0; }
-  .chatLauncher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  :global(body:has([data-hero-in-view=true])) .launchers { visibility: hidden; pointer-events: none; }
-  .dialog { right: 12px; width: calc(100vw - 24px); max-width: 405px; max-height: calc(100dvh - 26px); }
+  .support { --support-edge: max(12px, env(safe-area-inset-right)); }
+  .launchers { gap: 7px; }
+  .launchers .chatLauncher { padding: 0 12px; }
 }

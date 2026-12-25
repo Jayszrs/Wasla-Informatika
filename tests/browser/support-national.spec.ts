@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test'
+import { dismissIntroduction } from './helpers/introduction'
+
+test('mobile support answers free-form questions, carries context, and hands off to a person', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/')
+  await dismissIntroduction(page)
+  const launcher = page.getByRole('button', { name: 'Bantuan', exact: true })
+  await launcher.click()
+  const dialog = page.getByRole('dialog', { name: 'Bantuan Wasla' })
+  const question = dialog.getByRole('textbox', { name: 'Pertanyaan Anda' })
+  const log = dialog.getByRole('log')
+
+  await dialog.getByRole('button', { name: 'Bisa dari luar Bekasi?' }).click()
+  await expect(log.getByRole('link', { name: 'Lihat layanan IT se-Indonesia' })).toHaveAttribute('href', '/jasa-it-indonesia')
+
+  await question.fill('Pengin sistem untuk tracking stok barang di gudang')
+  await question.press('Enter')
+  await expect(log.getByRole('link', { name: 'Lihat layanan software' })).toHaveAttribute('href', '/layanan/custom-software')
+  await question.fill('Kalau biayanya berapa?')
+  await question.press('Enter')
+  await expect(log.getByRole('link', { name: 'Minta estimasi' })).toHaveAttribute('href', '/kontak#konsultasi-form')
+
+  await question.fill('Tebak hasil bola dunia')
+  await dialog.getByRole('button', { name: 'Kirim pertanyaan' }).click()
+  await expect(log.getByText(/belum menemukan jawaban/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Hubungi tim Wasla' }).click()
+  const whatsapp = page.getByRole('dialog', { name: 'WhatsApp Wasla' })
+  await expect(whatsapp.getByRole('link', { name: /Jaelani/ })).toHaveAttribute('href', /^https:\/\/wa\.me\//)
+  await whatsapp.getByRole('button', { name: 'Kembali ke chat' }).click()
+  await expect(log.getByText('Kalau biayanya berapa?')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(launcher).toBeFocused()
+})
+
+test('national and regional service pages have server-rendered metadata and sitemap alternates', async ({ browser, request, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
+  try {
+    const page = await context.newPage()
+    const sitemap = await request.get('/sitemap.xml')
+    expect(sitemap.ok()).toBe(true)
+    const xml = await sitemap.text()
+
+    for (const [path, heading, enHeading] of [
+      ['/jasa-it-indonesia', 'Jasa IT untuk Bisnis di Seluruh Indonesia', 'IT Services for Businesses Across Indonesia'],
+      ['/jasa-pembuatan-website-bandung', 'Jasa Pembuatan Website Bandung', 'Website Development in Bandung'],
+      ['/jasa-pembuatan-sistem-surabaya', 'Jasa Pembuatan Sistem Surabaya', 'Custom Business Systems in Surabaya'],
+    ]) {
+      for (const [prefix, name] of [['', heading], ['/en', enHeading]]) {
+        const url = prefix + path
+        expect((await page.goto(url))?.status()).toBe(200)
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(url + '$'))
+        await expect(page.locator('link[hreflang="en-US"]')).toHaveAttribute('href', new RegExp('/en' + path + '$'))
+        expect(xml).toContain(url + '</loc>')
+      }
+    }
+
+    await page.goto('/jasa-it-indonesia')
+    for (const path of ['/jasa-pembuatan-website-bandung', '/jasa-pembuatan-sistem-surabaya', '/layanan/network-cyber-security']) {
+      await expect(page.locator(`main a[href="${path}"]`)).toBeVisible()
+    }
+    const graphs = await page.locator('script[type="application/ld+json"]').allTextContents()
+    const service = graphs.flatMap(text => JSON.parse(text)['@graph'] || []).find(node => node['@type'] === 'Service')
+    expect(service.areaServed).toEqual({ '@type': 'Country', name: 'Indonesia' })
+  } finally {
+    await context.close()
+  }
+})

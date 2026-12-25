@@ -184,6 +184,118 @@ export const localServicePages = {
       },
     },
   },
+  websiteBandung: {
+    path: '/jasa-pembuatan-website-bandung',
+    updatedAt: '2026-12-25',
+    area: { name: 'Bandung Raya', type: 'AdministrativeArea' },
+    service: 'website-development',
+    title: { id: 'Jasa Pembuatan Website Bandung', en: 'Website Development in Bandung' },
+    description: {
+      id: 'Pembuatan website jarak jauh untuk bisnis Bandung Raya yang butuh katalog produk, halaman pemesanan, atau profil usaha dengan CMS.',
+      en: 'Remote website development for Greater Bandung businesses that need a product catalogue, booking page, or company website with a CMS.',
+    },
+    scope: {
+      title: { id: 'Website untuk katalog produk dan reservasi', en: 'Websites for catalogues and bookings' },
+      details: [
+        {
+          title: { id: 'Katalog untuk brand dan produsen', en: 'Catalogues for brands and manufacturers' },
+          text: {
+            id: 'Kelompokkan produk menurut kategori dan varian. Kalau stok dan harga sering berubah, tentukan siapa yang memperbaruinya lewat CMS. Gunakan formulir penawaran jika harga bergantung pada jumlah pesanan.',
+            en: 'Group products by category and variant. If stock and pricing change often, assign someone to update them in the CMS. Use an enquiry form when prices depend on the order quantity.',
+          },
+        },
+        {
+          title: { id: 'Reservasi untuk layanan dan tempat usaha', en: 'Bookings for services and venues' },
+          text: {
+            id: 'Tuliskan jam operasional, lokasi, kapasitas, dan ketentuan pembatalan. Jika staf harus memeriksa ketersediaan manual, formulir bisa menerima permintaan dengan jadwal pilihan, lalu staf mengonfirmasi lewat kontak resmi.',
+            en: 'Publish opening hours, location, capacity, and cancellation terms. If staff check availability manually, let customers request a preferred slot and have staff confirm it through an official contact.',
+          },
+        },
+        {
+          title: { id: 'Foto produk yang nyaman dibuka di ponsel', en: 'Product photos that load well on phones' },
+          text: {
+            id: 'Tentukan foto utama untuk setiap kategori dan siapkan keterangan yang membantu pembeli membedakan varian. Tim Wasla bisa membahas ukuran gambar dan alur unggah agar katalog tetap mudah diperbarui.',
+            en: 'Choose a lead photo for each category and captions that help buyers distinguish variants. Wasla can advise on image sizes and the upload workflow so the catalogue stays easy to update.',
+          },
+        },
+      ],
+    },
+    examples: [
+      {
+        slug: 'cimuning-e-katalog',
+        title: { id: 'Cimuning E-Katalog', en: 'Cimuning E-Catalogue' },
+        text: { id: 'Contoh pengelompokan produk dan profil usaha dalam katalog yang dibangun untuk Cimuning.', en: 'An example of organising products and business profiles for the Cimuning catalogue.' },
+      },
+      {
+        slug: 'mahameru-baja-indonesia',
+        title: { id: 'Mahameru Baja Indonesia', en: 'Mahameru Baja Indonesia' },
+        text: { id: 'Contoh company profile yang menyusun informasi produk dan layanan untuk calon pembeli.', en: 'A company website that organises product and service information for prospective buyers.' },
+      },
+    ],
+    preparation: {
+      title: { id: 'Persiapan proyek jarak jauh dari Bandung Raya', en: 'Preparing a remote project from Greater Bandung' },
+      text: {
+        id: 'Kami melayani konsultasi online dari Kota Bandung, Cimahi, Kabupaten Bandung, dan Bandung Barat. Siapkan contoh katalog, foto, area pengiriman atau layanan, dan alur pemesanan. Bahas pengelolaan pembayaran atau sinkronisasi stok sejak awal jika memang diperlukan.',
+        en: 'We consult online with businesses in Bandung, Cimahi, Bandung Regency, and West Bandung. Bring a sample catalogue, photos, delivery or service areas, and your ordering process. Discuss payments or stock synchronisation early if needed.',
+      },
+    },
+  },
+  systemsSurabaya: {
+    path: '/jasa-pembuatan-sistem-surabaya',
+    updatedAt: '2026-12-25',
+    area: { name: 'Surabaya', type: 'City' },
+    service: 'custom-software',
+    title: { id: 'Jasa Pembuatan Sistem Surabaya', en: 'Custom Business Systems in Surabaya' },
+    description: {
+      id: 'Pengembangan software jarak jauh untuk tim distribusi dan operasional di Surabaya. Bahas alur pesanan, pengiriman, retur, dan laporan antar lokasi.',
+      en: 'Remote software development for distribution and operations teams in Surabaya. Plan order processing, dispatch, returns, and reporting across locations.',
+    },
+    scope: {
+      title: { id: 'Alur distribusi dari pesanan sampai retur', en: 'Distribution workflows from orders to returns' },
+      details: [
+        {
+          title: { id: 'Pesanan, stok yang dipesan, dan pengiriman parsial', en: 'Orders, stock reservations, and partial dispatch' },
+          text: {
+            id: 'Sepakati kapan barang dianggap dipesan, kapan stok berkurang, dan apa yang terjadi jika satu pesanan dikirim dalam beberapa tahap. Tentukan bagaimana petugas menangani selisih jumlah sebelum membuat laporan.',
+            en: 'Agree when stock is reserved, when it is deducted, and how partial dispatch works. Decide how staff handle quantity discrepancies before defining reports.',
+          },
+        },
+        {
+          title: { id: 'Bukti pengiriman dan pemeriksaan retur', en: 'Proof of delivery and returns checks' },
+          text: {
+            id: 'Tentukan bukti yang dapat diterima, siapa yang berwenang mengubah status, dan kondisi barang yang dikembalikan. Barang yang perlu diperiksa atau rusak dapat dicatat terpisah dari stok siap jual.',
+            en: 'Define what counts as proof, who can change statuses, and what condition returned goods are in. Record goods awaiting inspection or damaged goods separately from sellable stock.',
+          },
+        },
+        {
+          title: { id: 'Laporan antar gudang dan pergantian sistem', en: 'Multi-warehouse reporting and migration' },
+          text: {
+            id: 'Bandingkan laporan lama dan baru dengan data contoh. Uji transaksi lintas gudang, pencatatan pesanan ganda, dan selisih stok sebelum mencoba alur baru pada satu lokasi.',
+            en: 'Compare old and new reports with sample data. Test inter-warehouse transactions, duplicate orders, and stock discrepancies before piloting the new workflow at one location.',
+          },
+        },
+      ],
+    },
+    examples: [
+      {
+        slug: 'mahameru-erp',
+        title: { id: 'Demo ERP Mahameru Baja', en: 'Mahameru Baja ERP demo' },
+        text: { id: 'Demo pencatatan persediaan, transaksi, dan data operasional untuk pemasok baja.', en: 'A demo covering inventory, transactions, and operational data for a steel supplier.' },
+      },
+      {
+        slug: 'dh-operation-command-center',
+        title: { id: 'Demo DH Operation Command Center', en: 'DH Operation Command Center demo' },
+        text: { id: 'Contoh dashboard untuk melihat pekerjaan dan status operasional dalam satu tampilan.', en: 'An example dashboard for viewing tasks and operational statuses together.' },
+      },
+    ],
+    preparation: {
+      title: { id: 'Persiapan konsultasi untuk tim Surabaya dan sekitarnya', en: 'Preparing a consultation for teams in and around Surabaya' },
+      text: {
+        id: 'Konsultasi bisa dilakukan online dari Surabaya, Sidoarjo, dan Gresik. Siapkan contoh surat jalan, daftar status pesanan, serta laporan stok yang sudah disamarkan. Sebutkan jika gudang memakai pemindai, pencetak label, atau software akuntansi yang perlu terhubung.',
+        en: 'Consult online from Surabaya, Sidoarjo, or Gresik. Prepare a sample dispatch note, order status list, and anonymised stock reports. Mention any scanners, label printers, or accounting systems the warehouse needs to connect.',
+      },
+    },
+  },
 } satisfies Record<string, LocalService>
 
 export type LocalServicePage = keyof typeof localServicePages
