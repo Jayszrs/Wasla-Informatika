@@ -7,6 +7,7 @@ import { getLocale } from '@/frontend/lib/locale'
 import { localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { localizedPath } from '@/shared/i18n'
 import { indonesiaIT } from '@/shared/it-service-area'
+import { accountingConsulting } from '@/shared/accounting-consulting'
 
 const services = [
   {
@@ -33,6 +34,11 @@ const services = [
     href: '/layanan/network-cyber-security',
     id: { title: 'Jaringan dan keamanan siber defensif', text: 'Bahas desain jaringan, kontrol akses, dan pengamanan server. Jika perlu survei atau pemasangan fisik, sebutkan lokasinya saat konsultasi.' },
     en: { title: 'Networking and defensive cybersecurity', text: 'Discuss network design, access control, and server hardening. Mention the location if surveying or installation is needed.' },
+  },
+  {
+    href: accountingConsulting.path,
+    id: { title: 'Implementasi aplikasi akuntansi', text: 'Bahas alur transaksi, akses tim, dan perpindahan data sebelum menerapkan aplikasi akuntansi.' },
+    en: { title: 'Accounting software implementation', text: 'Discuss transaction workflows, team access, and data migration before rolling out accounting software.' },
   },
 ] as const
 

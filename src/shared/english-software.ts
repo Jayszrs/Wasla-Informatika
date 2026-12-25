@@ -1,4 +1,13 @@
+import { accountingConsulting } from './accounting-consulting'
+
 export const englishSoftware: Record<string, string> = {
+  [accountingConsulting.role]: accountingConsulting.roleEn,
+  [accountingConsulting.bio]: accountingConsulting.bioEn,
+  [accountingConsulting.service]: accountingConsulting.titleEn,
+  [accountingConsulting.description]: accountingConsulting.descriptionEn,
+  'Konsultasi akuntansi': 'Accounting consulting',
+  'Implementasi aplikasi akuntansi': 'Accounting software implementation',
+  'Alur pencatatan dan pelaporan': 'Record-keeping and reporting workflows',
   'Network engineer dan dosen Universitas Bani Saleh. Berpengalaman merancang jaringan hybrid dan WAN berbasis cloud, mengelola routing dan switching, serta memisahkan lalu lintas jaringan dengan VLAN.': 'Network engineer and lecturer at Universitas Bani Saleh with experience designing hybrid and cloud-based WAN networks, managing routing and switching, and segmenting network traffic with VLANs.',
   'Pilih kartu untuk melihat profil dan kontak anggota tim.': 'Select a card to see the team member’s profile and contact details.',
   'Lihat pengalaman & kontak': 'View experience & contact details',

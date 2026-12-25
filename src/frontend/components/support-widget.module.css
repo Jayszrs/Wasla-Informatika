@@ -6,6 +6,7 @@
   display: flex; align-items: center; gap: 9px; position: fixed; z-index: 90;
   inset: auto var(--support-edge) var(--support-gap) auto;
 }
+:global(html[data-wasla-hero-visible]) .launchers { visibility: hidden; pointer-events: none; }
 .launchers button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; border: 1px solid #ffffff50; border-radius: 26px;
@@ -17,9 +18,10 @@
 .launchers .chatLauncher:hover { background: #1d5289; }
 .launchers .whatsAppLauncher:hover { background: #095633; }
 .dialog {
-  position: fixed; inset: auto var(--support-edge) var(--support-gap) auto;
+  position: fixed; inset: auto var(--support-edge) calc(var(--support-gap) + var(--support-keyboard, 0px)) auto;
   width: min(400px, calc(100vw - 2 * var(--support-edge)));
-  max-height: calc(100dvh - var(--support-gap) - max(12px, env(safe-area-inset-top)));
+  max-height: calc(100vh - 32px);
+  max-height: calc(var(--support-height, 100dvh) - var(--support-gap) - max(12px, env(safe-area-inset-top, 0px)));
   margin: 0; padding: 0; overflow: hidden; border: 1px solid #adcae4;
   border-radius: 18px; color: #112d4a; background: #f5f9fd; box-shadow: 0 15px 55px #04162c42;
 }
@@ -43,9 +45,10 @@
 .greeting { display: flex; align-items: flex-end; gap: 9px; }
 .avatar {
   display: grid; flex: 0 0 30px; height: 30px; place-items: center;
-  border-radius: 50%; background: #e0edfb; color: #153c66;
+  border-radius: 50%; background: #183a5b; color: #fff;
 }
 .answer, .question { overflow-wrap: anywhere; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.65; }
+.typing { width: fit-content; margin: 3px 0 0; padding: 5px 2px; color: #365875; font-size: 12px; }
 .answer { width: fit-content; max-width: 94%; background: #fff; border: 1px solid #d7e4f0; border-bottom-left-radius: 3px; }
 .question { max-width: 87%; margin-left: auto; background: #153c66; color: #fff; border-bottom-right-radius: 3px; }
 .log { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -64,6 +67,7 @@
 .form input { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #99b7d3; border-radius: 8px; background: #fff; color: #102d4c; font: inherit; font-size: 16px; }
 .form button { display: grid; place-items: center; min-height: 46px; border-radius: 9px; color: #14253a; background: #ffb64e; cursor: pointer; }
 .form button:hover { background: #ffc879; }
+.form button:disabled { cursor: default; background: #e5eaf0; color: #547087; }
 .handoff {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
   color: #115b3c; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
@@ -83,4 +87,6 @@
   .support { --support-edge: max(12px, env(safe-area-inset-right)); }
   .launchers { gap: 7px; }
   .launchers .chatLauncher { padding: 0 12px; }
+  .conversation { height: min(58vh, 420px); height: min(58dvh, 420px); }
+  .answer, .question { font-size: 14px; line-height: 1.5; }
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -14,6 +14,7 @@ import { getLocale } from '@/frontend/lib/locale'
 import { LocaleProvider, Translation } from '@/frontend/components/locale-provider'
 import { IntroductionFilm } from '@/frontend/components/brand-films'
 import { SupportWidget } from '@/frontend/components/support-widget'
+import { supportPlans } from '@/frontend/components/nara-replies'
 import { teamContacts, waslaOffice, waslaOfficeMap } from '@/shared/contacts'
 import { isYearEndPromoActive } from '@/shared/year-end-promo'
 import { indonesiaIT } from '@/shared/it-service-area'
@@ -36,6 +37,7 @@ const jakarta = localFont({
   display: 'swap',
 })
 export const dynamic = 'force-dynamic'
+export const viewport: Viewport = { viewportFit: 'cover' }
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale()
   return {
@@ -107,7 +109,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <div className="footer-bottom"><span>&copy; {new Date().getFullYear()} Wasla Informatika</span><div><Link href={path('/privasi')}>{en ? 'Privacy' : 'Privasi'}</Link><a href="#top">{en ? 'Back to top' : 'Kembali ke atas'}</a></div></div>
       </div>
     </footer>
-    <SupportWidget contacts={contacts} promoActive={isYearEndPromoActive()}/>
+    <SupportWidget contacts={contacts} promoActive={isYearEndPromoActive()} plans={supportPlans(settings.websitePackages)}/>
     {process.env.VERCEL === '1' && <SiteMeasurements/>}
   </LocaleProvider></body></html>
 }

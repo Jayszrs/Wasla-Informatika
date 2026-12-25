@@ -19,25 +19,30 @@
   min-width: 0;
 }
 
-.teamArt { width: clamp(74px, 10vw, 126px); margin-inline: auto; }
-
-.pair {
+.leads {
+  --lead-gap: clamp(9px, 2.4vw, 22px);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 260px));
-  gap: 20px;
+  grid-template-columns: repeat(var(--lead-count), minmax(0, 1fr));
+  gap: var(--lead-gap);
   justify-content: center;
-  width: 100%;
+  width: min(100%, calc(260px * var(--lead-count) + var(--lead-gap) * (var(--lead-count) - 1)));
+  position: relative;
+}
+.leads[data-reporting=true] .card::after {
+  content: ''; position: absolute; bottom: -20px; width: 1px; height: 20px;
+  background: #aabbd0; left: 50%;
+}
+.leads .card { position: relative; }
+.leads[data-reporting=true]::after {
+  content: ''; position: absolute; bottom: -20px;
+  left: calc((100% - var(--lead-gap) * (var(--lead-count) - 1)) / var(--lead-count) / 2);
+  right: calc((100% - var(--lead-gap) * (var(--lead-count) - 1)) / var(--lead-count) / 2);
+  border-top: 1px solid #aabbd0;
 }
 
 .branch { position: relative; width: 100%; }
 .branch::before { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 28px; background: #aabbd0; }
-.pairedBranch::before {
-  left: calc(50% - 140px);
-  width: 140px;
-  background: none;
-  border-inline-start: 1px solid #aabbd0;
-  border-block-end: 1px solid #aabbd0;
-}
+.leadBranch::before { top: 20px; height: 8px; }
 
 .children { display: grid; grid-template-columns: repeat(var(--branch-count), minmax(0, 1fr)); gap: 18px; width: 100%; padding-top: 56px; }
 .children > .node::before { content: ''; position: absolute; top: -28px; left: -9px; right: -9px; height: 1px; background: #aabbd0; }
@@ -67,8 +72,12 @@
 .profileLink:hover .cardInfo > span { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 570px) {
-  .pair, .teamBranch .children { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .teamBranch .children { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
   .children > .node:only-child > .card { width: min(62%, 260px); }
-  .pairedBranch .children { padding-top: 32px; }
-  .pairedBranch::before, .pairedBranch .children > .node::after { display: none; }
+  .leads .cardInfo { padding: 8px; gap: 5px; }
+  .leads .cardInfo strong { font-size: clamp(12px, 3.15vw, 15px); }
+  .leads .cardInfo small { font-size: 10px; display: block; }
+  .leads .cardInfo small svg { display: none; }
+  .leads .cardInfo > span { font-size: 10px; }
+  .leads .cardInfo > span svg { width: 12px; height: 12px; }
 }

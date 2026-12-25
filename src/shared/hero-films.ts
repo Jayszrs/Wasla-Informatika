@@ -13,7 +13,7 @@ type Film = {
 }
 
 export const explainerPublished = '2026-12-24'
-export const heroPortraitMedia = '(max-width: 730px) and (orientation: portrait)'
+export const heroPortraitMedia = '(max-width: 820px) and (orientation: portrait)'
 
 function explainer(name: string, slug: string, related: string, id: Copy, en: Copy): Film {
   const root = '/videos/hero-motion-icons-' + name

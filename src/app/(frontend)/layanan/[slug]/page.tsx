@@ -12,6 +12,7 @@ import { getLocale } from '@/frontend/lib/locale'
 import { localizedPath, translate } from '@/shared/i18n'
 import { networkSecuritySlug, subandri, subandriPath } from '@/shared/network-security'
 import { indonesiaIT } from '@/shared/it-service-area'
+import { accountingConsulting } from '@/shared/accounting-consulting'
 type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props) { const { slug } = await params; const s = await serviceBySlug(slug); return s ? localizedPageMeta(s.seo?.title || serviceSEO[s.slug]?.title || s.title, s.seo?.description || serviceSEO[s.slug]?.description || s.excerpt, `/layanan/${s.slug}`, seoImageSource(s.seo?.image)) : {} }
 export default async function Page({ params }: Props) {
@@ -62,6 +63,7 @@ export default async function Page({ params }: Props) {
           <p>Estimasi bergantung pada jumlah alur kerja, peran pengguna, kebutuhan integrasi, kondisi data awal, dan tahapan rilis. Prioritas dapat dibagi menjadi versi awal dan pengembangan lanjutan. Biaya, jadwal, revisi, kepemilikan kode, serta dukungan setelah peluncuran dibahas sebelum pekerjaan dimulai.</p>
           <p>Lihat konteks pekerjaan melalui <Link href="/portofolio/surat-pengantar-digital-cimuning">Surat Pengantar Digital Cimuning</Link> dan <Link href="/portofolio/penggajian-wasla">demo Sistem Penggajian Wasla</Link>.</p>
           <p>Untuk sistem melalui browser, lihat <Link href="/layanan/web-application">pengembangan aplikasi web</Link>. Jika kebutuhannya profil bisnis dan halaman promosi, pelajari <Link href="/layanan/website-development">jasa pembuatan website</Link>.</p>
+          <p><Link href={accountingConsulting.path}>{locale === 'en' ? 'Consulting and implementation for accounting workflows' : 'Konsultasi dan implementasi untuk alur akuntansi'}</Link></p>
         </> : <>
           <p>Konsultasi membantu ketika Anda ingin membuat website atau aplikasi, memilih teknologi, menghubungkan sistem yang terpisah, atau menyusun prioritas pengembangan. Mulai dari masalah yang dialami tim, perangkat yang digunakan, batasan anggaran, dan hasil yang ingin dicapai.</p>
           <p>Kita membahas alur kerja saat ini, kebutuhan pengguna, pilihan solusi, dan tahapan implementasi. Kebutuhan akses, dokumentasi, serta hasil konsultasi disepakati sebelum pekerjaan dimulai. Pengembangan sistem dapat dibahas sebagai lingkup lanjutan.</p>

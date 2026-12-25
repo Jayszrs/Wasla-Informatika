@@ -20,6 +20,16 @@ export function teamPortrait(member: Team) {
   return photo && url ? { ...photo, url, width: 1254, height: 1254 } : photo
 }
 
+const teamFilms = new Set([
+  'ahmad-suroso', 'subandri', 'bayu-saputra', 'jaelani-surya-saputra',
+  'al-hafiz-taufikur-rohman', 'muhammad-lakchamana', 'adelya-amanda', 'marhakim',
+])
+
+export function teamFilm(member: Team) {
+  const slug = teamSlug(member.name)
+  return teamFilms.has(slug) ? slug : undefined
+}
+
 type ProfileDetails = Pick<Team, 'experience' | 'projects' | 'stack' | 'tools'> & {
   focus?: string[]
   sources?: { label: string; href: string }[]
@@ -68,6 +78,7 @@ const profiles: Record<string, ProfileDetails> = {
   },
   'ahmad-suroso': { focus: ['Perencanaan project', 'Ruang lingkup', 'Koordinasi tim'] },
   'bayu-saputra': { focus: ['Konsultasi project', 'Pemeriksaan kualitas', 'Validasi ruang lingkup'] },
+  marhakim: { focus: ['Konsultasi akuntansi', 'Implementasi aplikasi akuntansi', 'Alur pencatatan dan pelaporan'] },
   'adelya-amanda': {
     experience: [
       { title: 'App Developer Intern, BCA' },

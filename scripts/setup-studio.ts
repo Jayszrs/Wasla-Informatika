@@ -6,6 +6,7 @@ import { seedVideoLibrary } from './lib/seed-video-library'
 import { seedNewProjects } from './lib/seed-new-projects'
 import { seedNetworkSecurity } from './lib/seed-network-security'
 import { seedShowcase } from './lib/seed-showcase'
+import { seedAccountingConsulting } from './lib/seed-accounting-consulting'
 await pool.query(schemaSQL)
 const client = await pool.connect()
 try {
@@ -29,6 +30,8 @@ try {
   console.log(`Added ${await seedNewProjects(client)} missing website projects.`)
   const networkSecurity = await seedNetworkSecurity(client)
   if (networkSecurity.length) console.log(`Published ${networkSecurity.join(' and ')}.`)
+  const accounting = await seedAccountingConsulting(client)
+  if (accounting.length) console.log(`Published ${accounting.join(' and ')}.`)
   const showcase = await seedShowcase(client)
   console.log(`Published ${showcase.projects} showcase project updates and ${showcase.articles} case studies.`)
   await client.query('COMMIT')

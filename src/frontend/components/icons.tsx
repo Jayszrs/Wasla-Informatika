@@ -18,6 +18,7 @@ const symbols = {
   send: 'm22 2-7 20-4-9-9-4 20-7ZM11 13 22 2',
   case: 'M3 7h18v14H3zM8 7V3h8v4m-13 6h18m-11-1v3h4v-3',
   code: 'm8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',
+  ledger: 'M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 0v18m4-13h4m-4 4h4m-4 4h4',
   tools: 'm11 6 7 7m-4-10 7 7-3 3-7-7zM13 11l-9 9H2v-2l9-9',
   school: 'm2 9 10-5 10 5-10 5-10-5Zm4 2v6c4 3 8 3 12 0v-6m4-2v7',
   shield: 'm12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-4Zm-4 10 3 3 5-6',
@@ -47,6 +48,7 @@ export function Icon({ name, size = 20, className }: { name: IconName; size?: nu
 }
 
 export function serviceIcon(slug: string): IconName {
+  if (/akuntansi/.test(slug)) return 'ledger'
   if (/photo/.test(slug)) return 'camera'
   if (/video/.test(slug)) return 'play'
   if (/design|creative/.test(slug)) return 'pen'

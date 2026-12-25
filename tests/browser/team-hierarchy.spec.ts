@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { dismissIntroduction } from './helpers/introduction'
 import { heroPlaybackAsset } from '../../src/shared/hero-films'
 
-test('Subandri is beside Ahmad above the team on home and about pages', async ({ page }) => {
+test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   for (const path of ['/', '/tentang-kami']) {
     await page.goto(path)
@@ -14,6 +14,7 @@ test('Subandri is beside Ahmad above the team on home and about pages', async ({
     await expect(leader).toHaveCount(1)
     await expect(leader.locator('a strong').nth(0)).toHaveText('Ahmad Suroso')
     await expect(leader.locator('a strong').nth(1)).toHaveText('Subandri')
+    await expect(leader.locator('a strong').nth(2)).toHaveText('Marhakim')
     await expect(deputy).toHaveCount(1)
     await expect(deputy.locator('a strong').first()).toHaveText('Bayu Saputra')
     await expect(members).toHaveCount(4)
@@ -21,11 +22,44 @@ test('Subandri is beside Ahmad above the team on home and about pages', async ({
     const cards = await chart.getByRole('link').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
     expect(cards[0].top).toBe(cards[1].top)
     expect(cards[1].left).toBeGreaterThanOrEqual(cards[0].right)
-    expect(cards[1].bottom).toBeLessThan(cards[2].top)
+    expect(cards[2].top).toBe(cards[0].top)
+    expect(cards[2].left).toBeGreaterThanOrEqual(cards[1].right)
     expect(cards[2].bottom).toBeLessThan(cards[3].top)
-    for (const card of cards.slice(3)) expect(Math.abs(card.top - cards[3].top)).toBeLessThan(1)
-    for (let index = 4; index < cards.length; index++) expect(cards[index].left).toBeGreaterThanOrEqual(cards[index - 1].right)
+    expect(cards[3].bottom).toBeLessThan(cards[4].top)
+    for (const card of cards.slice(4)) expect(Math.abs(card.top - cards[4].top)).toBeLessThan(1)
+    for (let index = 5; index < cards.length; index++) expect(cards[index].left).toBeGreaterThanOrEqual(cards[index - 1].right)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+  }
+})
+
+test('portrait films use a vertical loop on mobile and leave a poster for reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/tentang-kami/marhakim')
+  const video = page.locator('main video')
+  await expect(video).toHaveAttribute('src', '/videos/team/marhakim-mobile.mp4')
+  await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Jeda video potret' }).click()
+  await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).paused)).toBe(true)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/en/tentang-kami/subandri')
+  await expect(page.locator('main picture img')).toBeVisible()
+  await expect(page.locator('main video')).not.toHaveAttribute('src', /\.mp4$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Subandri')
+})
+
+test('detail covers and social previews use each project’s own image', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  for (const [path, screen] of [
+    ['penggajian-wasla', 'penggajian-wasla-admin-dashboard'],
+    ['mahameru-baja-indonesia', 'mahameru-baja-indonesia-beranda'],
+  ]) {
+    await page.goto('/portofolio/' + path)
+    const hero = page.getByRole('region', { name: path === 'penggajian-wasla' ? 'Sistem Penggajian Wasla' : 'Mahameru Baja Indonesia' })
+    const image = hero.getByRole('img').first()
+    await expect(image).toHaveAttribute('src', new RegExp(screen))
+    await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute('content', new RegExp(screen))
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(361)
   }
 })
 
@@ -70,12 +104,14 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
     await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? '/videos/hero-motion-icons-welcome-mobile.mp4' : '/videos/hero-motion-icons-welcome.mp4'))
-    await controls.getByRole('button', { name: 'Kelas IT', exact: true }).click()
+    await expect(controls.getByRole('button', { name: 'Kelas IT', exact: true })).toHaveCount(0)
+    await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
     await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? '/videos/hero-motion-icons-learning-mobile.mp4' : '/videos/hero-motion-icons-learning.mp4'))
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeCloseTo(60, 0)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 2560)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await expect(page.locator('main video')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Tanya Nara' })).toBeHidden()
   }
 })

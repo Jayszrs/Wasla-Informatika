@@ -16,26 +16,38 @@ function setSource(video: HTMLVideoElement, name: HeroFilmName, portrait: boolea
   if (video.getAttribute('src') !== source) video.src = source
 }
 
-export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmName, 'film'>; label: string; content: ReactNode }[] }) {
+export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmName, 'film'>; content: ReactNode }[] }) {
   const en = useLocale() === 'en'
   const [slide, setSlide] = useState(0)
   const [sound, setSound] = useState(false)
   const [manualMotion, setManualMotion] = useState(false)
+  const [paused, setPaused] = useState(false)
   const carousel = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const finger = useRef<{ x: number; y: number } | null>(null)
-  const labels = [en ? 'Intro' : 'Pembuka', ...chapters.map(item => item.label)]
   const name = slide === 0 ? 'film' : chapters[slide - 1].id
-  const step = (direction: number) => setSlide(index => (index + direction + labels.length) % labels.length)
+  const count = chapters.length + 1
+  const step = (direction: number) => setSlide(index => (index + direction + count) % count)
 
   useEffect(() => {
     const hero = carousel.current
     if (!hero) return
-    const observer = new IntersectionObserver(([entry]) => {
-      hero.dataset.heroInView = String(entry.isIntersecting)
-    }, { rootMargin: '0px 0px -55px' })
-    observer.observe(hero)
-    return () => observer.disconnect()
+    const update = (visible: boolean) => {
+      hero.dataset.heroInView = String(visible)
+      document.documentElement.toggleAttribute('data-wasla-hero-visible', visible)
+    }
+    update(hero.getBoundingClientRect().bottom > 72)
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => update(entry.isIntersecting), { rootMargin: '-72px 0px -40px' })
+      : null
+    observer?.observe(hero)
+    const check = () => update(hero.getBoundingClientRect().bottom > 72)
+    if (!observer) window.addEventListener('scroll', check, { passive: true })
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('scroll', check)
+      document.documentElement.removeAttribute('data-wasla-hero-visible')
+    }
   }, [])
 
   useEffect(() => {
@@ -47,7 +59,7 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
     let visible = bounds.top < window.innerHeight && bounds.bottom > 0
     let disposed = false
     const update = () => {
-      if (!visible || document.hidden || (motion.matches && !manualMotion) || document.querySelector('dialog[open]')) {
+      if (paused || !visible || document.hidden || (motion.matches && !manualMotion) || document.querySelector('dialog[open]')) {
         player.pause()
         if (motion.matches && !manualMotion && player.hasAttribute('src')) { player.removeAttribute('src'); player.load() }
         return
@@ -60,11 +72,15 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
         setSound(false)
       })
     }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= .25; update() }, { threshold: .25 })
-    observer.observe(player)
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= .25; update() }, { threshold: .25 })
+      : null
+    observer?.observe(player)
     const visibility = () => update()
-    portrait.addEventListener('change', update)
-    motion.addEventListener('change', update)
+    for (const query of [portrait, motion]) {
+      if (query.addEventListener) query.addEventListener('change', update)
+      else query.addListener(update)
+    }
     document.addEventListener('visibilitychange', visibility)
     window.addEventListener('wasla:introduction-open', update)
     window.addEventListener('wasla:introduction-closed', update)
@@ -72,14 +88,16 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
     return () => {
       disposed = true
       player.pause()
-      observer.disconnect()
-      portrait.removeEventListener('change', update)
-      motion.removeEventListener('change', update)
+      observer?.disconnect()
+      for (const query of [portrait, motion]) {
+        if (query.removeEventListener) query.removeEventListener('change', update)
+        else query.removeListener(update)
+      }
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('wasla:introduction-open', update)
       window.removeEventListener('wasla:introduction-closed', update)
     }
-  }, [name, sound, manualMotion])
+  }, [name, sound, manualMotion, paused])
 
   function toggleSound() {
     const player = video.current
@@ -90,6 +108,7 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
       return
     }
     setManualMotion(true)
+    setPaused(false)
     setSource(player, name, matchMedia(portraitMedia).matches)
     player.muted = false
     setSound(true)
@@ -135,10 +154,11 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
       <button type="button" className={styles.sound} aria-label={soundLabel} title={soundLabel} aria-pressed={sound} onClick={toggleSound}>
         <Icon name={sound ? 'speaker' : 'speakerOff'} size={16}/>
       </button>
+      <button type="button" className={styles.motion} aria-label={en ? 'Pause or resume hero video' : 'Jeda atau lanjutkan video hero'} aria-pressed={paused} onClick={() => {
+        setManualMotion(true)
+        setPaused(video.current?.paused === false)
+      }}><Icon name={paused ? 'play' : 'pause'} size={16}/></button>
       <button type="button" className={`${styles.direction} ${styles.previous}`} aria-label={en ? 'Previous slide' : 'Slide sebelumnya'} onClick={() => step(-1)}><Arrow className={styles.reverse}/></button>
-      <div className={styles.pager}>
-        {labels.map((label, index) => <button type="button" key={label} aria-pressed={slide === index} aria-controls={index ? `hero-${chapters[index - 1].id}` : 'hero-film'} onClick={() => setSlide(index)}>{label}</button>)}
-      </div>
       <button type="button" className={`${styles.direction} ${styles.next}`} aria-label={en ? 'Next slide' : 'Slide berikutnya'} onClick={() => step(1)}><Arrow/></button>
     </div>
   </section>
