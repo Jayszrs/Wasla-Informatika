@@ -2,7 +2,6 @@ import 'dotenv/config'
 import { createHmac } from 'node:crypto'
 import { Pool } from 'pg'
 import { test, expect, request as requestFactory } from '@playwright/test'
-import { mkdir } from 'node:fs/promises'
 import { dismissDailyOffer } from './helpers/introduction'
 
 async function resetTestRateLimit() {
@@ -61,8 +60,7 @@ test('all public routes, metadata, portfolio filters, FAQ and service conversion
   expect(errors).toEqual([])
 })
 
-test('responsive, keyboard, reduced motion and visual captures', async ({ page, browser }) => {
-  await mkdir('.impeccable/review', { recursive: true })
+test('responsive, keyboard, reduced motion and visual captures', async ({ page, browser, baseURL }, testInfo) => {
   for (const width of [1440, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -76,11 +74,11 @@ test('responsive, keyboard, reduced motion and visual captures', async ({ page, 
       const summary = page.locator('.mobile-menu summary')
       await summary.click(); await expect(page.locator('.mobile-menu')).toHaveAttribute('open', '')
       await expect(page.locator('#main')).toHaveAttribute('inert', '')
-      await page.screenshot({ path: `.impeccable/review/menu-${width}.png` })
+      await page.screenshot({ path: testInfo.outputPath(`menu-${width}.png`) })
       await summary.focus(); await page.keyboard.press('Escape'); await expect(page.locator('.mobile-menu')).not.toHaveAttribute('open')
       await expect(page.locator('#main')).not.toHaveAttribute('inert')
-      await summary.focus(); await page.keyboard.press('Enter'); await page.getByRole('navigation', { name: 'Navigasi mobile' }).getByRole('link', { name: 'Layanan', exact: true }).click()
-      await expect(page).toHaveURL(/\/layanan$/)
+      await summary.focus(); await page.keyboard.press('Enter'); await page.getByRole('navigation', { name: 'Navigasi mobile' }).getByRole('link', { name: 'Karier', exact: true }).click()
+      await expect(page).toHaveURL(/\/karier$/)
       await expect(page.locator('.mobile-menu')).not.toHaveAttribute('open')
     }
   }
@@ -94,13 +92,13 @@ test('responsive, keyboard, reduced motion and visual captures', async ({ page, 
   await expect(page.locator('#main')).not.toHaveAttribute('inert')
   await page.goto('/kontak'); await page.keyboard.press('Tab')
   await expect(page.locator(':focus')).toBeVisible()
-  const staticContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+  const staticContext = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
   const staticPage = await staticContext.newPage(); await staticPage.goto('/')
   await expect(staticPage.locator('h1')).toBeVisible()
   await staticPage.locator('.mobile-menu summary').click()
-  await expect(staticPage.getByRole('navigation', { name: 'Navigasi mobile' }).getByRole('link', { name: 'Layanan', exact: true })).toBeVisible()
+  await expect(staticPage.getByRole('navigation', { name: 'Navigasi mobile' }).getByRole('link', { name: 'Karier', exact: true })).toBeVisible()
   await staticPage.goto('/kontak')
-  await expect(staticPage.locator('form')).toHaveAttribute('method', 'post')
+  await expect(staticPage.getByRole('form', { name: 'Formulir konsultasi' })).toHaveAttribute('method', 'post')
   await staticContext.close()
 })
 
