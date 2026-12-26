@@ -9,6 +9,7 @@ export const englishSoftware: Record<string, string> = {
   'Implementasi aplikasi akuntansi': 'Accounting software implementation',
   'Alur pencatatan dan pelaporan': 'Record-keeping and reporting workflows',
   'Network engineer dan dosen Universitas Bani Saleh. Berpengalaman merancang jaringan hybrid dan WAN berbasis cloud, mengelola routing dan switching, serta memisahkan lalu lintas jaringan dengan VLAN.': 'Network engineer and lecturer at Universitas Bani Saleh with experience designing hybrid and cloud-based WAN networks, managing routing and switching, and segmenting network traffic with VLANs.',
+  'Menangani infrastruktur jaringan dan keamanan siber di Wasla Informatika.': 'Works on network infrastructure and cybersecurity at Wasla Informatika.',
   'Pilih kartu untuk melihat profil dan kontak anggota tim.': 'Select a card to see the team member’s profile and contact details.',
   'Lihat pengalaman & kontak': 'View experience & contact details',
   'Jasa Network & Cyber Security': 'Network & Cyber Security Services',

@@ -17,8 +17,10 @@ test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', asy
     await expect(leader.locator('a strong').nth(2)).toHaveText('Marhakim')
     await expect(deputy).toHaveCount(1)
     await expect(deputy.locator('a strong').first()).toHaveText('Bayu Saputra')
-    await expect(members).toHaveCount(4)
-    await expect(members.locator('a strong')).toHaveText(['Jaelani Surya Saputra', 'Al Hafiz Taufikur Rohman', 'Muhammad Lakchamana', 'Adelya Amanda'])
+    await expect(members.locator('a strong')).toHaveText([
+      'Jaelani Surya Saputra', 'Al Hafiz Taufikur Rohman', 'Muhammad Lakchamana', 'Adelya Amanda',
+      'Sandi Sanjaya', 'RISKI AL HADIAN WIJAYA',
+    ])
     const cards = await chart.getByRole('link').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
     expect(cards[0].top).toBe(cards[1].top)
     expect(cards[1].left).toBeGreaterThanOrEqual(cards[0].right)
@@ -75,6 +77,15 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   const members = chart.locator(':scope > li > div > ul > li > div > ul > li')
   const adelya = members.getByRole('link', { name: /Adelya Amanda/ })
   await expect(adelya).toHaveAttribute('href', '/tentang-kami/adelya-amanda')
+  for (const [name, slug] of [['Sandi Sanjaya', 'sandi-sanjaya'], ['RISKI AL HADIAN WIJAYA', 'riski-al-hadian-wijaya']]) {
+    const card = members.getByRole('link', { name: new RegExp(name) })
+    await expect(card).toHaveAttribute('href', `/tentang-kami/${slug}`)
+    await expect(card).toContainText('Network & Cybersecurity Engineer')
+    const portrait = card.locator('img')
+    await portrait.scrollIntoViewIfNeeded()
+    await expect(portrait).toHaveAttribute('src', new RegExp(`${slug}\\.webp`))
+    await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  }
   await expect(chart.getByRole('link', { name: /Difa Alfaruq/i })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   await adelya.click()

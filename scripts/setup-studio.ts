@@ -4,7 +4,7 @@ import { hashPassword } from '../src/backend/auth'
 import initial from '../src/backend/data/initial-content.json'
 import { seedVideoLibrary } from './lib/seed-video-library'
 import { seedNewProjects } from './lib/seed-new-projects'
-import { seedNetworkSecurity } from './lib/seed-network-security'
+import { seedNetworkEngineers, seedNetworkSecurity } from './lib/seed-network-security'
 import { seedShowcase } from './lib/seed-showcase'
 import { seedAccountingConsulting } from './lib/seed-accounting-consulting'
 await pool.query(schemaSQL)
@@ -32,6 +32,8 @@ try {
   if (networkSecurity.length) console.log(`Published ${networkSecurity.join(' and ')}.`)
   const accounting = await seedAccountingConsulting(client)
   if (accounting.length) console.log(`Published ${accounting.join(' and ')}.`)
+  const engineers = await seedNetworkEngineers(client)
+  if (engineers.length) console.log(`Published ${engineers.join(' and ')}.`)
   const showcase = await seedShowcase(client)
   console.log(`Published ${showcase.projects} showcase project updates and ${showcase.articles} case studies.`)
   await client.query('COMMIT')

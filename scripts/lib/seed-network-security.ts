@@ -21,6 +21,35 @@ async function insertPublished(client: PoolClient, collection: string, data: Rec
   return Number(document.id)
 }
 
+export async function seedNetworkEngineers(client: PoolClient) {
+  const engineers = [
+    { name: 'Sandi Sanjaya', filename: 'sandi-sanjaya.webp', order: 9 },
+    { name: 'RISKI AL HADIAN WIJAYA', filename: 'riski-al-hadian-wijaya.webp', order: 10 },
+  ]
+  const added: string[] = []
+
+  for (const { name, filename, order } of engineers) {
+    const existing = await client.query("SELECT 1 FROM studio_documents WHERE collection='team' AND lower(trim(data->>'name'))=$1", [name.toLowerCase()])
+    if (existing.rowCount) continue
+
+    const url = `/images/team/${filename}`
+    const file = `public${url}`
+    const [{ width, height }, { size: filesize }] = await Promise.all([sharp(file).metadata(), stat(file)])
+    const media = await client.query("SELECT id FROM studio_documents WHERE collection='media' AND data->>'url'=$1 LIMIT 1", [url])
+    const photo = media.rows[0] ? Number(media.rows[0].id) : await insertPublished(client, 'media', {
+      filename, url, width, height, filesize, mimeType: 'image/webp', alt: `Foto profil ${name}`,
+    })
+    const parsed = validateDocument('team', {
+      name, role: 'Network & Cybersecurity Engineer', biography: 'Menangani infrastruktur jaringan dan keamanan siber di Wasla Informatika.', order, photo,
+    })
+    if (!parsed.data) throw new Error(parsed.error)
+    await insertPublished(client, 'team', parsed.data)
+    added.push(name)
+  }
+
+  return added
+}
+
 export async function seedNetworkSecurity(client: PoolClient) {
   const added: string[] = []
   const team = await client.query("SELECT 1 FROM studio_documents WHERE collection='team' AND lower(trim(data->>'name'))=$1", [subandri.name.toLowerCase()])
