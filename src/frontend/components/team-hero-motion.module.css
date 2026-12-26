@@ -1,8 +1,10 @@
 .media, .media picture, .media video, .media img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .media {
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 70%, transparent);
-  mask-image: radial-gradient(ellipse at center, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 91%, transparent);
+  mask-composite: intersect;
 }
 .media video, .media img { object-fit: contain; object-position: center; }
 .media video { opacity: 0; }

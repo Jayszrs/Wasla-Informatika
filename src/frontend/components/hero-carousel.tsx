@@ -157,8 +157,8 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
     <video className={styles.player} ref={video} muted={!sound} playsInline preload="none" loop={slide !== 0} onEnded={() => { if (slide === 0) setSlide(1) }} aria-hidden="true"/>
     <div id="hero-film" className={styles.film} hidden={slide !== 0}>
       <picture className={styles.openingPoster}>
-        <source media={portraitMedia} srcSet={opening.mobilePoster}/>
-        <Image fill unoptimized loading="eager" fetchPriority="high" src={opening.poster} alt=""/>
+        <source media={portraitMedia} srcSet={heroBackdropAsset('film', opening.mobilePoster)}/>
+        <Image fill unoptimized loading="eager" fetchPriority="high" src={heroBackdropAsset('film', opening.poster)} alt=""/>
       </picture>
     </div>
     {chapters.map((chapter, index) => <div key={chapter.id} id={`hero-${chapter.id}`} className={styles.panel} data-chapter={chapter.id} hidden={slide !== index + 1}>

@@ -3,16 +3,16 @@
     "source": "wasla-landscape-reference-27s6.mp4",
     "sourceSHA256": "0e24c80a8315df4692eab1f4b4f1ac9bb373de95aa40ba74764dddcc796d0dc8",
     "output": "public/videos/wasla-introduction.mp4",
-    "bytes": 7288546,
-    "sha256": "b943a222f8ada886276105bd91823955c731b30fbadd0e1b791159d118f4bfa7",
-    "treatment": "Full owner-supplied video with its original audio. Resized and encoded as H.264/AAC for fast-start playback; no added voiceover."
+    "bytes": 15898348,
+    "sha256": "d69eea2700cf5de31c3f983d17cf52ce27e17468790ad76ae784034dc0c54e54",
+    "treatment": "Owner-supplied Full HD master encoded at native resolution and frame rate. Original AAC stream copied for fast-start playback."
   },
   {
     "source": "WaslaSalesReel-Revisi-SFX-v4.mp4",
     "sourceSHA256": "b111986cbf15ca35637c85e135ddf942b48a43affb9f7b7da1e7d12fd5acef75",
     "output": "public/videos/wasla-sales-reel.mp4",
-    "bytes": 1978919,
-    "sha256": "618f91c91642a4d9e1ebcad84e7139ed534c90f3ea033a6c49593717916b3aa6",
-    "treatment": "Full owner-supplied video with its original audio. Resized and encoded as H.264/AAC for fast-start playback; no added voiceover."
+    "bytes": 5439098,
+    "sha256": "f93a24c579626ce2891d4eeea811cde611dd89bdc9c991c3f2c50393cbddcf0f",
+    "treatment": "Owner-supplied Full HD master encoded at native resolution and frame rate. Original AAC stream copied for fast-start playback."
   }
 ]

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { dismissDailyOffer, dismissIntroduction } from './helpers/introduction'
-import { heroBackdropAsset, heroFilms, heroPlaybackAsset } from '../../src/shared/hero-films'
+import { heroBackdropAsset, heroFilms } from '../../src/shared/hero-films'
 
 test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -38,6 +38,7 @@ test('portrait films use a vertical loop on mobile and leave a poster for reduce
   const video = page.locator('main video')
   await expect(video).toHaveAttribute('src', /^\/videos\/team\/marhakim-mobile\.mp4\?v=/)
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+  await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).videoWidth)).toBe(900)
   await expect(video).toHaveCSS('object-fit', 'contain')
   const [stage, heading] = await Promise.all([page.locator('[data-portrait-stage]').boundingBox(), page.locator('main h1').boundingBox()])
   expect(stage!.y + stage!.height).toBeLessThanOrEqual(heading!.y)
@@ -96,7 +97,8 @@ test('hero preserves the original opening and carries sound across one-minute sl
     expect(await film.evaluate(v => (v as HTMLVideoElement).controls)).toBe(false)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(true)
-    await expect(film).toHaveAttribute('src', width <= 730 ? '/videos/wasla-sales-reel.mp4' : '/videos/wasla-introduction.mp4')
+    await expect(film).toHaveAttribute('src', heroBackdropAsset('film', width <= 730 ? heroFilms.film.mobileSource : heroFilms.film.source))
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 1920)
     const controls = page.getByRole('group', { name: 'Pilih slide' })
     const sound = controls.getByRole('button', { name: 'Nyalakan suara' })
     await expect(sound).toBeVisible()
@@ -107,12 +109,13 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await sound.click()
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
-    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? '/videos/hero-motion-icons-welcome-mobile.mp4' : '/videos/hero-motion-icons-welcome.mp4'))
+    await expect(film).toHaveAttribute('src', heroBackdropAsset('welcome', width <= 730 ? heroFilms.welcome.mobileSource : heroFilms.welcome.source))
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 1920)
     await expect(controls.getByRole('button', { name: 'Kelas IT', exact: true })).toHaveCount(0)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
     await expect(film).toHaveAttribute('src', heroBackdropAsset('learning', width <= 730 ? heroFilms.learning.mobileSource : heroFilms.learning.source))
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeCloseTo(60, 0)
-    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 540 : 1280)
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 864 : 1920)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await expect(page.locator('main video')).toHaveCount(1)
@@ -120,6 +123,14 @@ test('hero preserves the original opening and carries sound across one-minute sl
     if (width <= 730) {
       const [picture, heading] = await Promise.all([film.boundingBox(), page.locator('#hero-learning h2').boundingBox()])
       expect(picture!.y + picture!.height).toBeLessThanOrEqual(heading!.y)
+    }
+    for (const chapter of ['career', 'offer'] as const) {
+      if (!(await page.locator(`#hero-${chapter}`).count())) continue
+      await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
+      const media = heroFilms[chapter]
+      await expect(film).toHaveAttribute('src', heroBackdropAsset(chapter, width <= 730 ? media.mobileSource : media.source))
+      await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+      await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 864 : 1920)
     }
   }
 })

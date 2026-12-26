@@ -69,7 +69,7 @@ const heroBackground = args.includes('--hero-background')
 const keepAudio = args.includes('--keep-audio')
 const names = args.filter(value => value in films)
 const formats = args.includes('--mobile-only') ? [true] : args.includes('--desktop-only') ? [false] : [false, true]
-const selected = names.length ? names : Object.keys(films).filter(name => !heroBackground || name !== 'welcome')
+const selected = names.length ? names : Object.keys(films)
 const portraitPath = name => '/images/hero-motion/' + name + '.webp'
 const assets = [...new Set([mark, ...selected.map(portraitPath), ...selected.flatMap(name => films[name].scenes.flatMap(scene => [scene.photo, scene.screen, scene.phone].filter(Boolean)))])]
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -92,17 +92,18 @@ await page.evaluate(async paths => {
   })))
 }, assets)
 
-function framesFor({ film, mobile, start, count, fps, mark, talent, heroBackground }) {
+function framesFor({ film, mobile, start, count, fps, mark, talent, heroBackground, compact }) {
   const canvas = document.querySelector('canvas')
-  const [width, height] = mobile ? [432, heroBackground ? 480 : 768] : [1152, 648]
+  const [width, height] = mobile ? [432, compact ? 480 : 768] : [1152, 648]
   const [pixelWidth, pixelHeight] = heroBackground
-    ? (mobile ? [540, 600] : [1280, 720])
+    ? (mobile ? (compact ? [864, 960] : [1080, 1920]) : [1920, 1080])
     : (mobile ? [1080, 1920] : [2560, 1440])
   if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
     canvas.width = pixelWidth
     canvas.height = pixelHeight
   }
   const ctx = canvas.getContext('2d', { alpha: false })
+  ctx.imageSmoothingQuality = 'high'
   const images = window.filmImages
   const cuts = [0, 7.5, 17, 27.5, 38, 49, 60]
   const clamp = p => Math.min(1, Math.max(0, p))
@@ -257,7 +258,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent, heroBackgrou
 
   function subject(t, length, scene, useCutout) {
     const a = land(t /.8)
-    const drift = Math.sin(t * .55) * 9
+    const drift = 11 * ease(t / length)
     planarField(film.paper, t /.65, 24)
     if (!mobile) typeIn(scene.headline, 25, -19, 47, '#fff8ee', (t - .18) / .64, 495)
     if (useCutout) {
@@ -267,7 +268,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent, heroBackgrou
       const h = image.height * scale
       ctx.save()
       ctx.translate(318+drift+(1-a)*77, (mobile ? 207 : 232)+(1-a)*32)
-      ctx.rotate(-.05+.1*(1-a)+Math.sin(t*.45)*.025)
+      ctx.rotate(-.025 + .065 * (1 - a))
       ctx.globalAlpha *= a
       ctx.shadowColor = '#18232158'
       ctx.shadowBlur = 30
@@ -430,7 +431,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent, heroBackgrou
     ctx.fillRect(0,0,width,height)
     ctx.save()
     const scale = mobile ? .68 : 1.02
-    ctx.translate((mobile?24:580)+(1-a)*17-exit*73,mobile?(heroBackground?99:84):111)
+    ctx.translate((mobile?24:580)+(1-a)*17-exit*55,mobile?(compact?99:84):111)
     ctx.scale(scale,scale)
     ctx.globalAlpha=(.35+.65*a)*(1-.93*exit)
     if(scene.photo)subject(t,length,scene,index===0)
@@ -453,7 +454,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent, heroBackgrou
 
   return Array.from({length:count},(_,i)=>{
     render((start+i)/fps)
-    return canvas.toDataURL('image/jpeg',heroBackground ? .86 : .93).split(',')[1]
+    return canvas.toDataURL('image/jpeg',heroBackground ? .97 : .93).split(',')[1]
   })
 }
 
@@ -469,11 +470,11 @@ try {
       const audio = keepAudio || heroBackground
         ? ['-i',stem + '.mp4','-map','0:v:0','-map','1:a:0','-c:a','copy']
         : ['-i',openingFilm,'-filter_complex',soundtrack,'-map','0:v:0','-map','[audio]','-c:a','aac','-ar','48000','-b:a','144k']
-      const frameRate = heroBackground ? 20 : fps
-      const render = { film: films[name], mobile, fps: frameRate, mark, talent: portraitPath(name), heroBackground }
+      const frameRate = heroBackground ? 30 : fps
+      const render = { film: films[name], mobile, fps: frameRate, mark, talent: portraitPath(name), heroBackground, compact: heroBackground && name !== 'welcome' }
       const encode = spawn(ffmpeg, [
         '-y','-v','error','-f','image2pipe','-framerate',String(frameRate),'-c:v','mjpeg','-i','pipe:0',...audio,
-        '-c:v','libx264','-preset','veryfast','-threads','2','-crf',mobile?'23':'22','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
+        '-c:v','libx264','-preset','veryfast','-threads','2','-crf',heroBackground ? '19' : '22','-g',String(frameRate*2),'-pix_fmt','yuv420p','-movflags','+faststart',
         '-t',String(seconds),encoded,
       ], {stdio:['pipe','inherit','inherit']})
       const done = once(encode,'exit')

@@ -46,8 +46,8 @@
     grid-template-columns: minmax(0, 1fr); gap: 5px; min-height: 0;
     padding: calc(85px + env(safe-area-inset-top, 0px)) max(18px, 5vw) 36px;
   }
-  .stage { grid-row: 1; justify-self: center; width: min(100%, 395px); aspect-ratio: 540 / 640; max-height: 46vh; max-height: min(46svh, 420px); }
-  .header h1 { max-width: 20ch; font-size: clamp(27px, 7.6vw, 43px); }
+  .stage { grid-row: 1; justify-self: center; width: min(100%, 355px, 38.8vh); width: min(100%, 355px, 38.8svh); aspect-ratio: 900 / 1066; }
+  .header h1 { max-width: 20ch; font-family: var(--font-poppins), sans-serif; font-size: clamp(27px, 7.2vw, 41px); font-weight: 700; }
   .header p { margin-top: 8px; font-size: .9375rem; }
   .heroBack { margin-bottom: 5px; font-size: .8125rem; }
 }

@@ -4,15 +4,16 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useLocale } from './locale-provider'
 import { localizedPath } from '@/shared/i18n'
+import { heroFilms, heroPlaybackAsset } from '@/shared/hero-films'
 import styles from './brand-films.module.css'
 import { Arrow } from './icons'
 
 const phoneQuery = '(max-width: 767px)'
 
 function selectFilm(film: HTMLVideoElement, phone: boolean) {
-  const name = phone ? 'wasla-sales-reel' : 'wasla-introduction'
-  film.src = `/videos/${name}.mp4`
-  film.poster = `/videos/${name}.jpg`
+  const { source, poster, mobileSource, mobilePoster } = heroFilms.film
+  film.src = heroPlaybackAsset(phone ? mobileSource : source)
+  film.poster = heroPlaybackAsset(phone ? mobilePoster : poster)
   film.dataset.format = phone ? 'portrait' : 'landscape'
 }
 

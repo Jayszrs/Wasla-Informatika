@@ -7,7 +7,7 @@ import { Icon } from './icons'
 import styles from './team-hero-motion.module.css'
 
 const reduceMotion = '(prefers-reduced-motion: reduce)'
-const revision = '?v=20261226-paper'
+const revision = '?v=20261226-parallax-hd'
 
 export function TeamHeroMotion({ slug, en }: { slug: string; en: boolean }) {
   const video = useRef<HTMLVideoElement>(null)

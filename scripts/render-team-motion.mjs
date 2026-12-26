@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, mkdir, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { once } from 'node:events'
+import { mkdir, rename } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 
 const members = {
@@ -16,21 +17,12 @@ const members = {
 }
 
 const ffmpeg = process.env.WASLA_FFMPEG || 'ffmpeg'
-const fps = 24
-const duration = 7
+const fps = 30
+const duration = 8
 const output = resolve('public/videos/team')
 const selected = process.argv.slice(2)
 const names = selected.length ? selected : Object.keys(members)
-const work = await mkdtemp(join(tmpdir(), 'wasla-team-motion-'))
 await mkdir(output, { recursive: true })
-
-function encode(args) {
-  return new Promise((finish, reject) => {
-    const process = spawn(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: ['ignore', 'ignore', 'inherit'] })
-    process.on('error', reject)
-    process.on('close', code => code === 0 ? finish() : reject(new Error(`FFmpeg exited with ${code}`)))
-  })
-}
 
 function artwork(width, height, content) {
   return Buffer.from(`<svg viewBox="0 0 1000 800" preserveAspectRatio="none" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`)
@@ -39,8 +31,8 @@ function artwork(width, height, content) {
 function backdrop(width, height, accent) {
   return artwork(width, height, `
     <defs>
-      <radialGradient id="light" cx=".63" cy=".48" r=".55">
-        <stop stop-color="${accent}" stop-opacity=".2"/>
+      <radialGradient id="light" cx=".62" cy=".49" r=".55">
+        <stop stop-color="${accent}" stop-opacity=".26"/>
         <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
       </radialGradient>
     </defs>
@@ -55,16 +47,50 @@ function paper(width, height, accent) {
         <stop stop-color="#f6f8fb"/><stop offset=".67" stop-color="#e4edf5"/><stop offset="1" stop-color="${accent}"/>
       </linearGradient>
     </defs>
-    <path fill="url(#paper)" d="M180 156 920 101 897 691 207 656 74 423Z"/>
-    <path fill="#fff" opacity=".44" d="M180 156 920 101 917 116 181 176Z"/>`)
+    <path fill="url(#paper)" d="M181 157 917 111 899 700 207 658 76 425Z"/>
+    <path fill="#fff" opacity=".44" d="M181 157 917 111 915 127 183 175Z"/>`)
 }
 
 function insert(width, height, accent, motif) {
   return artwork(width, height, `
-    <path fill="${accent}" fill-opacity=".66" d="m253 193 662-55 19 564-643-29-111-187Z"/>
+    <path fill="${accent}" fill-opacity=".65" d="m253 193 662-60 26 573-650-33-111-187Z"/>
     <path fill="none" stroke="${accent}" stroke-width="2" stroke-opacity=".66" d="M54 398 164 142 883 104M227 679l53 42 233 11"/>
     <path d="M81 220h45m-55 37h28m731 478h74" fill="none" stroke="${accent}" stroke-width="2" stroke-opacity=".78"/>
     <path transform="translate(820 435) scale(.66)" d="${motif}" fill="none" stroke="#203957" stroke-width="2.4" stroke-opacity=".58" stroke-linecap="round" stroke-linejoin="round"/>`)
+}
+
+const browser = await chromium.launch({ channel: 'chrome' })
+const page = await browser.newPage()
+await page.setContent('<canvas></canvas>')
+
+function render({ start, count, fps, duration, portrait }) {
+  const canvas = document.querySelector('canvas')
+  const ctx = canvas.getContext('2d', { alpha: false })
+  const { width, height } = canvas
+  const [base, accent, paper, face] = window.layers
+  const radius = portrait ? .83 : 1
+  ctx.imageSmoothingQuality = 'high'
+
+  return Array.from({ length: count }, (_, index) => {
+    const phase = 2 * Math.PI * (start + index) / (fps * duration)
+    const arc = Math.sin(phase)
+    const rise = (1 - Math.cos(phase)) / 2
+    ctx.drawImage(base, 0, 0)
+
+    function layer(image, x, y, scale, angle) {
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(angle)
+      ctx.scale(scale, scale)
+      ctx.drawImage(image, -image.width / 2, -image.height / 2)
+      ctx.restore()
+    }
+
+    layer(accent, width * (.514 - .021 * arc * radius), height * (.502 + .013 * rise), 1 + .021 * rise, -.017 * arc)
+    layer(paper, width * (.501 + .010 * arc), height * (.502 - .008 * rise), 1 + .031 * rise, .015 * arc)
+    layer(face, width * (.54 + .018 * arc * radius), height * .879 - face.height / 2 - height * .013 * rise, 1 + .028 * rise, .0035 * arc)
+    return canvas.toDataURL('image/jpeg', .96).split(',')[1]
+  })
 }
 
 try {
@@ -74,38 +100,56 @@ try {
     const [filename, accent, motif] = member
     const source = resolve('public/images/team', filename)
     for (const portrait of [false, true]) {
-      const [width, height] = portrait ? [540, 640] : [960, 680]
-      const [base, plate, accentPlate, face] = ['base', 'plate', 'accent', 'face'].map(part => join(work, part + '.png'))
-      const { width: faceWidth, height: faceHeight } = await sharp(source)
+      const [width, height] = portrait ? [900, 1066] : [1440, 1020]
+      const face = await sharp(source)
         .trim({ background: '#00000000', threshold: 8 })
         .resize({ width: Math.floor(width * (portrait ? .6 : .54)), height: Math.floor(height * .74), fit: 'inside' })
-        .png().toFile(face)
-      const left = Math.round(width * .53 - faceWidth / 2)
-      const top = Math.round(height * .89 - faceHeight)
-      await Promise.all([
-        sharp(backdrop(width, height, accent)).png().toFile(base),
-        sharp(paper(width, height, accent)).png().toFile(plate),
-        sharp(insert(width, height, accent, motif)).png().toFile(accentPlate),
+        .png().toBuffer()
+      const layers = await Promise.all([
+        sharp(backdrop(width, height, accent)).png().toBuffer(),
+        sharp(insert(width, height, accent, motif)).png().toBuffer(),
+        sharp(paper(width, height, accent)).png().toBuffer(),
+        face,
       ])
+      await page.evaluate(async ({ width, height, layers }) => {
+        const canvas = document.querySelector('canvas')
+        canvas.width = width
+        canvas.height = height
+        window.layers = await Promise.all(layers.map(async encoded => {
+          const image = new Image()
+          image.src = 'data:image/png;base64,' + encoded
+          await image.decode()
+          return image
+        }))
+      }, { width, height, layers: layers.map(layer => layer.toString('base64')) })
+
       const root = join(output, name + (portrait ? '-mobile' : ''))
-      await sharp(base).composite([{ input: accentPlate }, { input: plate }, { input: face, left, top }]).webp({ quality: 87 }).toFile(root + '.webp')
-      const phase = `2*PI*t/${duration}`
-      const shift = portrait ? 12 : 24
-      const roll = `(1-cos(${phase}))`
-      await encode([
-        ...[base, accentPlate, plate, face].flatMap(input => ['-loop', '1', '-framerate', String(fps), '-i', input]),
-        '-filter_complex_threads', '1',
-        '-filter_complex', [
-          `[0:v][1:v]overlay=x='${shift}*${roll}':y='-${shift / 2}*${roll}':format=yuv420[under]`,
-          `[under][2:v]overlay=x='-${shift}*sin(${phase})':y='5*${roll}':format=yuv420[stage]`,
-          `[stage][3:v]overlay=x='${left}+${shift / 2}*sin(${phase})':y='${top}-9*${roll}':format=yuv420`,
-        ].join(';'),
-        '-t', String(duration), '-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', '23',
-        '-profile:v', 'main', '-level:v', '3.2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', root + '.mp4',
-      ])
+      const staged = root + '.render.mp4'
+      const encode = spawn(ffmpeg, [
+        '-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', 'pipe:0',
+        '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '2', '-crf', '19', '-g', String(fps * 2),
+        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', staged,
+      ], { stdio: ['pipe', 'inherit', 'inherit'] })
+      const done = once(encode, 'exit')
+      let poster
+      try {
+        for (let start = 0; start < fps * duration; start += 12) {
+          const frames = await page.evaluate(render, { start, count: Math.min(12, fps * duration - start), fps, duration, portrait })
+          poster ??= frames[0]
+          for (const frame of frames) {
+            if (!encode.stdin.write(Buffer.from(frame, 'base64'))) await once(encode.stdin, 'drain')
+          }
+        }
+        encode.stdin.end()
+        if ((await done)[0] !== 0) throw new Error('Encoding failed: ' + root)
+      } finally {
+        if (encode.exitCode === null) encode.kill()
+      }
+      await sharp(Buffer.from(poster, 'base64')).webp({ quality: 90 }).toFile(root + '.webp')
+      await rename(staged, root + '.mp4')
     }
     console.log(`Rendered ${name} in widescreen and portrait.`)
   }
 } finally {
-  await rm(work, { recursive: true, force: true })
+  await browser.close()
 }

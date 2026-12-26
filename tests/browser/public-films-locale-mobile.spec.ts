@@ -1,4 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test'
+import { heroPlaybackAsset } from '../../src/shared/hero-films'
 
 async function protectStage(context: BrowserContext) {
   const base = process.env.TEST_BASE_URL
@@ -100,20 +101,20 @@ test('phone film is portrait, tablet film is landscape, and the intro dismisses 
   await page.goto('/')
   const intro = page.locator('dialog[aria-label="Sekilas tentang Wasla."]')
   const film = intro.locator('video')
-  await expect(film).toHaveAttribute('src', '/videos/wasla-sales-reel.mp4')
+  await expect(film).toHaveAttribute('src', heroPlaybackAsset('/videos/wasla-sales-reel.mp4'))
   expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
   await intro.click({ position: { x: 100, y: 10 } })
   await expect(intro).not.toBeVisible()
   expect(await film.evaluate(v => (v as HTMLVideoElement).paused)).toBe(true)
-  await expect(page.locator('main video')).toHaveAttribute('src', '/videos/wasla-sales-reel.mp4')
+  await expect(page.locator('main video')).toHaveAttribute('src', heroPlaybackAsset('/videos/wasla-sales-reel.mp4'))
   await page.getByRole('button', { name: 'Tonton film Wasla' }).click()
   await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
   await film.click({ position: { x: 20, y: 20 } })
   await expect(intro).not.toBeVisible()
   await page.setViewportSize({ width: 820, height: 1180 })
-  await expect(page.locator('main video')).toHaveAttribute('src', '/videos/wasla-introduction.mp4')
+  await expect(page.locator('main video')).toHaveAttribute('src', heroPlaybackAsset('/videos/wasla-introduction.mp4'))
   await page.getByRole('button', { name: 'Tonton film Wasla' }).click()
-  await expect(film).toHaveAttribute('src', '/videos/wasla-introduction.mp4')
+  await expect(film).toHaveAttribute('src', heroPlaybackAsset('/videos/wasla-introduction.mp4'))
   await intro.click({ position: { x: 2, y: 2 } })
   await expect(intro).not.toBeVisible()
   expect(await page.locator('body').evaluate(el => el.style.overflow)).not.toBe('hidden')
@@ -221,7 +222,7 @@ test('automatic intro remains dismissible with reduced motion and exits on video
   await context.close()
   const failedContext = await browser.newContext()
   await protectStage(failedContext)
-  await failedContext.route('**/videos/wasla-introduction.mp4', route => route.abort())
+  await failedContext.route(url => url.pathname.endsWith('/videos/wasla-introduction.mp4'), route => route.abort())
   const failedPage = await failedContext.newPage()
   await failedPage.goto('/')
   await expect(failedPage.locator('dialog[open]')).toHaveCount(0)
