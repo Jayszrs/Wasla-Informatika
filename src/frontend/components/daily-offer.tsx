@@ -6,7 +6,6 @@ import { useEffect, useRef } from 'react'
 import type { ContactPerson } from '@/shared/contacts'
 import type { dailyOffer } from '@/shared/daily-offers'
 import { localizedPath, type Locale } from '@/shared/i18n'
-import { CharacterIcon } from './character-icon'
 import { Arrow, Icon } from './icons'
 import styles from './daily-offer.module.css'
 
@@ -69,11 +68,9 @@ export function DailyOffer({ selection, locale, contact }: {
   return <dialog ref={dialog} className={styles.dialog} data-offer={offer.id} aria-labelledby="wasla-daily-offer-title" onClick={event => {
     if (event.target === event.currentTarget) close()
   }}>
-    <div className={styles.poster}>
+    <div className={styles.poster} data-locale={locale}>
       <div className={styles.visual} aria-hidden="true">
-        <Image className={styles.desktopArt} src={offer.desktop} alt="" fill sizes="(max-width: 650px) 1px, 420px"/>
-        <Image className={styles.mobileArt} src={offer.mobile} alt="" fill sizes="(max-width: 650px) 100vw, 1px"/>
-        <CharacterIcon subject={offer.icon} className={styles.character}/>
+        <Image className={styles.artwork} src={offer.artwork} alt="" width={960} height={1200} sizes="(max-width: 464px) calc(100vw - 24px), (max-width: 650px) 440px, 475px"/>
       </div>
       <div className={styles.content}>
         <Image className={styles.brand} src="/images/brand/wasla-orbit.webp" width={92} height={58} alt="Wasla Informatika"/>

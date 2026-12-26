@@ -29,7 +29,7 @@ function AnswerText({ text }: { text: string }) {
 }
 
 type Turn = { id: number; question: string; reply?: NaraReply }
-type GeminiStatus = 'unknown' | 'unavailable' | 'available' | 'initializing' | 'active' | 'error'
+type GeminiStatus = 'idle' | 'unavailable' | 'initializing' | 'active' | 'error'
 
 export function SupportWidget({ contacts, promoActive, plans }: {
   contacts: Pick<ContactPerson, 'id' | 'name' | 'href'>[]
@@ -41,8 +41,8 @@ export function SupportWidget({ contacts, promoActive, plans }: {
   const [mode, setMode] = useState<'chat' | 'whatsapp'>('chat')
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
-  const [geminiStatus, setGeminiStatus] = useState<GeminiStatus>('unknown')
-  const [progress, setProgress] = useState(0)
+  const [geminiStatus, setGeminiStatus] = useState<GeminiStatus>('idle')
+  const [progress, setProgress] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const serial = useRef(0)
@@ -55,6 +55,8 @@ export function SupportWidget({ contacts, promoActive, plans }: {
     pending.current?.abort()
     loadingModel.current?.abort()
     model.current?.destroy()
+    loadingModel.current = null
+    model.current = null
   }, [])
 
   useEffect(() => {
@@ -81,11 +83,9 @@ export function SupportWidget({ contacts, promoActive, plans }: {
 
   function open(next: typeof mode) {
     setMode(next)
+    if (next === 'chat' && geminiStatus === 'idle') void enableGemini()
     const modal = dialog.current
     if (!modal || modal.open) return
-    if (next === 'chat' && geminiStatus === 'unknown') {
-      void geminiAvailability(locale).then(available => setGeminiStatus(available ? 'available' : 'unavailable'))
-    }
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (typeof modal.showModal === 'function') modal.showModal()
     else {
@@ -109,15 +109,25 @@ export function SupportWidget({ contacts, promoActive, plans }: {
     const request = new AbortController()
     loadingModel.current = request
     setGeminiStatus('initializing')
-    setProgress(0)
+    setProgress(null)
     try {
-      const connection = await openGemini(locale, request.signal, setProgress)
+      const available = await geminiAvailability(locale)
+      if (request.signal.aborted) return
+      if (!available) {
+        setGeminiStatus('unavailable')
+        return
+      }
+      const connection = await openGemini(locale, request.signal, value => {
+        if (!request.signal.aborted) setProgress(value)
+      })
       if (request.signal.aborted) { connection.destroy(); return }
       model.current = connection
       setGeminiStatus('active')
     } catch {
       if (!request.signal.aborted) setGeminiStatus('error')
-    } finally { loadingModel.current = null }
+    } finally {
+      if (loadingModel.current === request) loadingModel.current = null
+    }
   }
 
   async function ask(value: string) {
@@ -216,10 +226,13 @@ export function SupportWidget({ contacts, promoActive, plans }: {
           </form>
           <div className={styles.composerActions}>
             <button className={styles.handoff} type="button" onClick={() => open('whatsapp')}><Icon name="team" size={16}/>{en ? 'Talk to our team' : 'Hubungi tim Wasla'}</button>
-            {(geminiStatus === 'available' || geminiStatus === 'error') && <button className={styles.model} type="button" disabled={busy} onClick={() => void enableGemini()} title={en ? 'Chrome may download Gemini and language packs' : 'Chrome mungkin mengunduh model dan paket bahasa'}>{en ? 'Enable Gemini' : 'Aktifkan Gemini'}</button>}
+            {geminiStatus === 'error' && <button className={styles.model} type="button" onClick={() => void enableGemini()}>{en ? 'Retry Gemini' : 'Coba lagi Gemini'}</button>}
           </div>
-          {geminiStatus === 'initializing' && <p className={styles.modelStatus} role="status">{en ? 'Preparing Gemini' : 'Menyiapkan Gemini'} {progress}%</p>}
-          {geminiStatus === 'error' && <p className={styles.modelStatus} role="status">{en ? 'Gemini couldn’t start. You can retry.' : 'Gemini belum siap. Coba aktifkan lagi.'}</p>}
+          {geminiStatus === 'initializing' && <div className={styles.modelProgress}>
+            <span id="nara-model-progress" role="status">{en ? 'Preparing Gemini' : 'Menyiapkan Gemini'}</span>
+            <progress aria-labelledby="nara-model-progress" max={100} value={progress !== null && progress < 100 ? progress : undefined}/>
+            {progress !== null && progress < 100 && <span aria-hidden="true">{progress}%</span>}
+          </div>}
         </div>
       </> : <div className={styles.contacts}>
         {contacts.map(person => {

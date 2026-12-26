@@ -1,14 +1,11 @@
 import { accountingConsulting } from './accounting-consulting'
 
-const project = '/images/projects/showcase/'
 const campaign = '/images/campaign/'
 
 export const dailyOffers = [
   {
     id: 'accounting',
-    icon: 'ledger',
-    desktop: campaign + 'workflow-characters.webp',
-    mobile: project + 'mahameru-erp-dasbor.webp',
+    artwork: campaign + 'daily-offer-accounting.webp',
     path: accountingConsulting.path,
     copy: {
       id: { title: 'Akuntansi lebih tertata.', description: 'Konsultasi pencatatan dan implementasi aplikasi akuntansi untuk tim Anda.', scope: ['Alur pembukuan', 'Migrasi data', 'Pelaporan dan serah terima'] },
@@ -17,9 +14,7 @@ export const dailyOffers = [
   },
   {
     id: 'website',
-    icon: 'website',
-    desktop: project + 'digital-multi-sinergy-beranda.webp',
-    mobile: campaign + 'website-characters.webp',
+    artwork: campaign + 'daily-offer-website.webp',
     path: '/layanan/website-development',
     copy: {
       id: { title: 'Tampilkan usaha Anda lewat website.', description: 'Buat profil usaha atau halaman promosi yang mudah dibuka dan mudah dihubungi.', scope: ['Company profile', 'Landing page', 'CMS untuk tim Anda'] },
@@ -28,9 +23,7 @@ export const dailyOffers = [
   },
   {
     id: 'software',
-    icon: 'software',
-    desktop: project + 'penggajian-wasla-admin-dashboard.webp',
-    mobile: campaign + 'web-studio.webp',
+    artwork: campaign + 'daily-offer-software.webp',
     path: '/layanan/custom-software',
     copy: {
       id: { title: 'Satukan alur kerja tim.', description: 'Rancang aplikasi web dan software sesuai cara tim Anda menangani data dan pekerjaan.', scope: ['Dasbor operasional', 'Persetujuan dan akses pengguna', 'Integrasi data'] },

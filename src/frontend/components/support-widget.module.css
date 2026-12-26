@@ -79,7 +79,11 @@
 }
 .handoff:hover, .model:hover { text-decoration: underline; }
 .model:disabled { color: #547087; cursor: default; }
-.modelStatus { margin-bottom: 8px; color: #365875; font-size: 12px; }
+.modelProgress {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px; color: #365875; font-size: 12px;
+}
+.modelProgress progress { flex: 1; min-width: 32px; height: 7px; accent-color: #1760a1; }
 .support :is(a, button, textarea, [tabindex]):focus-visible { outline: 2px solid #1760a1; outline-offset: 2px; }
 .header .close:focus-visible { outline-color: #fff; }
 .contacts { display: grid; gap: 9px; overflow: auto; padding: 16px; }
@@ -91,8 +95,12 @@
 .person small { margin-top: 3px; color: #42617d; font-size: 12px; }
 .back { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; color: #164f84; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 @media(max-width: 730px) {
-  .support { --support-edge: max(12px, env(safe-area-inset-right)); }
+  .support { --support-edge: max(10px, env(safe-area-inset-right), env(safe-area-inset-left)); }
   .launchers .chatLauncher { padding: 0 12px; }
-  .conversation { height: min(58vh, 420px); height: min(58dvh, 420px); }
-  .answer, .question { font-size: 14px; line-height: 1.5; }
+  .dialog { --support-gap: max(8px, env(safe-area-inset-bottom)); border-radius: 16px; }
+  .dialog[data-mode=chat] { height: min(620px, calc(var(--support-height, 100dvh) - 22px)); }
+  .header { padding: 9px 12px; }
+  .conversation { height: auto; padding: 13px 12px; }
+  .answer, .question { font-size: 14px; line-height: 1.55; }
+  .composer { padding-inline: 12px; }
 }

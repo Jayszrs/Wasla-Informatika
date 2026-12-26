@@ -1,17 +1,24 @@
 import { expect, test } from '@playwright/test'
 import { dismissIntroduction } from './helpers/introduction'
 
-test('Nara uses the Chrome model and keeps code intact through the translation flow', async ({ page }) => {
+test('opening Nara starts the Chrome model and keeps code intact through translation', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'LanguageModel', { configurable: true, value: {
-      availability: async () => 'available',
-      create: async () => ({
-        prompt: async (text: string) => {
-          Reflect.set(window, '__naraPrompt', text)
-          return 'Coba contoh ini.\n\n' + '\x60\x60\x60js\nconst total = [1, 2].reduce((sum, value) => sum + value, 0)\n\x60\x60\x60'
-        },
-        destroy() {},
-      }),
+      availability: async () => 'downloadable',
+      create: async ({ monitor }: { monitor: (target: EventTarget) => void }) => {
+        if (!navigator.userActivation.isActive) throw new DOMException('Click required for download', 'NotAllowedError')
+        const target = new EventTarget()
+        monitor(target)
+        target.dispatchEvent(new ProgressEvent('downloadprogress', { loaded: 1, total: 2, lengthComputable: true }))
+        await new Promise<void>(resolve => Reflect.set(window, '__finishNaraDownload', resolve))
+        return {
+          prompt: async (text: string) => {
+            Reflect.set(window, '__naraPrompt', text)
+            return 'Coba contoh ini.\n\n' + '\x60\x60\x60js\nconst total = [1, 2].reduce((sum, value) => sum + value, 0)\n\x60\x60\x60'
+          },
+          destroy() {},
+        }
+      },
     } })
     Object.defineProperty(window, 'Translator', { configurable: true, value: {
       availability: async () => 'available',
@@ -27,7 +34,8 @@ test('Nara uses the Chrome model and keeps code intact through the translation f
   await page.goto('/layanan')
   await page.getByRole('button', { name: 'Tanya Nara' }).click()
   const chat = page.getByRole('dialog', { name: 'Nara Wasla' })
-  await chat.getByRole('button', { name: 'Aktifkan Gemini' }).click()
+  await expect(chat.getByRole('progressbar', { name: 'Menyiapkan Gemini' })).toHaveJSProperty('value', 83)
+  await page.evaluate(() => Reflect.get(window, '__finishNaraDownload')())
   await expect(chat.getByText('Gemini Nano · di perangkat')).toBeVisible()
   await chat.getByRole('textbox').fill('Gimana cara jumlahkan angka pakai reduce di JavaScript?')
   await chat.getByRole('button', { name: 'Kirim pertanyaan' }).click()

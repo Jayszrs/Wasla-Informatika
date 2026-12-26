@@ -1,16 +1,19 @@
 import { expect, test } from '@playwright/test'
 
-test('homepage offer uses its mobile artwork, opens once per session, and reaches Pak Amat', async ({ page }) => {
+test('homepage displays its poster on phones, opens once per session, and reaches Pak Amat', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await page.goto('/')
   const offer = page.locator('dialog[data-offer]')
   await expect(offer).toBeVisible()
-  const desktopArt = offer.locator('img[class*="desktopArt"]')
-  const mobileArt = offer.locator('img[class*="mobileArt"]')
-  await expect(desktopArt).toBeHidden()
-  await expect(mobileArt).toBeVisible()
-  await expect.poll(() => mobileArt.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
-  const offerLink = await offer.getByRole('link', { name: 'Konsultasi dengan Pak Amat' }).getAttribute('href')
+  const artwork = offer.locator('img[class*="artwork"]')
+  await expect(artwork).toBeVisible()
+  await expect(artwork).toHaveAttribute('src', new RegExp(`daily-offer-${await offer.getAttribute('data-offer')}\\.webp`))
+  await expect.poll(() => artwork.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  const posterBounds = (await artwork.boundingBox())!
+  expect(posterBounds.height / posterBounds.width).toBeCloseTo(1.25, 2)
+  const contact = offer.getByRole('link', { name: 'Konsultasi dengan Pak Amat' })
+  await expect(contact).toBeInViewport()
+  const offerLink = await contact.getAttribute('href')
   expect(offerLink).toMatch(/^https:\/\/wa\.me\/\d+\?text=/)
   await page.keyboard.press('Escape')
   await expect(offer).toBeHidden()

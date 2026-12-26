@@ -98,6 +98,8 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await page.goto('/')
     await dismissDailyOffer(page)
     const film = page.locator('main video').first()
+    const caption = page.locator('[data-hero-caption]')
+    await expect(caption).toHaveText(heroFilms.film.id.title)
     await expect(film).toBeVisible()
     const bounds = (await film.boundingBox())!
     expect(bounds.x).toBe(0)
@@ -121,6 +123,7 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
     await expect(film).toHaveAttribute('src', heroBackdropAsset('welcome', width <= 730 ? heroFilms.welcome.mobileSource : heroFilms.welcome.source))
+    await expect(caption).toHaveText('Desain dan pengembangan web')
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 1920)
     await expect(controls.getByRole('button', { name: 'Kelas IT', exact: true })).toHaveCount(0)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
@@ -129,6 +132,9 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 864 : 1920)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
+    await expect(caption).toHaveText('Materi, latihan, dan kuis')
+    await film.evaluate(video => { (video as HTMLVideoElement).currentTime = 8 })
+    await expect(caption).toHaveText('Coding web dasar')
     await expect(page.locator('main video')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Tanya Nara' })).toBeHidden()
     if (width <= 730) {
@@ -140,6 +146,7 @@ test('hero preserves the original opening and carries sound across one-minute sl
       await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
       const media = heroFilms[chapter]
       await expect(film).toHaveAttribute('src', heroBackdropAsset(chapter, width <= 730 ? media.mobileSource : media.source))
+      await expect(caption).toHaveText(chapter === 'career' ? 'Temukan peluang karier' : 'Mulai dari kebutuhanmu')
       await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
       await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 864 : 1920)
     }
