@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test'
+
+test('homepage offer uses its mobile artwork, opens once per session, and reaches Pak Amat', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/')
+  const offer = page.locator('dialog[data-offer]')
+  await expect(offer).toBeVisible()
+  const desktopArt = offer.locator('img[class*="desktopArt"]')
+  const mobileArt = offer.locator('img[class*="mobileArt"]')
+  await expect(desktopArt).toBeHidden()
+  await expect(mobileArt).toBeVisible()
+  await expect.poll(() => mobileArt.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  const offerLink = await offer.getByRole('link', { name: 'Konsultasi dengan Pak Amat' }).getAttribute('href')
+  expect(offerLink).toMatch(/^https:\/\/wa\.me\/\d+\?text=/)
+  await page.keyboard.press('Escape')
+  await expect(offer).toBeHidden()
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
+
+  await page.reload()
+  await expect(page.getByRole('group', { name: 'Daftar instansi rekan' })).toBeVisible()
+  expect(await page.evaluate(() => sessionStorage.getItem('wasla:daily-offer:seen'))).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  await expect(offer).toBeHidden()
+  const rail = page.getByRole('group', { name: 'Daftar instansi rekan' })
+  await expect(rail.locator('..').getByRole('button')).toHaveCount(0)
+
+  await page.goto('/portofolio/mahameru-baja-indonesia')
+  const hero = page.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) }).first()
+  const backdrop = hero.locator('div[class*="backdrop"] img')
+  await expect.poll(() => backdrop.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  expect(await backdrop.getAttribute('src')).toContain('mahameru')
+
+  const launcher = page.locator('button[aria-controls="wasla-support"]')
+  await expect(launcher).toHaveCount(1)
+  await launcher.click()
+  await page.getByRole('button', { name: 'Hubungi tim Wasla' }).click()
+  const handoff = await page.getByRole('link', { name: /Pak Amat/ }).getAttribute('href')
+  expect(offerLink?.split('?')[0]).toBe(handoff)
+})

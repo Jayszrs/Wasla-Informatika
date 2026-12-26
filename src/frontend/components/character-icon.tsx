@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import styles from './character-icon.module.css'
 
-export type Character = 'website' | 'software' | 'app' | 'photo' | 'video' | 'design' | 'network' | 'security' | 'people' | 'writing' | 'certificate'
+export type Character = 'website' | 'software' | 'app' | 'photo' | 'video' | 'design' | 'network' | 'security' | 'people' | 'writing' | 'certificate' | 'ledger'
 
 const ink = '#102946'
 const blue = '#9fcaff'
@@ -9,6 +9,7 @@ const paper = '#fff8e8'
 const orange = '#ffac41'
 
 const drawings: Record<Character, ReactNode> = {
+  ledger: <><rect x="26" y="20" width="67" height="72" rx="9" fill={paper}/><path d="M26 36h67V28c0-5-4-8-9-8H35c-5 0-9 3-9 8Z" fill={blue}/><path d="M38 28h21M38 48h40m-40 11h25M38 70h20m-20 10h20"/><rect x="70" y="46" width="36" height="45" rx="8" fill={orange}/><path d="M81 57h14m-14 11h3m8 0h3m-14 9h3m8 0h3"/></>,
   website: <><rect x="23" y="23" width="83" height="64" rx="10" fill={paper}/><path d="M23 40h83V33c0-6-5-10-10-10H33c-5 0-10 4-10 10Z" fill={blue}/><path d="M34 32h1m8 0h1m8 0h1"/><path d="M33 50h22v25H33z" fill={orange}/><path d="M66 52h26m-17 8h13m-12 15c2 4 6 4 8 0"/><path d="M61 64v1m35-1v1"/></>,
   software: <><rect x="25" y="25" width="80" height="61" rx="12" fill={blue}/><path d="M25 41h80M36 33h2m8 0h2"/><rect x="35" y="50" width="30" height="26" rx="5" fill={paper}/><path d="m47 57-6 6 6 6m7-12 6 6-6 6m23-12h1m14 0h1m-13 11c2 4 6 4 8 0"/><path d="m93 28 17-13 7 9-17 13z" fill={orange}/></>,
   app: <><path d="M23 42c-5-9 0-16 10-17l50-5c8-1 14 4 14 12v45c0 6-5 10-11 10H38c-7 0-12-4-13-11Z" fill={blue}/><rect x="36" y="34" width="70" height="53" rx="9" fill={paper}/><rect x="45" y="44" width="22" height="20" rx="4" fill={orange}/><path d="M78 45h17m-17 8h17m-48 20h13m14-8v1m20-1v1m-14 7c2 4 6 4 8 0"/></>,
@@ -29,7 +30,7 @@ const characters: Record<string, Character> = {
   'creative-editing': 'design', 'ui-ux-design': 'design', pen: 'design', target: 'design',
   'network-cyber-security': 'security', shield: 'security', 'it-consultation': 'people',
   team: 'people', person: 'people', article: 'writing', package: 'certificate',
-  layers: 'app', grid: 'app', mail: 'writing',
+  layers: 'app', grid: 'app', mail: 'writing', 'implementasi-aplikasi-akuntansi': 'ledger',
 }
 
 export function CharacterIcon({ subject, className = '', motion = false }: { subject: Character | string; className?: string; motion?: boolean }) {

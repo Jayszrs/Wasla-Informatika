@@ -114,5 +114,17 @@ export function naraReply(question: string, locale: Locale, promoActive: boolean
       ? 'We can estimate that once we know the pages, features, and what content is ready. Do you have a launch date in mind?'
       : 'Perkiraannya baru kelihatan setelah tim tahu jumlah halaman, fitur, dan kesiapan konten. Ada tanggal tertentu yang kamu kejar?',
   }
+  if (reply.intent === 'consult' && reply.contact) return {
+    ...reply,
+    text: en
+      ? 'Sure, tell me what you’re working on. What would you like the website or app to help with?'
+      : 'Boleh, ceritain dulu kebutuhanmu. Bagian apa yang pengin kamu permudah lewat website atau aplikasi?',
+  }
+  if (!reply.intent && reply.contact) return {
+    ...reply,
+    text: en
+      ? 'I couldn’t find an answer in my Wasla help topics. If this is about a project or a service, tell me a little more and I’ll try again.'
+      : 'Aku belum menemukan jawaban yang cocok. Kalau ini soal proyek atau layanan Wasla, boleh ceritain sedikit konteksnya?',
+  }
   return { ...reply, plan: chosenPlan }
 }

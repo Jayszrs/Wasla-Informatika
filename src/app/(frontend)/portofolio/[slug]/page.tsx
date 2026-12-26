@@ -50,6 +50,9 @@ export default async function Page({ params }: Props) {
       ],
     }] }}/>
     <section className={styles.hero} data-cover-header data-palette={palette} aria-labelledby="project-name">
+      {mainImage && <div className={styles.backdrop} aria-hidden="true">
+        <Image src={mainImage} fill alt="" sizes="(max-width: 820px) 90vw, 55vw"/>
+      </div>}
       <div className={`wrap ${styles.canvas}`}>
         <div className={styles.copy}>
           <Link className={styles.back} href="/portofolio"><Arrow/>{en ? 'All projects' : 'Semua proyek'}</Link>

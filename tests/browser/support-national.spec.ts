@@ -1,6 +1,40 @@
 import { expect, test } from '@playwright/test'
 import { dismissIntroduction } from './helpers/introduction'
 
+test('Nara uses the Chrome model and keeps code intact through the translation flow', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'LanguageModel', { configurable: true, value: {
+      availability: async () => 'available',
+      create: async () => ({
+        prompt: async (text: string) => {
+          Reflect.set(window, '__naraPrompt', text)
+          return 'Coba contoh ini.\n\n' + '\x60\x60\x60js\nconst total = [1, 2].reduce((sum, value) => sum + value, 0)\n\x60\x60\x60'
+        },
+        destroy() {},
+      }),
+    } })
+    Object.defineProperty(window, 'Translator', { configurable: true, value: {
+      availability: async () => 'available',
+      create: async () => ({
+        translate: async (text: string) => {
+          if (text.includes('const total')) throw new Error('Code should bypass translation.')
+          return text
+        },
+        destroy() {},
+      }),
+    } })
+  })
+  await page.goto('/layanan')
+  await page.getByRole('button', { name: 'Tanya Nara' }).click()
+  const chat = page.getByRole('dialog', { name: 'Nara Wasla' })
+  await chat.getByRole('button', { name: 'Aktifkan Gemini' }).click()
+  await expect(chat.getByText('Gemini Nano · di perangkat')).toBeVisible()
+  await chat.getByRole('textbox').fill('Gimana cara jumlahkan angka pakai reduce di JavaScript?')
+  await chat.getByRole('button', { name: 'Kirim pertanyaan' }).click()
+  await expect(chat.locator('pre code')).toHaveText('const total = [1, 2].reduce((sum, value) => sum + value, 0)')
+  expect(await page.evaluate(() => Reflect.get(window, '__naraPrompt'))).toContain('reduce di JavaScript')
+})
+
 test('mobile support answers free-form questions, carries context, and hands off to a person', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 })
   await page.goto('/')

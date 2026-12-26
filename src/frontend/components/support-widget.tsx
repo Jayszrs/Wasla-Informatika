@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { localizedPath } from '@/shared/i18n'
 import type { ContactPerson } from '@/shared/contacts'
-import { WhatsAppIcon } from './contact-cards'
 import { Arrow, Icon } from './icons'
 import { useLocale } from './locale-provider'
 import { naraReply, type NaraReply, type SupportPlan } from './nara-replies'
+import { geminiAvailability, openGemini, type GeminiSession } from '@/frontend/lib/gemini-nano'
 import styles from './support-widget.module.css'
 
 const suggestions = [
@@ -17,13 +18,18 @@ const suggestions = [
   { id: 'Kelas IT apa saja?', en: 'What IT classes can I take?', icon: 'school' },
 ] as const
 
-function NaraAvatar({ size = 22 }: { size?: number }) {
-  return <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-    <path fill="#e9f1fa" d="M5 12a7 7 0 0 1 7-7h8a7 7 0 0 1 7 7v5a7 7 0 0 1-7 7h-7l-6 4v-6a7 7 0 0 1-2-5z"/>
-    <path fill="none" stroke="#14334e" strokeWidth="2" strokeLinecap="round" d="M12 12v3m8-3v3m-7 3q3 2.4 6 0"/>
-    <circle fill="#f4b35d" cx="25" cy="7" r="4"/>
-  </svg>
+function NaraAvatar({ size = 27 }: { size?: number }) {
+  return <Image src="/images/brand/nara-avatar.webp" className={styles.portrait} width={size} height={size} alt="" unoptimized/>
 }
+
+function AnswerText({ text }: { text: string }) {
+  return <div className={styles.answerText}>{text.split(/(```[\s\S]*?```)/).map((part, index) =>
+    index % 2 ? <pre key={index}><code>{part.replace(/^```[^\n]*\n?|\s*```$/g, '')}</code></pre>
+      : part.trim() && <p key={index}>{part.trim()}</p>)}</div>
+}
+
+type Turn = { id: number; question: string; reply?: NaraReply }
+type GeminiStatus = 'unknown' | 'unavailable' | 'available' | 'initializing' | 'active' | 'error'
 
 export function SupportWidget({ contacts, promoActive, plans }: {
   contacts: Pick<ContactPerson, 'id' | 'name' | 'href'>[]
@@ -33,15 +39,23 @@ export function SupportWidget({ contacts, promoActive, plans }: {
   const locale = useLocale()
   const en = locale === 'en'
   const [mode, setMode] = useState<'chat' | 'whatsapp'>('chat')
-  const [turns, setTurns] = useState<{ id: number; question: string; reply?: NaraReply }[]>([])
+  const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
+  const [geminiStatus, setGeminiStatus] = useState<GeminiStatus>('unknown')
+  const [progress, setProgress] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const serial = useRef(0)
-  const timer = useRef<number | null>(null)
+  const pending = useRef<AbortController | null>(null)
+  const loadingModel = useRef<AbortController | null>(null)
+  const model = useRef<GeminiSession | null>(null)
   const trigger = useRef<HTMLElement | null>(null)
 
-  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current) }, [])
+  useEffect(() => () => {
+    pending.current?.abort()
+    loadingModel.current?.abort()
+    model.current?.destroy()
+  }, [])
 
   useEffect(() => {
     const viewport = window.visualViewport
@@ -69,6 +83,9 @@ export function SupportWidget({ contacts, promoActive, plans }: {
     setMode(next)
     const modal = dialog.current
     if (!modal || modal.open) return
+    if (next === 'chat' && geminiStatus === 'unknown') {
+      void geminiAvailability(locale).then(available => setGeminiStatus(available ? 'available' : 'unavailable'))
+    }
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (typeof modal.showModal === 'function') modal.showModal()
     else {
@@ -87,25 +104,61 @@ export function SupportWidget({ contacts, promoActive, plans }: {
     }
   }
 
-  function ask(value: string) {
-    const question = value.trim().slice(0, 400)
-    if (!question || timer.current !== null) return
+  async function enableGemini() {
+    if (loadingModel.current || model.current) return
+    const request = new AbortController()
+    loadingModel.current = request
+    setGeminiStatus('initializing')
+    setProgress(0)
+    try {
+      const connection = await openGemini(locale, request.signal, setProgress)
+      if (request.signal.aborted) { connection.destroy(); return }
+      model.current = connection
+      setGeminiStatus('active')
+    } catch {
+      if (!request.signal.aborted) setGeminiStatus('error')
+    } finally { loadingModel.current = null }
+  }
+
+  async function ask(value: string) {
+    const question = value.trim().slice(0, 1600)
+    if (!question || pending.current) return
+    const request = new AbortController()
+    pending.current = request
     const id = ++serial.current
-    const reply = naraReply(question, locale, promoActive, plans, turns.at(-1)?.reply)
+    const local = naraReply(question, locale, promoActive, plans, turns.at(-1)?.reply)
     setTurns(history => [...history.slice(-11), { id, question }])
     setBusy(true)
-    timer.current = window.setTimeout(() => {
-      setTurns(history => history.map(turn => turn.id === id ? { ...turn, reply } : turn))
-      setBusy(false)
-      timer.current = null
-    }, Math.min(1050, 460 + reply.text.length * 2))
+    let reply = local
+    const aboutWasla = Boolean(local.plan || /\b(wasla|konsultasi it|paket website|promo wasla|harga website|jasa (?:website|akuntansi)|kelas it|website pricing|your services|your portfolio|it classes)\b/i.test(question))
+    try {
+      const gemini = model.current
+      if (gemini && !local.recipient && !(local.contact && local.intent === 'contact')) {
+        const history = turns.flatMap(turn => turn.reply ? [{ question: turn.question, answer: turn.reply.text }] : [])
+        const signal = AbortSignal.any([request.signal, AbortSignal.timeout(45_000)])
+        const text = await gemini.answer(question, history, aboutWasla ? local.text : undefined, signal)
+        reply = aboutWasla ? { ...local, text } : { text }
+      } else {
+        await new Promise(resolve => window.setTimeout(resolve, Math.min(880, 360 + local.text.length * 2)))
+      }
+    } catch {
+      if (!aboutWasla && !request.signal.aborted) {
+        reply = { ...local, text: en ? 'Gemini didn’t finish that reply. Try a shorter question or ask one thing at a time.' : 'Jawaban Gemini belum selesai. Coba pendekkan pertanyaannya atau kirim satu hal dulu, ya.' }
+      }
+    } finally {
+      pending.current = null
+      if (!request.signal.aborted) {
+        setTurns(history => history.map(turn => turn.id === id ? { ...turn, reply } : turn))
+        setBusy(false)
+      }
+    }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const field = event.currentTarget.elements.namedItem('question') as HTMLInputElement
-    if (!field.value.trim() || timer.current !== null) return
-    ask(field.value)
+    const field = event.currentTarget.elements.namedItem('question') as HTMLTextAreaElement
+    if (!field.value.trim() || pending.current) return
+    void ask(field.value)
     field.value = ''
     field.focus()
   }
@@ -115,53 +168,65 @@ export function SupportWidget({ contacts, promoActive, plans }: {
       <button type="button" className={styles.chatLauncher} aria-haspopup="dialog" aria-controls="wasla-support" onClick={() => open('chat')}>
         <NaraAvatar/><span>{en ? 'Ask Nara' : 'Tanya Nara'}</span>
       </button>
-      <button type="button" className={styles.whatsAppLauncher} aria-label={en ? 'Contact Wasla on WhatsApp' : 'Hubungi Wasla via WhatsApp'} aria-haspopup="dialog" aria-controls="wasla-support" onClick={() => open('whatsapp')}>
-        <WhatsAppIcon size={28}/>
-      </button>
     </div>
     <dialog id="wasla-support" ref={dialog} className={styles.dialog} data-mode={mode} aria-labelledby="wasla-support-title" onKeyDown={event => {
       if (event.key === 'Escape' && typeof event.currentTarget.close !== 'function') close()
     }}>
       <div className={styles.header}>
-        <span className={styles.headerIcon}>{mode === 'chat' ? <NaraAvatar size={29}/> : <WhatsAppIcon/>}</span>
+        <span className={styles.headerIcon}>{mode === 'chat' ? <NaraAvatar size={42}/> : <Icon name="team" size={21}/>}</span>
         <div><h2 id="wasla-support-title">{mode === 'chat' ? 'Nara Wasla' : 'WhatsApp Wasla'}</h2>
-          <p>{mode === 'chat' ? (en ? 'Wasla’s AI assistant' : 'Asisten AI Wasla') : (en ? 'Choose a team contact' : 'Pilih kontak tim Wasla')}</p></div>
+          <p>{mode === 'chat' ? (geminiStatus === 'active' ? 'Gemini Nano · ' + (en ? 'on device' : 'di perangkat') : en ? 'Wasla’s virtual assistant' : 'Asisten virtual Wasla') : (en ? 'Choose a team contact' : 'Pilih kontak tim Wasla')}</p></div>
         <button type="button" className={styles.close} aria-label={en ? 'Close support' : 'Tutup bantuan'} onClick={close}><Icon name="x"/></button>
       </div>
       {mode === 'chat' ? <>
         <div className={styles.conversation} ref={scroller} tabIndex={0} aria-label={en ? 'Chat messages' : 'Pesan bantuan'}>
           <div className={styles.greeting}>
-            <span className={styles.avatar}><NaraAvatar size={17}/></span>
-            <p className={styles.answer}>{en ? 'Hi, I’m Nara. Tell me what you’d like to build, or ask me about Wasla.' : 'Halo, aku Nara. Lagi mau bikin website, butuh bantuan IT, atau ada hal lain yang pengin kamu tanyain?'}</p>
+            <span className={styles.avatar}><NaraAvatar size={30}/></span>
+            <p className={styles.answer}>{geminiStatus === 'active'
+              ? en ? 'Hi, I’m Nara. What are you working on? I can help with Wasla, everyday tasks, or code.' : 'Halo, aku Nara. Lagi ngerjain apa? Kamu bisa tanya soal Wasla, tugas sehari-hari, atau coding.'
+              : en ? 'Hi, I’m Nara. Tell me what you’d like to build, or ask me about Wasla.' : 'Halo, aku Nara. Mau bahas website, aplikasi, atau layanan Wasla? Ceritain aja.'}</p>
           </div>
-          {!turns.length && <div className={styles.suggestions}>{suggestions.map(item => <button key={item.id} type="button" onClick={() => ask(item[locale])}><Icon name={item.icon} size={16}/>{item[locale]}</button>)}</div>}
+          {!turns.length && <div className={styles.suggestions}>
+            {suggestions.map(item => <button key={item.id} type="button" onClick={() => void ask(item[locale])}><Icon name={item.icon} size={16}/>{item[locale]}</button>)}
+            {geminiStatus === 'active' && <button type="button" onClick={() => void ask(en ? 'How do I map an array in JavaScript?' : 'Gimana cara pakai map di JavaScript?')}><Icon name="code" size={16}/>{en ? 'JavaScript help' : 'Bantu coding'}</button>}
+          </div>}
           <ol className={styles.log} role="log" aria-label={en ? 'Conversation' : 'Percakapan'} aria-live="polite">
             {turns.map(turn => {
               const recipient = turn.reply?.recipient && contacts.find(person =>
                 turn.reply?.recipient === 'jaelani' ? /jaelani/i.test(person.name) : /suroso/i.test(person.name))
               return <li key={turn.id}>
               <p className={styles.question}>{turn.question}</p>
-              {turn.reply ? <div className={styles.answer}><p>{turn.reply.text}</p>
+              {turn.reply ? <div className={styles.answer}><AnswerText text={turn.reply.text}/>
                 {turn.reply.link && <Link href={localizedPath(turn.reply.link.href, locale)} prefetch={false} onClick={close}>{turn.reply.link.label}<Arrow diagonal/></Link>}
-                {recipient ? <a href={recipient.href} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18}/>{/jaelani/i.test(recipient.name) ? 'WhatsApp Jaelani' : 'WhatsApp Pak Amat'}</a>
-                  : turn.reply.contact && <button type="button" onClick={() => open('whatsapp')}><WhatsAppIcon size={18}/>{en ? 'Choose WhatsApp contact' : 'Pilih kontak WhatsApp'}</button>}
+                {recipient ? <a href={recipient.href} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={18}/>{/jaelani/i.test(recipient.name) ? 'WhatsApp Jaelani' : 'WhatsApp Pak Amat'}</a>
+                  : turn.reply.contact && <button type="button" onClick={() => open('whatsapp')}><Icon name="team" size={18}/>{en ? 'Choose WhatsApp contact' : 'Pilih kontak WhatsApp'}</button>}
               </div> : <p className={styles.typing} role="status">{en ? 'Nara is replying…' : 'Nara lagi membalas…'}</p>}
             </li>})}
           </ol>
         </div>
         <div className={styles.composer}>
           <form className={styles.form} onSubmit={submit}>
-            <input name="question" aria-label={en ? 'Your question' : 'Pertanyaan Anda'} placeholder={en ? 'Ask Nara…' : 'Tanya Nara…'} maxLength={400} required autoComplete="off"/>
+            <textarea name="question" aria-label={en ? 'Your question' : 'Pertanyaan Anda'} placeholder={en ? 'Ask Nara…' : 'Tanya Nara…'} rows={1} maxLength={1600} required autoComplete="off" onKeyDown={event => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault()
+                event.currentTarget.form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click()
+              }
+            }}/>
             <button type="submit" disabled={busy} aria-label={en ? 'Send question' : 'Kirim pertanyaan'}><Icon name="send"/></button>
           </form>
-          <button className={styles.handoff} type="button" onClick={() => open('whatsapp')}><WhatsAppIcon size={16}/>{en ? 'Talk to our team' : 'Hubungi tim Wasla'}</button>
+          <div className={styles.composerActions}>
+            <button className={styles.handoff} type="button" onClick={() => open('whatsapp')}><Icon name="team" size={16}/>{en ? 'Talk to our team' : 'Hubungi tim Wasla'}</button>
+            {(geminiStatus === 'available' || geminiStatus === 'error') && <button className={styles.model} type="button" disabled={busy} onClick={() => void enableGemini()} title={en ? 'Chrome may download Gemini and language packs' : 'Chrome mungkin mengunduh model dan paket bahasa'}>{en ? 'Enable Gemini' : 'Aktifkan Gemini'}</button>}
+          </div>
+          {geminiStatus === 'initializing' && <p className={styles.modelStatus} role="status">{en ? 'Preparing Gemini' : 'Menyiapkan Gemini'} {progress}%</p>}
+          {geminiStatus === 'error' && <p className={styles.modelStatus} role="status">{en ? 'Gemini couldn’t start. You can retry.' : 'Gemini belum siap. Coba aktifkan lagi.'}</p>}
         </div>
       </> : <div className={styles.contacts}>
         {contacts.map(person => {
           const isJaelani = /jaelani/i.test(person.name)
           const name = !en && !isJaelani ? `Pak Amat (${person.name})` : person.name
           return <a key={person.id} href={person.href} target="_blank" rel="noopener noreferrer" className={styles.person}>
-            <span className={styles.personIcon}><WhatsAppIcon/></span>
+            <span className={styles.personIcon}><Icon name="person"/></span>
             <span><strong>{name}</strong><small>{isJaelani ? (en ? 'Technical consultation' : 'Konsultasi teknis') : (en ? 'Project and budget' : 'Project dan anggaran')}</small></span>
             <Arrow diagonal/>
           </a>

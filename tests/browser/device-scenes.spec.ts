@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import { test, expect } from '@playwright/test'
+import { dismissDailyOffer } from './helpers/introduction'
 
 test('real textured devices share one GPU context and retain the same frame across scrolling', async ({ page }) => {
   await page.addInitScript(() => {
@@ -15,6 +16,7 @@ test('real textured devices share one GPU context and retain the same frame acro
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
+  await dismissDailyOffer(page)
   await expect(page.locator('.device3d-canvas')).toHaveCount(0)
   await expect(page.locator('.homepage-projects')).not.toHaveAttribute('data-reveal-state', 'waiting')
   const project = page.locator('.project-device-stage').first()
@@ -70,6 +72,7 @@ test('same whole-card toggle works both ways and CMS bio/photo remain editable w
     expect(saved.status()).toBe(200)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
+    await dismissDailyOffer(page)
     const card = page.locator('.division-flip-card').first(), toggle = card.locator('.division-card-toggle')
     await toggle.click()
     await expect(card).toHaveClass(/is-flipped/)

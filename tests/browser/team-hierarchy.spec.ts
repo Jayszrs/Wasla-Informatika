@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { dismissIntroduction } from './helpers/introduction'
+import { dismissDailyOffer, dismissIntroduction } from './helpers/introduction'
 import { heroBackdropAsset, heroFilms, heroPlaybackAsset } from '../../src/shared/hero-films'
 
 test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', async ({ page }) => {
@@ -84,6 +84,7 @@ test('hero preserves the original opening and carries sound across one-minute sl
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
+    await dismissDailyOffer(page)
     const film = page.locator('main video').first()
     await expect(film).toBeVisible()
     const bounds = (await film.boundingBox())!

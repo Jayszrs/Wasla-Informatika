@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { dismissDailyOffer } from './helpers/introduction'
 
 test('actual WebGL service geometry responds to keyboard, pointer and scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -23,6 +24,7 @@ test('actual WebGL service geometry responds to keyboard, pointer and scroll', a
 
 test('flip cards, plain public links, white CTA, technologies and project gallery', async ({ page }) => {
   await page.goto('/')
+  await dismissDailyOffer(page)
   await expect(page.locator('.header-emblem')).toHaveCount(0)
   await expect(page.locator('.technology-logos a')).toHaveCount(24)
   const technology = page.locator('.technology-logos a').first()

@@ -21,6 +21,9 @@ import { ProjectInstitutions } from '@/frontend/components/homepage-proof'
 import { VideoPortfolio } from '@/frontend/components/video-portfolio'
 import { SocialGallery } from '@/frontend/components/social-gallery'
 import { indonesiaIT } from '@/shared/it-service-area'
+import { dailyOffer } from '@/shared/daily-offers'
+import { DailyOffer } from '@/frontend/components/daily-offer'
+import { CharacterIcon } from '@/frontend/components/character-icon'
 
 export async function generateMetadata() {
   const locale = await getLocale()
@@ -44,6 +47,7 @@ export default async function Home() {
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/website-development', locale)}#service`, name: translate(websiteService.title, locale), description: translate(websiteService.description, locale), serviceType: translate('Jasa Pembuatan Website', locale), url: `${siteURL()}${localizedPath('/layanan/website-development', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: remoteServiceAreas },
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: remoteServiceAreas },
     ] }}/>
+    <DailyOffer selection={dailyOffer()} locale={locale} contact={contacts.find(person => /suroso/i.test(person.name))}/>
     <HighlightsHero locale={locale}/>
     <section className="wrap home-service-intro" aria-labelledby="home-service-title">
       <div>
@@ -51,6 +55,7 @@ export default async function Home() {
         <p>{en ? 'Wasla Informatika builds landing pages, company websites and sites with a CMS for businesses and organisations across Jakarta, Bogor, Depok, Tangerang and Bekasi.' : 'Wasla Informatika membuat landing page, website company profile, dan website dengan CMS untuk bisnis dan organisasi di Jakarta, Bogor, Depok, Tangerang, dan Bekasi.'}</p>
       </div>
       <div className="home-service-actions">
+        <CharacterIcon subject="website" className="home-intro-character"/>
         <ButtonLink href="/layanan/website-development" arrow>{en ? 'Explore website development' : 'Lihat jasa pembuatan website'}</ButtonLink>
         <ButtonLink href="/paket-website" variant="button-outline">{en ? 'Website packages' : 'Lihat paket website'}</ButtonLink>
       </div>
@@ -81,6 +86,7 @@ export default async function Home() {
         <article><div><h2>Jasa pembuatan website<br/>di Jabodetabek.</h2><p>Wasla Informatika membantu bisnis di Jakarta, Bogor, Depok, Tangerang, dan Bekasi membuat landing page, website company profile, serta aplikasi web. Desain responsif, pengelolaan konten, dan integrasi dibahas sesuai kebutuhan usaha Anda.</p><Link className="text-link" href="/layanan/website-development">Lihat jasa pembuatan website</Link><Link className="text-link" href="/jasa-pembuatan-website-bekasi">Jasa pembuatan website Bekasi</Link><p>Baru mulai? Baca <Link href="/cara-membuat-website">cara membuat website</Link> untuk menyiapkan tujuan, konten, domain, dan anggaran sebelum memilih paket.</p></div></article>
         <article><div><h2>Jasa pembuatan software<br/>untuk alur kerja bisnis.</h2><p>Ketika kebutuhan tim melampaui website informasi, software custom dapat membantu pencatatan, penugasan, persetujuan, dan integrasi data. Kita mulai dari proses yang ingin diperbaiki, pengguna, serta prioritas fitur, lalu menyusun tahapan pengembangan dan estimasi.</p><Link className="text-link" href="/layanan/custom-software">Lihat jasa pembuatan software</Link><p>Masih menentukan arah? Bahas pilihan dan prioritas bersama <Link href="/layanan/it-consultation">IT consultant</Link>.</p></div></article>
         <article><div>
+          <CharacterIcon subject="network" className="home-coverage-character"/>
           <h2>{en ? 'Online IT services across Indonesia' : 'Layanan IT online seluruh Indonesia'}</h2>
           <p>{en ? 'Discuss website, application, or systems requirements online and review each development milestone with the Wasla team.' : 'Bahas kebutuhan website, aplikasi, atau sistem dari kota Anda secara online dan tinjau tiap tahap pengembangan bersama tim Wasla.'}</p>
           <Link className="text-link" href={indonesiaIT.path}>{en ? 'See our coverage and services' : 'Lihat cakupan dan layanan IT'}</Link>

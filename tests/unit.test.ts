@@ -8,6 +8,16 @@ import { expand, findMediaByFilename } from '../src/backend/content'
 import { pool } from '../src/backend/database'
 import { websitePackages, packageHighlights } from '../src/shared/website-packages'
 import { validateDocument } from '../src/backend/content-validation'
+import { dailyOffer } from '../src/shared/daily-offers'
+
+test('daily offers change at midnight in Jakarta and cycle every three days', () => {
+  assert.equal(dailyOffer(new Date('2026-12-25T16:59:59Z')).offer.id, 'software')
+  assert.deepEqual(
+    ['25', '26', '27', '28'].map(day => dailyOffer(new Date(`2026-12-${day}T17:00:00Z`)).offer.id),
+    ['accounting', 'website', 'software', 'accounting'],
+  )
+  assert.equal(dailyOffer(new Date('2026-12-31T17:00:00Z')).date, '2027-01-01')
+})
 
 test('package scope follows CMS edits and never retains stale default inclusions', () => {
   const original = websitePackages[0]

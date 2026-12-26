@@ -70,6 +70,7 @@ test('all categories fit desktop, tablet, and mobile with useful touch controls'
 
 test('homepage uses the same category cards and preserves package consultation', async ({ page }) => {
   await page.goto('/#paket-layanan')
+  await page.getByRole('button', { name: 'Tutup penawaran' }).click()
   await expect(page.locator('.website-packages .package-card:visible')).toHaveCount(3)
   await page.getByRole('tab', { name: 'Fotografi', exact: true }).click()
   await expect(page.locator('.website-packages .package-card:visible')).toHaveCount(2)

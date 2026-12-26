@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Arrow } from './icons'
 import { useLocale } from './locale-provider'
 import styles from './homepage-proof.module.css'
 
@@ -59,29 +58,14 @@ export function InstitutionRail({ children, duplicate }: { children: ReactNode; 
     }
   }, [])
 
-  function scroll(direction: -1 | 1) {
-    const rail = viewport.current
-    const list = originals.current
-    if (!rail || !list) return
-    interactionUntil.current = performance.now() + 3500
-    const step = (list.firstElementChild?.getBoundingClientRect().width ?? rail.clientWidth) + parseFloat(getComputedStyle(list).columnGap)
-    const period = list.getBoundingClientRect().width
-    if (rail.dataset.loop === 'true' && rail.scrollLeft + step * direction < 0) rail.scrollLeft += period
-    if (rail.dataset.loop === 'true' && rail.scrollLeft + step * direction > rail.scrollWidth - rail.clientWidth) rail.scrollLeft -= period
-    rail.scrollBy({ left: step * direction, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
-  }
-
   return <div className={styles.institutionRail}>
-    <div className={styles.institutionViewport} id="institution-list" ref={viewport} onPointerDown={() => { interactionUntil.current = Infinity }}
+    <div className={styles.institutionViewport} role="group" aria-label={en ? 'Partner institutions' : 'Daftar instansi rekan'} tabIndex={0}
+      ref={viewport} onPointerDown={() => { interactionUntil.current = Infinity }}
       onPointerUp={() => { interactionUntil.current = performance.now() + 3500 }} onPointerCancel={() => { interactionUntil.current = performance.now() + 3500 }}
       onPointerLeave={() => { if (interactionUntil.current === Infinity) interactionUntil.current = performance.now() + 3500 }}>
       <ul className={styles.brandList} data-copy aria-hidden="true">{duplicate}</ul>
       <ul className={styles.brandList} ref={originals}>{children}</ul>
       <ul className={styles.brandList} data-copy aria-hidden="true">{duplicate}</ul>
-    </div>
-    <div className={styles.controls}>
-      <button type="button" aria-controls="institution-list" aria-label={en ? 'Previous institutions' : 'Instansi sebelumnya'} onClick={() => scroll(-1)}><Arrow className={styles.reverse}/></button>
-      <button type="button" aria-controls="institution-list" aria-label={en ? 'Next institutions' : 'Instansi berikutnya'} onClick={() => scroll(1)}><Arrow/></button>
     </div>
   </div>
 }

@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto'
 import { Pool } from 'pg'
 import { test, expect, request as requestFactory } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
+import { dismissDailyOffer } from './helpers/introduction'
 
 async function resetTestRateLimit() {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
@@ -66,6 +67,7 @@ test('responsive, keyboard, reduced motion and visual captures', async ({ page, 
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
+    await dismissDailyOffer(page)
     await expect(page.locator('h1')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const dimensions = await page.evaluate(() => ({ w: innerWidth, sw: document.documentElement.scrollWidth }))
@@ -83,6 +85,7 @@ test('responsive, keyboard, reduced motion and visual captures', async ({ page, 
     }
   }
   await page.goto('/')
+  await dismissDailyOffer(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.locator('.mobile-menu summary').click()
   await expect(page.locator('#main')).toHaveAttribute('inert', '')

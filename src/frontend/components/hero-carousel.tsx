@@ -98,6 +98,8 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
     document.addEventListener('visibilitychange', visibility)
     window.addEventListener('wasla:introduction-open', update)
     window.addEventListener('wasla:introduction-closed', update)
+    window.addEventListener('wasla:offer-open', update)
+    window.addEventListener('wasla:offer-closed', update)
     update()
     return () => {
       disposed = true
@@ -110,6 +112,8 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('wasla:introduction-open', update)
       window.removeEventListener('wasla:introduction-closed', update)
+      window.removeEventListener('wasla:offer-open', update)
+      window.removeEventListener('wasla:offer-closed', update)
     }
   }, [name, sound, manualMotion, paused])
 
