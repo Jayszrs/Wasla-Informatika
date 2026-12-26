@@ -24,9 +24,9 @@
 .actions :global(.feature-action) { justify-content: center; padding-inline: 18px; font-size: 14px; font-weight: 650; }
 .watchLink { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 5px; color: #f7f5ed; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .watchLink:hover { color: #ffc36d; }
-.opportunities { display: grid; margin: -7px 0 18px; padding: 0; list-style: none; }
-.opportunities a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; color: #f6f9ff; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
-.opportunities a:hover { color: #ffcb7e; }
+.carousel[data-compact=true] .chapterCopy { width: min(44%, 500px); }
+.carousel[data-compact=true] .chapterCopy h2 { max-width: 18ch; font-size: clamp(32px, 4vw, 58px); line-height: 1.09; letter-spacing: -.03em; }
+.carousel[data-compact=true] .chapterCopy p { margin: 12px 0 18px; font-size: clamp(14px, 1.25vw, 17px); line-height: 1.6; text-wrap: pretty; }
 .controls { position: absolute; z-index: 4; inset: 0; pointer-events: none; }
 .controls button { min-height: 44px; pointer-events: auto; }
 .sound, .motion { position: absolute; bottom: 22px; display: grid; place-items: center; width: 44px; padding: 0; border-radius: 50%; color: #fff; }
@@ -51,8 +51,6 @@
   .actions { align-items: center; gap: 2px 7px; }
   .actions :global(.feature-action) { min-height: 44px; padding-inline: 11px; }
   .watchLink { font-size: 12px; padding-inline: 5px; }
-  .opportunities { margin: 0 0 12px; }
-  .opportunities a { min-height: 34px; font-size: 12px; }
   .direction, .sound, .motion { top: auto; bottom: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 44px; }
   .previous { left: max(16px, env(safe-area-inset-left, 0px)); }
   .next { right: auto; left: max(66px, calc(env(safe-area-inset-left, 0px) + 50px)); }
@@ -61,8 +59,27 @@
 }
 @media (max-width: 820px) and (orientation: portrait) {
   .carousel[data-chapter-active=true] .player, .chapterPoster img { object-position: 50% 24%; }
+  .carousel[data-compact=true] {
+    --visual: min(111.111vw, 470px);
+    background: #101517;
+  }
+  .carousel[data-compact=true] .player, .carousel[data-compact=true] .chapterPoster {
+    width: min(100%, 423px); height: var(--visual);
+    left: 50%; right: auto; bottom: auto; transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(#000 80%, transparent);
+    mask-image: linear-gradient(#000 80%, transparent);
+  }
+  .carousel[data-compact=true] .player, .carousel[data-compact=true] .chapterPoster img { object-position: center top; }
+  .carousel[data-compact=true] .panel { align-items: start; min-height: 0; padding-top: var(--visual); }
+  .carousel[data-compact=true] .panel::after { display: none; }
+  .carousel[data-compact=true] .chapter { padding-top: clamp(8px, 2vw, 15px); }
+  .carousel[data-compact=true] .chapterCopy { width: 100%; }
+  .carousel[data-compact=true] .chapterCopy h2 { max-width: 23ch; font-size: clamp(25px, 6.5vw, 34px); }
+  .carousel[data-compact=true] .chapterCopy p { max-width: 42ch; margin: 8px 0 12px; font-size: .9375rem; }
 }
 @media (max-width: 820px) and (orientation: landscape) {
   .panel::after { background: linear-gradient(90deg, #101517f0, #101517bf 40%, transparent 85%); }
   .chapter { padding-top: 105px; padding-right: 34%; }
+  .carousel[data-compact=true] .chapterCopy { width: min(82%, 410px); }
+  .carousel[data-compact=true] .chapterCopy h2 { font-size: clamp(26px, 4.7vw, 39px); }
 }

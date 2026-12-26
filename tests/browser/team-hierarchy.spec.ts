@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { dismissIntroduction } from './helpers/introduction'
-import { heroPlaybackAsset } from '../../src/shared/hero-films'
+import { heroBackdropAsset, heroFilms, heroPlaybackAsset } from '../../src/shared/hero-films'
 
 test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -36,8 +36,11 @@ test('portrait films use a vertical loop on mobile and leave a poster for reduce
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/tentang-kami/marhakim')
   const video = page.locator('main video')
-  await expect(video).toHaveAttribute('src', '/videos/team/marhakim-mobile.mp4')
+  await expect(video).toHaveAttribute('src', /^\/videos\/team\/marhakim-mobile\.mp4\?v=/)
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+  await expect(video).toHaveCSS('object-fit', 'contain')
+  const [stage, heading] = await Promise.all([page.locator('[data-portrait-stage]').boundingBox(), page.locator('main h1').boundingBox()])
+  expect(stage!.y + stage!.height).toBeLessThanOrEqual(heading!.y)
   await page.getByRole('button', { name: 'Jeda video potret' }).click()
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).paused)).toBe(true)
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -106,12 +109,16 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? '/videos/hero-motion-icons-welcome-mobile.mp4' : '/videos/hero-motion-icons-welcome.mp4'))
     await expect(controls.getByRole('button', { name: 'Kelas IT', exact: true })).toHaveCount(0)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
-    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? '/videos/hero-motion-icons-learning-mobile.mp4' : '/videos/hero-motion-icons-learning.mp4'))
+    await expect(film).toHaveAttribute('src', heroBackdropAsset('learning', width <= 730 ? heroFilms.learning.mobileSource : heroFilms.learning.source))
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeCloseTo(60, 0)
-    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 2560)
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 540 : 1280)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await expect(page.locator('main video')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Tanya Nara' })).toBeHidden()
+    if (width <= 730) {
+      const [picture, heading] = await Promise.all([film.boundingBox(), page.locator('#hero-learning h2').boundingBox()])
+      expect(picture!.y + picture!.height).toBeLessThanOrEqual(heading!.y)
+    }
   }
 })

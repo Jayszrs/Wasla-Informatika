@@ -65,11 +65,18 @@ export default async function Page(props: Props) {
       },
     }}/>
     <section className={styles.hero} data-cover-header aria-labelledby="member-name">
-      {film ? <TeamHeroMotion slug={film} en={locale === 'en'}/> : photo?.url && <MediaImage className={styles.heroPortrait} media={photo} sizes="(max-width: 820px) 82vw, 45vw" priority/>}
-      <header className={`wrap ${styles.header}`}>
-      <Link className={styles.heroBack} href="/tentang-kami#tim-wasla"><Arrow/>Kembali ke tim</Link>
-      <h1 id="member-name">{person.name}</h1><p>{person.role}</p>
-    </header></section>
+      <div className={`wrap ${styles.heroLayout}`} data-media={Boolean(film || photo?.url)}>
+        <header className={styles.header}>
+          <Link className={styles.heroBack} href="/tentang-kami#tim-wasla"><Arrow/>Kembali ke tim</Link>
+          <h1 id="member-name">{person.name}</h1>
+          <p>{person.role}</p>
+        </header>
+        {(film || photo?.url) && <div className={styles.stage} data-portrait-stage>
+          {film ? <TeamHeroMotion slug={film} en={locale === 'en'}/> :
+            <MediaImage className={styles.heroPortrait} media={photo} sizes="(max-width: 820px) 82vw, 45vw" priority/>}
+        </div>}
+      </div>
+    </section>
     <div className={'wrap ' + styles.profile}>
     <div className={styles.layout} data-contact={hasContact}>
       {hasContact && <aside className={styles.contact} aria-label={locale === 'en' ? 'Profile contacts' : 'Kontak anggota'}>

@@ -2,6 +2,7 @@
 .page h1 { max-width: 25ch; margin-bottom: clamp(16px, 2.6vw, 32px); font-size: clamp(31px, 5vw, 58px); line-height: 1.1; letter-spacing: -.035em; }
 .player { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #111718; }
 @media (max-width: 730px) and (orientation: portrait) {
+  .page h1 { max-width: 24ch; font-size: clamp(26px, 6.6vw, 38px); }
   .player { width: min(100%, 460px); height: auto; aspect-ratio: 9 / 16; margin-inline: auto; }
 }
 .details { margin-block: 24px 38px; color: var(--slate); }

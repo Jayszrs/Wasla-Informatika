@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import Image from 'next/image'
-import { heroFilms, heroPlaybackAsset, heroPortraitMedia as portraitMedia, type HeroFilmName } from '@/shared/hero-films'
+import { heroBackdropAsset, heroFilms, heroPortraitMedia as portraitMedia, type HeroFilmName } from '@/shared/hero-films'
 import { Arrow, Icon } from './icons'
 import { useLocale } from './locale-provider'
 import styles from './highlights-hero.module.css'
@@ -11,8 +11,8 @@ const motionMedia = '(prefers-reduced-motion: reduce)'
 
 function setSource(video: HTMLVideoElement, name: HeroFilmName, portrait: boolean) {
   const film = heroFilms[name]
-  const source = heroPlaybackAsset(portrait ? film.mobileSource : film.source)
-  video.poster = heroPlaybackAsset(portrait ? film.mobilePoster : film.poster)
+  const source = heroBackdropAsset(name, portrait ? film.mobileSource : film.source)
+  video.poster = heroBackdropAsset(name, portrait ? film.mobilePoster : film.poster)
   if (video.getAttribute('src') !== source) video.src = source
 }
 
@@ -26,8 +26,15 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
   const video = useRef<HTMLVideoElement>(null)
   const finger = useRef<{ x: number; y: number } | null>(null)
   const name = slide === 0 ? 'film' : chapters[slide - 1].id
+  const compact = name !== 'film' && name !== 'welcome'
   const count = chapters.length + 1
-  const step = (direction: number) => setSlide(index => (index + direction + count) % count)
+  const step = (direction: number) => {
+    setSlide(index => (index + direction + count) % count)
+    const top = carousel.current?.getBoundingClientRect().top
+    if (top !== undefined && top < -4 && matchMedia(portraitMedia).matches) {
+      window.scrollTo({ top: window.scrollY + top, behavior: 'instant' })
+    }
+  }
 
   useEffect(() => {
     const hero = carousel.current
@@ -59,9 +66,16 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
     let visible = bounds.top < window.innerHeight && bounds.bottom > 0
     let disposed = false
     const update = () => {
-      if (paused || !visible || document.hidden || (motion.matches && !manualMotion) || document.querySelector('dialog[open]')) {
+      const reduced = motion.matches && !manualMotion
+      if (paused || !visible || document.hidden || reduced || document.querySelector('dialog[open]')) {
         player.pause()
-        if (motion.matches && !manualMotion && player.hasAttribute('src')) { player.removeAttribute('src'); player.load() }
+        const film = heroFilms[name]
+        const asset = heroBackdropAsset(name, portrait.matches ? film.mobileSource : film.source)
+        if (player.hasAttribute('src') && (reduced || player.getAttribute('src') !== asset)) {
+          player.removeAttribute('src')
+          player.removeAttribute('poster')
+          player.load()
+        }
         return
       }
       setSource(player, name, portrait.matches)
@@ -130,7 +144,7 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
 
   const opening = heroFilms.film
   const soundLabel = sound ? (en ? 'Mute sound' : 'Bisukan suara') : (en ? 'Turn on sound' : 'Nyalakan suara')
-  return <section ref={carousel} className={styles.carousel} data-hero-in-view="true" data-chapter-active={slide !== 0} aria-label={en ? 'Wasla highlights' : 'Sorotan Wasla'}
+  return <section ref={carousel} className={styles.carousel} data-hero-in-view="true" data-chapter-active={slide !== 0} data-compact={compact} aria-label={en ? 'Wasla highlights' : 'Sorotan Wasla'}
     onTouchStart={event => { const point = event.touches[0]; if (point) finger.current = { x: point.clientX, y: point.clientY } }} onTouchEnd={swipe} onTouchCancel={() => { finger.current = null }}
     onKeyDown={event => {
       if (!(event.target instanceof Element && event.target.closest('[data-hero-controls]'))) return
@@ -145,8 +159,8 @@ export function HeroCarousel({ chapters }: { chapters: { id: Exclude<HeroFilmNam
     </div>
     {chapters.map((chapter, index) => <div key={chapter.id} id={`hero-${chapter.id}`} className={styles.panel} data-chapter={chapter.id} hidden={slide !== index + 1}>
       <picture className={styles.chapterPoster}>
-        <source media={portraitMedia} srcSet={heroPlaybackAsset(heroFilms[chapter.id].mobilePoster)}/>
-        <Image fill unoptimized src={heroPlaybackAsset(heroFilms[chapter.id].poster)} alt=""/>
+        <source media={portraitMedia} srcSet={heroBackdropAsset(chapter.id, heroFilms[chapter.id].mobilePoster)}/>
+        <Image fill unoptimized src={heroBackdropAsset(chapter.id, heroFilms[chapter.id].poster)} alt=""/>
       </picture>
       {chapter.content}
     </div>)}

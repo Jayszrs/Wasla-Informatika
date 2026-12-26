@@ -32,23 +32,39 @@ function encode(args) {
   })
 }
 
-function backdrop(width, height, x, y, accent, motif, portrait) {
-  const unit = portrait ? 1.45 : 1.6
-  return Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+function artwork(width, height, content) {
+  return Buffer.from(`<svg viewBox="0 0 1000 800" preserveAspectRatio="none" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`)
+}
+
+function backdrop(width, height, accent) {
+  return artwork(width, height, `
     <defs>
-      <linearGradient id="ink" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#0a1421"/><stop offset="1" stop-color="#172b42"/></linearGradient>
-      <radialGradient id="light"><stop stop-color="${accent}" stop-opacity=".27"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>
+      <radialGradient id="light" cx=".63" cy=".48" r=".55">
+        <stop stop-color="${accent}" stop-opacity=".2"/>
+        <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
+      </radialGradient>
     </defs>
-    <path fill="url(#ink)" d="M0 0h${width}v${height}H0z"/>
-    <ellipse cx="${x}" cy="${y}" rx="${width * .5}" ry="${height * .62}" fill="url(#light)"/>
-    <g transform="translate(${x} ${y}) scale(${unit})" fill="none" stroke="${accent}">
-      <circle r="127" opacity=".72"/><circle r="145" opacity=".24"/><circle r="174" opacity=".18"/>
-      <path d="M-160 91A184 184 0 0 1 142-116" stroke-width="2" opacity=".64"/>
-      <path transform="translate(${portrait ? 22 : 88} 34)" d="${motif}" opacity=".23"/>
-      <path d="M-170 0h20m320 0h-20M0-179v23M0 179v-23" opacity=".6"/>
-      <circle cx="142" cy="-116" r="3" fill="${accent}"/>
-    </g>
-  </svg>`)
+    <path fill="#101c2d" d="M0 0h1000v800H0z"/>
+    <path fill="url(#light)" d="M0 0h1000v800H0z"/>`)
+}
+
+function paper(width, height, accent) {
+  return artwork(width, height, `
+    <defs>
+      <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#f6f8fb"/><stop offset=".67" stop-color="#e4edf5"/><stop offset="1" stop-color="${accent}"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#paper)" d="M180 156 920 101 897 691 207 656 74 423Z"/>
+    <path fill="#fff" opacity=".44" d="M180 156 920 101 917 116 181 176Z"/>`)
+}
+
+function insert(width, height, accent, motif) {
+  return artwork(width, height, `
+    <path fill="${accent}" fill-opacity=".66" d="m253 193 662-55 19 564-643-29-111-187Z"/>
+    <path fill="none" stroke="${accent}" stroke-width="2" stroke-opacity=".66" d="M54 398 164 142 883 104M227 679l53 42 233 11"/>
+    <path d="M81 220h45m-55 37h28m731 478h74" fill="none" stroke="${accent}" stroke-width="2" stroke-opacity=".78"/>
+    <path transform="translate(820 435) scale(.66)" d="${motif}" fill="none" stroke="#203957" stroke-width="2.4" stroke-opacity=".58" stroke-linecap="round" stroke-linejoin="round"/>`)
 }
 
 try {
@@ -58,27 +74,34 @@ try {
     const [filename, accent, motif] = member
     const source = resolve('public/images/team', filename)
     for (const portrait of [false, true]) {
-      const [width, height] = portrait ? [450, 800] : [960, 540]
-      const centerX = width * (portrait ? .5 : .75)
-      const centerY = height * (portrait ? .39 : .54)
-      const [base, face] = [join(work, 'base.png'), join(work, 'face.png')]
+      const [width, height] = portrait ? [540, 640] : [960, 680]
+      const [base, plate, accentPlate, face] = ['base', 'plate', 'accent', 'face'].map(part => join(work, part + '.png'))
       const { width: faceWidth, height: faceHeight } = await sharp(source)
         .trim({ background: '#00000000', threshold: 8 })
-        .resize({ width: Math.floor(width * (portrait ? .83 : .43)), height: Math.floor(height * (portrait ? .63 : .93)), fit: 'inside' })
+        .resize({ width: Math.floor(width * (portrait ? .6 : .54)), height: Math.floor(height * .74), fit: 'inside' })
         .png().toFile(face)
-      const left = Math.round(centerX - faceWidth / 2)
-      const top = Math.round(height * (portrait ? .72 : .985) - faceHeight)
-      await sharp(backdrop(width, height, centerX, centerY, accent, motif, portrait)).png().toFile(base)
+      const left = Math.round(width * .53 - faceWidth / 2)
+      const top = Math.round(height * .89 - faceHeight)
+      await Promise.all([
+        sharp(backdrop(width, height, accent)).png().toFile(base),
+        sharp(paper(width, height, accent)).png().toFile(plate),
+        sharp(insert(width, height, accent, motif)).png().toFile(accentPlate),
+      ])
       const root = join(output, name + (portrait ? '-mobile' : ''))
-      await sharp(base).composite([{ input: face, left, top }]).webp({ quality: 86 }).toFile(root + '.webp')
+      await sharp(base).composite([{ input: accentPlate }, { input: plate }, { input: face, left, top }]).webp({ quality: 87 }).toFile(root + '.webp')
       const phase = `2*PI*t/${duration}`
+      const shift = portrait ? 12 : 24
+      const roll = `(1-cos(${phase}))`
       await encode([
-        '-loop', '1', '-framerate', String(fps), '-i', base,
-        '-loop', '1', '-framerate', String(fps), '-i', face,
+        ...[base, accentPlate, plate, face].flatMap(input => ['-loop', '1', '-framerate', String(fps), '-i', input]),
         '-filter_complex_threads', '1',
-        '-filter_complex', `[0:v][1:v]overlay=x='${left}+4*sin(${phase})':y='${top}-5*(1-cos(${phase}))':format=yuv420`,
+        '-filter_complex', [
+          `[0:v][1:v]overlay=x='${shift}*${roll}':y='-${shift / 2}*${roll}':format=yuv420[under]`,
+          `[under][2:v]overlay=x='-${shift}*sin(${phase})':y='5*${roll}':format=yuv420[stage]`,
+          `[stage][3:v]overlay=x='${left}+${shift / 2}*sin(${phase})':y='${top}-9*${roll}':format=yuv420`,
+        ].join(';'),
         '-t', String(duration), '-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', '23',
-        '-profile:v', 'main', '-level:v', '3.1', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', root + '.mp4',
+        '-profile:v', 'main', '-level:v', '3.2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', root + '.mp4',
       ])
     }
     console.log(`Rendered ${name} in widescreen and portrait.`)

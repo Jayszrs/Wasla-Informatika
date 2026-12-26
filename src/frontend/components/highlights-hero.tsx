@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { localizedPath, type Locale } from '@/shared/i18n'
 import { isYearEndPromoActive, yearEndPromo } from '@/shared/year-end-promo'
-import { careerReposts } from '@/shared/career-reposts'
 import { heroFilms, heroFilmPath } from '@/shared/hero-films'
 import { HeroCarousel } from './hero-carousel'
 import type { HighlightSubject } from './highlight-art'
@@ -14,18 +13,18 @@ const chapters = {
     href: '/tentang-kami',
   },
   learning: {
-    id: { title: 'Belajar IT dari dasar', text: 'Belajar coding web, jaringan komputer, dan keamanan siber defensif. Kerjakan latihan dan kuis, lalu unduh sertifikat penyelesaian.', action: 'Lihat kelas' },
-    en: { title: 'Learn IT from the ground up', text: 'Study web coding, computer networks, and defensive cybersecurity. Complete the exercises and quizzes to download a certificate.', action: 'Explore classes' },
+    id: { title: 'Belajar IT dari dasar', text: 'Kelas coding web, jaringan komputer, dan keamanan siber defensif.', action: 'Lihat kelas' },
+    en: { title: 'Learn IT from the ground up', text: 'Courses in web coding, computer networks, and defensive cybersecurity.', action: 'Explore classes' },
     href: '/e-learning',
   },
   career: {
-    id: { title: 'Lowongan dan magang IT', text: 'Jelajahi lowongan IT, magang, dan program pengembangan karier yang dikurasi Wasla. Cek syarat dan ketersediaan di sumber aslinya.', action: 'Lihat lowongan' },
-    en: { title: 'IT jobs and internships', text: 'Explore curated IT jobs, internships, and career programs. Check eligibility and availability on the original listing.', action: 'Explore job listings' },
+    id: { title: 'Lowongan dan magang IT', text: 'Cari peluang yang dikurasi Wasla dan cek syaratnya di sumber asli.', action: 'Lihat lowongan' },
+    en: { title: 'IT jobs and internships', text: 'Browse opportunities curated by Wasla and check requirements in the original listing.', action: 'Explore job listings' },
     href: '/karier',
   },
   offer: {
-    id: { title: 'Promo website akhir tahun', text: 'Sampaikan kebutuhan website dan kisaran anggaran yang Anda siapkan. Wasla menyusun penawaran sesuai fitur, prioritas, dan anggaran Anda.', action: 'Konsultasi website' },
-    en: { title: 'Year-end website offer', text: 'Tell us what you need and the budget you have in mind. We’ll put together a proposal shaped around your priorities and budget.', action: 'Discuss your website' },
+    id: { title: 'Promo website akhir tahun', text: 'Ceritakan kebutuhan dan anggaran Anda. Kami bantu tentukan cakupan websitenya.', action: 'Konsultasi website' },
+    en: { title: 'Year-end website offer', text: 'Share your needs and budget so we can scope the website with you.', action: 'Discuss your website' },
     href: yearEndPromo.href,
   },
 } satisfies Record<HighlightSubject, unknown>
@@ -39,9 +38,6 @@ export function HighlightsHero({ locale }: { locale: Locale }) {
     return { id: subject, content: <div className={`wrap ${styles.chapter}`}>
       <div className={styles.chapterCopy}>
         <h2>{subject === 'welcome' ? <>{locale === 'en' ? 'Welcome to ' : 'Selamat datang di '}<span>Wasla Informatika</span></> : copy.title}</h2><p>{copy.text}</p>
-        {subject === 'career' && <ul className={styles.opportunities} aria-label={locale === 'en' ? 'Shared opportunities' : 'Info yang dibagikan'}>
-          {careerReposts.slice(0, 2).map(item => <li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer"><span>{item.title} · {item.company}</span></a></li>)}
-        </ul>}
         <div className={styles.actions}>
           <Link className="feature-action" href={localizedPath(chapter.href, locale)}>{copy.action}</Link>
           {subject === 'offer' && <Link className="feature-action feature-action-quiet" href={localizedPath(yearEndPromo.termsHref, locale)}>{locale === 'en' ? 'Terms & conditions' : 'Syarat promo'}</Link>}

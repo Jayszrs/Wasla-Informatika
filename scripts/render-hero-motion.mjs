@@ -65,10 +65,11 @@ const films = {
 }
 
 const args = process.argv.slice(2)
+const heroBackground = args.includes('--hero-background')
 const keepAudio = args.includes('--keep-audio')
 const names = args.filter(value => value in films)
 const formats = args.includes('--mobile-only') ? [true] : args.includes('--desktop-only') ? [false] : [false, true]
-const selected = names.length ? names : Object.keys(films)
+const selected = names.length ? names : Object.keys(films).filter(name => !heroBackground || name !== 'welcome')
 const portraitPath = name => '/images/hero-motion/' + name + '.webp'
 const assets = [...new Set([mark, ...selected.map(portraitPath), ...selected.flatMap(name => films[name].scenes.flatMap(scene => [scene.photo, scene.screen, scene.phone].filter(Boolean)))])]
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -91,10 +92,12 @@ await page.evaluate(async paths => {
   })))
 }, assets)
 
-function framesFor({ film, mobile, start, count, fps, mark, talent }) {
+function framesFor({ film, mobile, start, count, fps, mark, talent, heroBackground }) {
   const canvas = document.querySelector('canvas')
-  const [width, height] = mobile ? [432, 768] : [1152, 648]
-  const [pixelWidth, pixelHeight] = mobile ? [1080, 1920] : [2560, 1440]
+  const [width, height] = mobile ? [432, heroBackground ? 480 : 768] : [1152, 648]
+  const [pixelWidth, pixelHeight] = heroBackground
+    ? (mobile ? [540, 600] : [1280, 720])
+    : (mobile ? [1080, 1920] : [2560, 1440])
   if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
     canvas.width = pixelWidth
     canvas.height = pixelHeight
@@ -162,6 +165,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   }
 
   function typeIn(value, x, y, size, color, progress, maxWidth = 505) {
+    if (heroBackground) return
     const a = land(progress)
     if (a <= 0) return
     ctx.save()
@@ -197,6 +201,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
   }
 
   function labelRow(values, y, t, delay, color = film.ink, background = film.paper) {
+    if (heroBackground) return
     const size = 21
     const height = 38
     const gap = 10
@@ -425,7 +430,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     ctx.fillRect(0,0,width,height)
     ctx.save()
     const scale = mobile ? .68 : 1.02
-    ctx.translate((mobile?24:580)+(1-a)*17-exit*73,mobile?84:111)
+    ctx.translate((mobile?24:580)+(1-a)*17-exit*73,mobile?(heroBackground?99:84):111)
     ctx.scale(scale,scale)
     ctx.globalAlpha=(.35+.65*a)*(1-.93*exit)
     if(scene.photo)subject(t,length,scene,index===0)
@@ -435,7 +440,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
     else if(scene.flow)flow(scene,t)
     else end(scene,t)
     ctx.restore()
-    if (mobile) {
+    if (mobile && !heroBackground) {
       ctx.save()
       ctx.globalAlpha = 1 - exit
       portraitHeadline(scene.headline, (t-.22)/.78)
@@ -448,7 +453,7 @@ function framesFor({ film, mobile, start, count, fps, mark, talent }) {
 
   return Array.from({length:count},(_,i)=>{
     render((start+i)/fps)
-    return canvas.toDataURL('image/jpeg',.93).split(',')[1]
+    return canvas.toDataURL('image/jpeg',heroBackground ? .86 : .93).split(',')[1]
   })
 }
 
@@ -457,30 +462,32 @@ try {
     for (const mobile of formats) {
       const variant = name + (mobile ? '-mobile' : '')
       const stem = 'public/videos/hero-motion-icons-' + variant
-      const output = stem + '.mp4'
-      const posterPath = stem + '.webp'
-      const encoded = keepAudio ? stem + '.revised.mp4' : output
-      const audio = keepAudio
-        ? ['-i',output,'-map','0:v:0','-map','1:a:0','-c:a','copy']
+      const destination = stem + (heroBackground ? '-backdrop' : '')
+      const output = destination + '.mp4'
+      const posterPath = destination + '.webp'
+      const encoded = destination + '.revised.mp4'
+      const audio = keepAudio || heroBackground
+        ? ['-i',stem + '.mp4','-map','0:v:0','-map','1:a:0','-c:a','copy']
         : ['-i',openingFilm,'-filter_complex',soundtrack,'-map','0:v:0','-map','[audio]','-c:a','aac','-ar','48000','-b:a','144k']
-      const render = { film: films[name], mobile, fps, mark, talent: portraitPath(name) }
+      const frameRate = heroBackground ? 20 : fps
+      const render = { film: films[name], mobile, fps: frameRate, mark, talent: portraitPath(name), heroBackground }
       const encode = spawn(ffmpeg, [
-        '-y','-v','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','pipe:0',...audio,
+        '-y','-v','error','-f','image2pipe','-framerate',String(frameRate),'-c:v','mjpeg','-i','pipe:0',...audio,
         '-c:v','libx264','-preset','veryfast','-threads','2','-crf',mobile?'23':'22','-g','48','-pix_fmt','yuv420p','-movflags','+faststart',
         '-t',String(seconds),encoded,
       ], {stdio:['pipe','inherit','inherit']})
       const done = once(encode,'exit')
-      for(let i=0;i<seconds*fps;i+=12) {
-        const batch=await page.evaluate(framesFor,{...render,start:i,count:Math.min(12,seconds*fps-i)})
+      for(let i=0;i<seconds*frameRate;i+=12) {
+        const batch=await page.evaluate(framesFor,{...render,start:i,count:Math.min(12,seconds*frameRate-i)})
         for(const frame of batch) {
           if(!encode.stdin.write(Buffer.from(frame,'base64'))) await once(encode.stdin,'drain')
         }
       }
       encode.stdin.end()
       if ((await done)[0]!==0) throw Error('Encoding failed: '+output)
-      if (keepAudio) await fs.rename(encoded, output)
+      await fs.rename(encoded, output)
       const [poster]=await page.evaluate(framesFor,{...render,start:62,count:1})
-      const posterBytes = await sharp(Buffer.from(poster, 'base64')).resize({ width: mobile ? 720 : 1440 }).webp({ quality: 82 }).toBuffer()
+      const posterBytes = await sharp(Buffer.from(poster, 'base64')).resize({ width: mobile ? 720 : 1440, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
       const stagedPoster = posterPath + '.tmp'
       await fs.writeFile(stagedPoster, posterBytes)
       await fs.rename(stagedPoster, posterPath)

@@ -51,3 +51,9 @@ export type HeroFilmName = keyof typeof heroFilms
 export const heroFilmPath = (film: Film) => '/film/' + film.slug
 
 export const heroPlaybackAsset = (path: string) => path.startsWith('/videos/hero-motion-icons-') ? path + '?v=20261224-type' : path
+
+export function heroBackdropAsset(name: HeroFilmName, path: string) {
+  return name === 'film' || name === 'welcome'
+    ? heroPlaybackAsset(path)
+    : path.replace(/\.(mp4|webp)$/, '-backdrop.$1')
+}

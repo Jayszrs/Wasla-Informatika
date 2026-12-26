@@ -7,11 +7,13 @@ import { Icon } from './icons'
 import styles from './team-hero-motion.module.css'
 
 const reduceMotion = '(prefers-reduced-motion: reduce)'
+const revision = '?v=20261226-paper'
 
 export function TeamHeroMotion({ slug, en }: { slug: string; en: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   const [enabled, setEnabled] = useState<boolean | null>(null)
   const [playing, setPlaying] = useState(false)
+  const [frameReady, setFrameReady] = useState(false)
   const base = '/videos/team/' + slug
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function TeamHeroMotion({ slug, en }: { slug: string; en: boolean }) {
         player.pause()
         return
       }
-      const source = base + (portrait.matches ? '-mobile' : '') + '.mp4'
+      const source = base + (portrait.matches ? '-mobile' : '') + '.mp4' + revision
       if (player.getAttribute('src') !== source) {
         player.pause()
         player.src = source
@@ -66,7 +68,8 @@ export function TeamHeroMotion({ slug, en }: { slug: string; en: boolean }) {
       return
     }
     setEnabled(true)
-    player.src = base + (matchMedia(heroPortraitMedia).matches ? '-mobile' : '') + '.mp4'
+    const source = base + (matchMedia(heroPortraitMedia).matches ? '-mobile' : '') + '.mp4' + revision
+    if (player.getAttribute('src') !== source) player.src = source
     player.muted = true
     void player.play().catch(() => {})
   }
@@ -78,11 +81,13 @@ export function TeamHeroMotion({ slug, en }: { slug: string; en: boolean }) {
   return <>
     <div className={styles.media} aria-hidden="true">
       <picture>
-        <source media={heroPortraitMedia} srcSet={base + '-mobile.webp'}/>
-        <Image fill unoptimized src={base + '.webp'} alt="" loading="eager" fetchPriority="high"/>
+        <source media={heroPortraitMedia} srcSet={base + '-mobile.webp' + revision}/>
+        <Image fill unoptimized src={base + '.webp' + revision} alt="" loading="eager" fetchPriority="high"/>
       </picture>
       <video ref={video} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true"
-        data-playing={playing} onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setPlaying(false)}/>
+        data-ready={frameReady} onLoadedData={() => setFrameReady(true)} onEmptied={() => setFrameReady(false)}
+        onPlaying={() => { setFrameReady(true); setPlaying(true) }} onPause={() => setPlaying(false)}
+        onError={() => { setFrameReady(false); setPlaying(false) }}/>
     </div>
     <button type="button" className={styles.control} aria-label={label} title={label} onClick={toggle}>
       <Icon name={playing ? 'pause' : 'play'} size={17}/>
