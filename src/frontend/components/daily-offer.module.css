@@ -1,60 +1,46 @@
 .dialog {
-  --poster-ink: #102947;
-  --poster-paper: #fcf4e8;
-  --poster-field: #26384a;
-  position: fixed; inset: 0; margin: auto; padding: 0; border: 0;
-  width: min(930px, calc(100vw - 44px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
-  border-radius: 23px; overflow: auto; color: var(--poster-ink); background: var(--poster-paper);
-  overscroll-behavior: contain; box-shadow: 0 26px 80px #09192c80;
+  --poster-ratio: calc(16 / 9);
+  --poster-width: 1120px;
+  --gutter: 16px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: min(var(--poster-width), calc(100% - 2 * var(--gutter)), calc((100vh - 2 * var(--gutter)) * var(--poster-ratio)));
+  width: min(var(--poster-width), calc(100% - 2 * var(--gutter)), calc((100dvh - 2 * var(--gutter)) * var(--poster-ratio)));
+  max-width: none;
+  max-height: none;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #102947;
+  box-shadow: 0 26px 80px #09192c80;
 }
-.dialog[data-offer=website] { --poster-paper: #f1f5f8; }
-.dialog[data-offer=software] { --poster-paper: #ecf2ed; }
 .dialog::backdrop { background: #0b1a2cc4; }
-.poster { position: relative; display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1fr); }
-.visual {
-  display: grid; align-items: center; grid-column: 2; grid-row: 1; min-width: 0;
-  background: var(--poster-field);
-}
-.artwork { display: block; width: 100%; height: auto; }
-.content { grid-column: 1; grid-row: 1; align-self: center; padding: clamp(26px, 4vw, 48px); }
-.brand { width: 65px; height: auto; margin: 0 0 19px; }
-.content h2 { max-width: 14ch; font-family: var(--font-poppins), sans-serif; font-size: clamp(33px, 3.75vw, 49px); font-weight: 700; line-height: 1.1; letter-spacing: -.038em; text-wrap: balance; }
-.description { margin: 13px 0; max-width: 40ch; font-size: .9375rem; line-height: 1.55; text-wrap: pretty; }
-.scope { display: grid; gap: 5px; padding: 13px 0 0; margin: 15px 0 20px; border-top: 1px solid #15345224; list-style: none; }
-.scope li { display: flex; gap: 7px; align-items: center; font-size: .8125rem; font-weight: 550; }
-.scope svg { color: #1b5f60; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 13px; }
-.primary, .details { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 44px; font-size: .8125rem; font-weight: 670; }
-.primary { border-radius: 8px; background: #153452; color: #fff; padding: 8px 12px; }
-.primary:hover { background: #245480; }
-.number { width: 100%; margin: 4px 0 0; font-size: .75rem; font-weight: 570; }
-.details { text-underline-offset: .2em; text-decoration: underline; }
-.details svg { width: 14px; }
+.poster, .poster picture, .artwork { display: block; }
+.artwork { width: 100%; height: auto; aspect-ratio: var(--poster-ratio); object-fit: contain; }
+.poster:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 .close {
-  position: absolute; z-index: 2; top: 12px; right: 12px;
-  display: grid; width: 44px; height: 44px; place-items: center;
-  color: var(--poster-ink); background: #ffffffed; border: 1px solid #23405b60; border-radius: 50%;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #102947;
+  background: #ffffffed;
+  border: 1px solid #23405b60;
+  border-radius: 50%;
 }
 .close:hover { background: #fff; }
 .close:focus-visible { outline-offset: 2px; }
 @media (max-width: 650px) {
   .dialog {
-    width: min(440px, calc(100% - 24px));
-    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    border-radius: 17px;
+    --poster-ratio: calc(4 / 5);
+    --poster-width: 440px;
+    --gutter: 12px;
+    border-radius: 16px;
   }
-  .poster { display: block; }
-  .content { position: relative; padding: 12px 15px; }
-  .brand { display: none; }
-  .content h2 { max-width: 19ch; font-size: clamp(27px, 7.4vw, 35px); }
-  .description { margin-top: 8px; font-size: .875rem; }
-  .scope { padding-top: 9px; margin: 11px 0 12px; gap: 2px; }
-  .poster[data-locale=id] :is(.content h2, .description, .scope) {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .actions { row-gap: 2px; }
-  .primary { flex-basis: 100%; }
-  .number { width: auto; margin: 0 auto 0 0; }
-  .close { top: 8px; right: 8px; }
+  .close { top: 7px; right: 7px; }
 }

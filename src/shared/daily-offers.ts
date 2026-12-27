@@ -5,7 +5,8 @@ const campaign = '/images/campaign/'
 export const dailyOffers = [
   {
     id: 'accounting',
-    artwork: campaign + 'daily-offer-accounting.webp',
+    portrait: campaign + 'daily-offer-accounting.webp',
+    landscape: campaign + 'daily-offer-accounting-landscape.webp',
     path: accountingConsulting.path,
     copy: {
       id: { title: 'Akuntansi lebih tertata.', description: 'Konsultasi pencatatan dan implementasi aplikasi akuntansi untuk tim Anda.', scope: ['Alur pembukuan', 'Migrasi data', 'Pelaporan dan serah terima'] },
@@ -14,7 +15,8 @@ export const dailyOffers = [
   },
   {
     id: 'website',
-    artwork: campaign + 'daily-offer-website.webp',
+    portrait: campaign + 'daily-offer-website.webp',
+    landscape: campaign + 'daily-offer-website-landscape.webp',
     path: '/layanan/website-development',
     copy: {
       id: { title: 'Tampilkan usaha Anda lewat website.', description: 'Buat profil usaha atau halaman promosi yang mudah dibuka dan mudah dihubungi.', scope: ['Company profile', 'Landing page', 'CMS untuk tim Anda'] },
@@ -23,7 +25,8 @@ export const dailyOffers = [
   },
   {
     id: 'software',
-    artwork: campaign + 'daily-offer-software.webp',
+    portrait: campaign + 'daily-offer-software.webp',
+    landscape: campaign + 'daily-offer-software-landscape.webp',
     path: '/layanan/custom-software',
     copy: {
       id: { title: 'Satukan alur kerja tim.', description: 'Rancang aplikasi web dan software sesuai cara tim Anda menangani data dan pekerjaan.', scope: ['Dasbor operasional', 'Persetujuan dan akses pengguna', 'Integrasi data'] },

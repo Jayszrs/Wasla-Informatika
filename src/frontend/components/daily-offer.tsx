@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react'
 import type { ContactPerson } from '@/shared/contacts'
 import type { dailyOffer } from '@/shared/daily-offers'
 import { localizedPath, type Locale } from '@/shared/i18n'
-import { Arrow, Icon } from './icons'
+import { Icon } from './icons'
 import styles from './daily-offer.module.css'
 
 const seenKey = 'wasla:daily-offer:seen'
@@ -14,7 +14,7 @@ const seenKey = 'wasla:daily-offer:seen'
 export function DailyOffer({ selection, locale, contact }: {
   selection: ReturnType<typeof dailyOffer>
   locale: Locale
-  contact?: Pick<ContactPerson, 'href' | 'phone'>
+  contact?: Pick<ContactPerson, 'href'>
 }) {
   const { date, offer } = selection
   const copy = offer.copy[locale]
@@ -64,28 +64,19 @@ export function DailyOffer({ selection, locale, contact }: {
     ? `Hello Pak Amat, I’d like to discuss today’s Wasla offer. ${copy.title}`
     : `Halo Pak Amat, saya mau konsultasi penawaran Wasla. ${copy.title}`
   const direct = contact ? `${contact.href}?text=${encodeURIComponent(message)}` : undefined
+  const linkLabel = direct ? (en ? 'Talk to Pak Amat' : 'Konsultasi dengan Pak Amat') : (en ? 'See the service' : 'Lihat layanan')
 
-  return <dialog ref={dialog} className={styles.dialog} data-offer={offer.id} aria-labelledby="wasla-daily-offer-title" onClick={event => {
+  return <dialog ref={dialog} className={styles.dialog} data-offer={offer.id} aria-label={copy.title} aria-describedby="wasla-daily-offer-description" onClick={event => {
     if (event.target === event.currentTarget) close()
   }}>
-    <div className={styles.poster} data-locale={locale}>
-      <div className={styles.visual} aria-hidden="true">
-        <Image className={styles.artwork} src={offer.artwork} alt="" width={960} height={1200} sizes="(max-width: 464px) calc(100vw - 24px), (max-width: 650px) 440px, 475px"/>
-      </div>
-      <div className={styles.content}>
-        <Image className={styles.brand} src="/images/brand/wasla-orbit.webp" width={92} height={58} alt="Wasla Informatika"/>
-        <h2 id="wasla-daily-offer-title">{copy.title}</h2>
-        <p className={styles.description}>{copy.description}</p>
-        <ul className={styles.scope}>{copy.scope.map(item => <li key={item}><Icon name="check" size={16}/>{item}</li>)}</ul>
-        <div className={styles.actions}>
-          {direct ? <a className={styles.primary} href={direct} target="_blank" rel="noopener noreferrer" onClick={close}>
-            <Icon name="chat" size={18}/>{en ? 'Talk to Pak Amat' : 'Konsultasi dengan Pak Amat'}
-          </a> : <Link className={styles.primary} href={localizedPath('/kontak', locale)} onClick={close}>{en ? 'Contact Wasla' : 'Hubungi Wasla'}</Link>}
-          {contact && <p className={styles.number}>{contact.phone}</p>}
-          <Link className={styles.details} href={localizedPath(offer.path, locale)} onClick={close}>{en ? 'See the service' : 'Lihat layanan'}<Arrow diagonal/></Link>
-        </div>
-      </div>
-      <button ref={closeButton} className={styles.close} type="button" onClick={close} aria-label={en ? 'Close offer' : 'Tutup penawaran'}><Icon name="x"/></button>
-    </div>
+    <p id="wasla-daily-offer-description" hidden>{copy.description} {copy.scope.join(', ')}.</p>
+    <Link className={styles.poster} href={direct ?? localizedPath(offer.path, locale)} aria-label={linkLabel} prefetch={false}
+      target={direct ? '_blank' : undefined} rel={direct ? 'noopener noreferrer' : undefined} onClick={close}>
+      <picture>
+        <source media="(max-width: 650px)" srcSet={offer.portrait} width={960} height={1200}/>
+        <Image className={styles.artwork} src={offer.landscape} alt="" width={1440} height={810} unoptimized/>
+      </picture>
+    </Link>
+    <button ref={closeButton} className={styles.close} type="button" onClick={close} aria-label={en ? 'Close offer' : 'Tutup penawaran'}><Icon name="x"/></button>
   </dialog>
 }
