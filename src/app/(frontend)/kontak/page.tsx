@@ -20,7 +20,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   const contacts = teamContacts(team.docs)
   const campaign = params.promo === yearEndPromo.slug && isYearEndPromoActive()
   const plan = (settings.websitePackages ?? websitePackages).find(item => item.slug === params.paket)
-  const planMessage = !plan ? '' : locale === 'en'
+  const planMessage = plan?.slug === 'undangan-digital'
+    ? locale === 'en'
+      ? 'I would like to order a Digital Invitation. Here are the event date and the theme I have in mind:'
+      : 'Saya ingin memesan Undangan Digital. Berikut tanggal acara dan tema yang saya inginkan:'
+    : !plan ? '' : locale === 'en'
     ? `I am interested in the ${translate(plan.name, locale)} package. My project requirements and estimated budget are:`
     : `Saya tertarik dengan paket ${plan.name}. Berikut kebutuhan project dan kisaran anggaran saya:`
   const packageMessage = campaign

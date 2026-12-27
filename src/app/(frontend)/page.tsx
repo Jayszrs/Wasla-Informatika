@@ -48,7 +48,7 @@ export default async function Home() {
       { '@type': 'Service', '@id': `${siteURL()}${localizedPath('/layanan/custom-software', locale)}#service`, name: translate('Jasa Pembuatan Software', locale), description: translate('Software custom untuk alur kerja, dashboard, dan integrasi bisnis.', locale), serviceType: translate('Jasa Pembuatan Software', locale), url: `${siteURL()}${localizedPath('/layanan/custom-software', locale)}`, provider: { '@id': `${siteURL()}/#organization` }, areaServed: remoteServiceAreas },
     ] }}/>
     <DailyOffer selection={dailyOffer()} locale={locale} contact={contacts.find(person => /suroso/i.test(person.name))}/>
-    <HighlightsHero locale={locale}/>
+    <HighlightsHero locale={locale} videos={videos}/>
     <section className="wrap home-service-intro" aria-labelledby="home-service-title">
       <div>
         <h1 id="home-service-title">{title}</h1>

@@ -35,7 +35,7 @@ npm run build
 npm start
 ```
 
-`db:migrate` membuat tabel dan menginisialisasi konten hanya jika website belum diinisialisasi. Konten, pengguna, dan pesan yang sudah ada tidak ditimpa. Tidak ada pendaftaran admin publik.
+`db:migrate` membuat tabel, mengisi konten awal, dan menerapkan pembaruan konten bawaan seperti portofolio Kiyometa, video promosi, serta paket harga terbaru. Jalankan migrasi terhadap database yang digunakan oleh rilis website.
 
 ## Wasla Studio
 

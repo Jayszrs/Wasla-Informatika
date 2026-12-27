@@ -58,11 +58,11 @@ const translations: Record<string, { excerpt: string; challenge: string; solutio
     captions: ['Daily transaction dashboard with revenue summaries by school unit.', 'Demo student directory with search and class filters.', 'Payment form and bill details for a demo student.', 'School revenue and transaction report with sample data.', 'School Tuition Payment System sign-in page.', 'School Tuition Payment System on a phone.'],
   },
   kiyometa: {
-    excerpt: 'An industrial company website for Yamato Welding Industries, with Japanese and English versions, a product catalogue, and case studies.',
-    challenge: 'Visitors need to understand the welding and metalworking services, find relevant products, and see examples of their use before contacting the company.',
-    solution: 'The navigation connects the company profile, technology and services, product and equipment catalogue, case studies, and contact page. A Japanese and English language switcher is available in the main menu.',
-    results: 'The gallery follows the website from the company introduction through the catalogue, case studies, and contact page. It shows the homepage in Japanese and English, including the mobile layout.',
-    captions: ['Yamato Welding Industries desktop homepage in Japanese.', 'Yamato Welding Industries company profile.', 'Industrial technology and services page.', 'Industrial product and equipment catalogue.', 'Case study listing with examples of how the services are used.', 'Contact page and enquiry form.', 'Website homepage in English.', 'Yamato Welding Industries homepage on a phone.'],
+    excerpt: 'A manufacturing application for managing quotations, orders, production schedules, and inventory from one dashboard.',
+    challenge: 'Manufacturing teams need to enter orders from customer documents, schedule work, and track production and material availability.',
+    solution: 'Kiyometa connects quotations and order entry with the production calendar, product records, and inventory. Operators can scan order documents with OCR and review the results before saving them. The interface is available in Japanese and English.',
+    results: 'The gallery shows the dashboard, production stage tracking, and scheduling calendar. Order details have been redacted from the public screenshots.',
+    captions: ['Kiyometa dashboard with shortcuts for orders, document scanning, production, and inventory.', 'Order and production stage summary in the Kiyometa production dashboard.', 'Production calendar with status filters and adjustable schedule views.'],
   },
 }
 

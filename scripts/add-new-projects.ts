@@ -11,9 +11,9 @@ try {
     const before = await client.query("SELECT collection,id,data,published,revision FROM studio_documents WHERE collection IN ('projects','media') ORDER BY collection,id")
     await fs.mkdir('.local', { recursive: true })
     await fs.writeFile(`.local/new-projects-backup-${Date.now()}.json`, JSON.stringify(before.rows), { mode: 0o600 })
-    const inserted = await seedNewProjects(client)
+    const changed = await seedNewProjects(client)
     await client.query('COMMIT')
-    console.log(`Added ${inserted} new projects. Existing projects, media, and editorial changes preserved.`)
+    console.log(`Published ${changed} new or updated projects.`)
   } catch (error) { await client.query('ROLLBACK'); throw error }
   finally { client.release() }
 } finally { await pool.end() }

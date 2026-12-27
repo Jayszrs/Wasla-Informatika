@@ -130,23 +130,18 @@
     ]
   },
   {
-    "title": "Kiyometa — Yamato Welding Industries",
+    "title": "Kiyometa",
     "slug": "kiyometa",
-    "category": "Company Profile",
-    "excerpt": "Website profil industri untuk Yamato Welding Industries dengan pilihan bahasa Jepang dan Inggris, katalog produk, dan studi kasus.",
-    "challenge": "Pengunjung perlu memahami layanan pengelasan dan pengolahan logam, menemukan produk yang relevan, dan melihat contoh penerapannya sebelum menghubungi perusahaan.",
-    "solution": "Navigasi menghubungkan profil perusahaan, teknologi dan layanan, katalog produk dan peralatan, studi kasus, serta halaman kontak. Pemilih bahasa Jepang dan Inggris tersedia di menu utama.",
-    "results": "Galeri memperlihatkan alur penelusuran website, dari pengenalan perusahaan hingga katalog, studi kasus, dan kontak. Beranda didokumentasikan dalam bahasa Jepang dan Inggris, termasuk tampilan pada ponsel.",
-    "externalLink": "https://kiyometa.rf.gd/index.php",
+    "category": "Aplikasi Web",
+    "excerpt": "Aplikasi manufaktur untuk mengelola penawaran, pesanan, jadwal produksi, dan persediaan dari satu dasbor.",
+    "challenge": "Tim manufaktur perlu mencatat pesanan dari dokumen pelanggan, membagi jadwal kerja, dan memantau pengerjaan serta ketersediaan material.",
+    "solution": "Kiyometa menghubungkan pencatatan penawaran dan pesanan dengan kalender produksi, data produk, dan persediaan. Operator dapat memindai dokumen pesanan dengan OCR dan memeriksa hasilnya sebelum menyimpan data. Antarmuka tersedia dalam bahasa Jepang dan Inggris.",
+    "results": "Galeri menampilkan dasbor, pemantauan tahapan produksi, dan kalender kapasitas kerja. Detail pesanan disamarkan pada tangkapan layar publik.",
+    "authenticatedCapture": true,
     "screens": [
-      { "name": "desktop", "caption": "Beranda Yamato Welding Industries dalam bahasa Jepang pada desktop." },
-      { "name": "profil", "path": "/about.php", "caption": "Halaman profil Yamato Welding Industries." },
-      { "name": "teknologi", "path": "/technology.php", "caption": "Halaman teknologi dan layanan industri." },
-      { "name": "produk", "path": "/products.php", "caption": "Katalog produk dan peralatan industri." },
-      { "name": "studi-kasus", "path": "/projects.php", "caption": "Daftar studi kasus dan contoh penerapan layanan." },
-      { "name": "kontak", "path": "/contact.php", "caption": "Halaman kontak dan formulir pertanyaan." },
-      { "name": "english", "path": "/index.php?lang=en", "caption": "Beranda website dalam bahasa Inggris." },
-      { "name": "mobile", "path": "/index.php?lang=ja", "mobile": true, "caption": "Beranda Yamato Welding Industries pada layar ponsel." }
+      { "name": "home", "caption": "Dasbor Kiyometa dengan pintasan ke pesanan, pemindaian dokumen, produksi, dan persediaan." },
+      { "name": "production-progress", "caption": "Ringkasan pesanan dan tahapan pengerjaan pada dasbor produksi Kiyometa." },
+      { "name": "calendar", "caption": "Kalender produksi dengan filter status dan pilihan rentang jadwal." }
     ]
   }
 ]

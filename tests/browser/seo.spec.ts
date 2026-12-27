@@ -131,7 +131,7 @@ test('Bekasi landing page exposes local examples and metadata in rendered HTML',
       const pricing = page.locator('main section').filter({
         has: page.getByRole('heading', { name: prefix ? 'Website development pricing' : 'Harga pembuatan website', exact: true }),
       })
-      await expect(pricing.locator('dd').first()).toHaveText(prefix ? 'Tailored to your budget' : 'Sesuai budget Anda')
+      await expect(pricing.locator('dd').first()).toHaveText(prefix ? 'From Rp50.000' : 'Mulai dari Rp50.000')
       await expect(pricing.locator(`a[href="${prefix}/paket-website"]`)).toBeVisible()
       const graphs = await page.locator('script[type="application/ld+json"]').allTextContents()
       const service = graphs.flatMap(text => JSON.parse(text)['@graph'] || []).find(node => node['@type'] === 'Service')

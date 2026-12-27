@@ -7,7 +7,7 @@ test('reference pricing has category tabs, aligned cards, and keyboard-operable 
   await page.setViewportSize({ width: 1440, height: 1080 })
   await page.goto('/paket-website#paket-layanan')
   const tabs = page.getByRole('tablist', { name: 'Kategori paket layanan' })
-  await expect(tabs.getByRole('tab')).toHaveCount(3)
+  await expect(tabs.getByRole('tab')).toHaveCount(4)
   await expect(tabs.getByRole('tab', { selected: true })).toHaveText('Website & aplikasi')
   const visibleCards = page.locator('.package-card:visible')
   await expect(visibleCards).toHaveCount(3)
@@ -27,6 +27,10 @@ test('reference pricing has category tabs, aligned cards, and keyboard-operable 
   await page.keyboard.press('Enter')
   await expect(visibleCards.first().locator('details')).not.toHaveAttribute('open')
   await tabs.getByRole('tab', { name: 'Website & aplikasi', exact: true }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tabs.getByRole('tab', { name: 'Undangan digital', exact: true })).toBeFocused()
+  await expect(visibleCards).toHaveCount(1)
+  await expect(visibleCards.first()).toContainText('Rp5.000')
   await page.keyboard.press('ArrowRight')
   await expect(tabs.getByRole('tab', { name: 'Fotografi', exact: true })).toBeFocused()
   await expect(visibleCards).toHaveCount(2)
@@ -51,7 +55,7 @@ test('all categories fit desktop, tablet, and mobile with useful touch controls'
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/paket-website#paket-layanan')
     await page.evaluate(() => document.fonts.ready)
-    for (const category of ['Website & aplikasi', 'Fotografi', 'Video editing']) {
+    for (const category of ['Website & aplikasi', 'Undangan digital', 'Fotografi', 'Video editing']) {
       const tab = page.getByRole('tab', { name: category, exact: true })
       await tab.click()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${category} at ${width}`).toBe(true)

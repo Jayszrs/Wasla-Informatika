@@ -2886,10 +2886,11 @@
         {
           "slug": "landing-page",
           "name": "Landing Page",
-          "price": 5000000,
+          "price": 50000,
           "description": "Halaman penawaran untuk memperkenalkan layanan, produk, atau kampanye Anda.",
           "cms": "Tanpa CMS",
-          "service": "Website Development"
+          "service": "Website Development",
+          "startingPrice": true
         },
         {
           "slug": "web-application",
@@ -2936,6 +2937,15 @@
           "service": "Video Editing",
           "startingPrice": true,
           "priceUnit": "per video"
+        },
+        {
+          "slug": "undangan-digital",
+          "name": "Undangan Digital",
+          "price": 5000,
+          "description": "Undangan pernikahan digital dengan pilihan tema, detail acara, dan tautan yang siap dibagikan.",
+          "cms": "Undangan berbasis template",
+          "service": "Website Development",
+          "priceUnit": "per undangan"
         }
       ]
     },

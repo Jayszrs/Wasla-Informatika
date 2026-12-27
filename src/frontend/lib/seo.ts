@@ -9,14 +9,14 @@ export const bekasiWebsiteSEO = {
   title: 'Jasa Pembuatan Website Bekasi',
   description: 'Jasa pembuatan website untuk Kota dan Kabupaten Bekasi. Pilih landing page atau website company profile dengan CMS sesuai anggaran dan lihat contoh proyek lokal.',
   path: '/jasa-pembuatan-website-bekasi',
-  updatedAt: localServiceContentUpdatedAt,
+  updatedAt: '2026-12-27',
 }
 export const bekasiWebsiteProjects = ['mahameru-baja-indonesia', 'sit-permata-hati-bekasi', 'cimuning-e-katalog', 'ipnu-kota-bekasi']
 export const homeSEO = {
   title: 'Jasa Pembuatan Website untuk Bisnis',
   titleEn: 'Website Development for Businesses',
-  description: 'Jasa pembuatan website bisnis dari Bekasi untuk seluruh Indonesia. Lihat paket dan contoh landing page, company profile, serta website dengan CMS dari Wasla Informatika.',
-  descriptionEn: 'Wasla Informatika builds business websites from Bekasi for organisations across Indonesia. Explore landing pages, company websites, CMS projects, and packages.',
+  description: 'Jasa pembuatan website bisnis dari Bekasi untuk seluruh Indonesia. Website mulai Rp50.000, undangan digital Rp5.000, dan contoh proyek Wasla Informatika.',
+  descriptionEn: 'Wasla Informatika builds websites for businesses across Indonesia. Websites start at Rp50,000 and digital invitations cost Rp5,000. Explore our work and packages.',
 }
 export const serviceSEO: Record<string, { title: string; description: string }> = {
   'website-development': {

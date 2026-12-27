@@ -17,8 +17,8 @@ function Artwork({ item, sizes }: { item: VideoLibraryItem; sizes: string }) {
 }
 function WorkCard({ item, open }: { item: VideoLibraryItem; open: (item: VideoLibraryItem) => void }) {
   const en = useLocale() === 'en'
-  return <article className={styles.work} data-video-key={item.key}>
-    <button className={styles.thumbnail} type="button" onClick={() => open(item)} aria-label={`${item.mediaType === 'image' ? (en ? 'View' : 'Lihat') : (en ? 'Play' : 'Putar')} ${item.title}`}>
+  return <article className={styles.work} id={`work-${item.key.toLowerCase()}`} data-video-key={item.key}>
+    <button className={styles.thumbnail} data-portrait={item.portrait || undefined} type="button" onClick={() => open(item)} aria-label={`${item.mediaType === 'image' ? (en ? 'View' : 'Lihat') : (en ? 'Play' : 'Putar')} ${item.title}`}>
       <Artwork item={item} sizes="(max-width: 767px) 92vw, 46vw"/>
       <span className={styles.play}>{item.mediaType === 'image' ? <Arrow diagonal/> : <PlayMark/>}</span>
       <span className={styles.watch}>{item.mediaType === 'image' ? (en ? 'View image' : 'Lihat gambar') : (en ? 'Watch film' : 'Tonton video')}</span>
@@ -66,7 +66,7 @@ export function VideoPortfolio({ showAll = false, items = initialVideoItems }: {
     }
   }, [playerOpen])
 
-  const portrait = selected ? selected.mediaType !== 'image' && parseVideoSource(selected.sourceURL)?.portrait : false
+  const portrait = selected?.mediaType !== 'image' && (selected?.portrait ?? parseVideoSource(selected?.sourceURL)?.portrait)
   return <section className={styles.section} id="video-portfolio" aria-labelledby={heading}>
     <svg className={styles.ornament} viewBox="0 0 1000 500" fill="none" aria-hidden="true"><path d="M1040 45C850-95 568 13 614 204c43 180 296 100 377 245M1110 30C875-155 470-10 526 236c50 223 343 127 438 309" stroke="currentColor" strokeWidth="1"/></svg>
     <div className={`${styles.content} wrap`}>

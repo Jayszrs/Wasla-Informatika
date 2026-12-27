@@ -6,7 +6,9 @@ import path from 'node:path'
 const projects = JSON.parse(await fs.readFile('src/shared/data/website-projects.json', 'utf8'))
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true })
 const only = process.argv.find(value => value.startsWith('--only='))?.slice(7)
-const captures = only ? JSON.parse(await fs.readFile('docs/evidence/new-project-captures.json', 'utf8')) : []
+const previousCaptures = JSON.parse(await fs.readFile('docs/evidence/new-project-captures.json', 'utf8'))
+const authenticatedProjects = new Set(projects.filter(project => project.authenticatedCapture).map(project => project.slug))
+const captures = only ? previousCaptures : previousCaptures.filter(capture => authenticatedProjects.has(capture.project))
 await fs.mkdir('public/images/projects/new', { recursive: true })
 await fs.mkdir('docs/evidence', { recursive: true })
 
@@ -31,10 +33,6 @@ async function capture(project) {
         if (!response?.ok()) throw new Error(`Could not load ${url}: ${response?.status()}`)
       }
       await page.locator('body').waitFor({ state: 'visible' })
-      if (project.slug === 'kiyometa') {
-        // Wait for the site after the hosting provider's browser redirect.
-        await page.locator('main h1').waitFor()
-      }
       if (project.slug === 'surat-pengantar-digital-cimuning') {
         // The hosting provider sets a browser cookie before redirecting to the app.
         await page.getByRole('link', { name: /Surat Pengantar Digital/ }).first().waitFor()

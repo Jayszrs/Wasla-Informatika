@@ -6,7 +6,7 @@ import { ButtonLink, PageIntro } from '@/frontend/components/ui'
 import { getLocale } from '@/frontend/lib/locale'
 import { bekasiWebsiteProjects, bekasiWebsiteSEO, localizedPageMeta, siteURL } from '@/frontend/lib/seo'
 import { localizedPath, translate } from '@/shared/i18n'
-import { websitePackages } from '@/shared/website-packages'
+import { formatRupiah, hasPublicPackagePrice, websitePackages } from '@/shared/website-packages'
 import { localServicePages } from '@/frontend/lib/local-service-pages'
 import styles from '@/frontend/components/service-landing.module.css'
 
@@ -20,7 +20,7 @@ export default async function Page() {
   const [locale, projects, service, settings] = await Promise.all([getLocale(), getProjects(), serviceBySlug('website-development'), getSettings()])
   const url = `${siteURL()}${localizedPath(path, locale)}`
   const examples = bekasiWebsiteProjects.flatMap(slug => projects.docs.find(project => project.slug === slug && !project.isConcept) ?? [])
-  const plans = (settings.websitePackages ?? websitePackages).filter(plan => ['Website Development', 'Web Application'].includes(plan.service))
+  const plans = (settings.websitePackages ?? websitePackages).filter(plan => plan.slug !== 'undangan-digital' && ['Website Development', 'Web Application'].includes(plan.service))
   const consultationHref = service ? `/kontak?layanan=${encodeURIComponent(service.title)}` : '/kontak'
 
   return <ServerTranslation><>
@@ -52,7 +52,7 @@ export default async function Page() {
         <div>
           <dl className={styles.prices}>{plans.map(plan => <div key={plan.slug}>
             <dt>{plan.name}<span>{plan.cms}</span></dt>
-            <dd><strong>Sesuai budget Anda</strong></dd>
+            <dd><strong>{hasPublicPackagePrice(plan) ? `${plan.startingPrice ? `${translate('Mulai dari', locale)} ` : ''}${formatRupiah(plan.price)}` : 'Sesuai budget Anda'}</strong></dd>
           </div>)}</dl>
           <Link className={styles.packagesLink} href="/paket-website">Lihat rincian paket website</Link>
         </div>

@@ -22,12 +22,19 @@ const marks: Record<string, BrandMark> = {
   'siak-mutiara-hikmah': { id: 'mutiara-hikmah', name: 'Yayasan Mutiara Hikmah', src: '/images/clients/mutiara-hikmah.webp', width: 264, height: 264 },
   'istiqlal-bilingual-school': { id: 'istiqlal-bilingual', name: 'Istiqlal Bilingual School', src: '/images/clients/istiqlal-bilingual.webp', width: 457, height: 274 },
   'surat-pengantar-digital-cimuning': { id: 'rw-019-cimuning', name: 'RW 019 Cimuning' },
+  'kiyometa': { id: 'kiyometa', name: 'Kiyometa', src: '/images/clients/kiyometa.webp', width: 820, height: 820 },
+  'dh-operation-command-center': { id: 'darma-henwa', name: 'Darma Henwa', src: '/images/clients/darma-henwa.webp', width: 492, height: 195 },
 }
 
-const institutionOrder = ['mahameru-baja', 'mutiara-hikmah', 'istiqlal-bilingual', 'sit-permata-hati', 'bani-saleh', 'ipnu-kota-bekasi', 'cimuning', 'rw-019-cimuning', 'fazma-stone']
+const creativePartners = [
+  { mark: { id: 'sman-71-jakarta', name: 'SMAN 71 Jakarta', src: '/images/clients/sman-71-jakarta.webp', width: 480, height: 462 }, href: '/portofolio#work-xv0e0pkjdpc' },
+  { mark: { id: 'fulday', name: 'Fulday', src: '/images/clients/fulday.webp', width: 189, height: 261 }, href: '/portofolio#work-channel-work-1' },
+]
+
+const institutionOrder = ['mahameru-baja', 'kiyometa', 'darma-henwa', 'sman-71-jakarta', 'fulday', 'mutiara-hikmah', 'istiqlal-bilingual', 'sit-permata-hati', 'bani-saleh', 'ipnu-kota-bekasi', 'cimuning', 'rw-019-cimuning', 'fazma-stone']
 
 function projectBrands(projects: Project[]) {
-  const brands = new Map<string, { mark?: BrandMark; name: string; projects: Project[] }>()
+  const brands = new Map<string, { mark?: BrandMark; name: string; title: string; href: string }>()
   for (const project of projects.filter(item => !item.isConcept && (marks[item.slug] || item.client?.trim()))) {
     const uploaded = typeof project.clientLogo === 'object' && project.clientLogo?.url ? project.clientLogo : null
     const preset = marks[project.slug]
@@ -36,9 +43,10 @@ function projectBrands(projects: Project[]) {
     const mark = uploaded?.url && (!preset?.src || (uploaded.width ?? 0) >= (preset.width ?? 0))
       ? { id: key, name, src: mediaSource(uploaded.url), width: uploaded.width || 256, height: uploaded.height || 160 }
       : preset
-    const group = brands.get(key)
-    if (group) group.projects.push(project)
-    else brands.set(key, { mark, name, projects: [project] })
+    if (!brands.has(key)) brands.set(key, { mark, name, title: project.title, href: `/portofolio/${project.slug}` })
+  }
+  for (const { mark, href } of creativePartners) {
+    if (!brands.has(mark.id)) brands.set(mark.id, { mark, name: mark.name, title: mark.name, href })
   }
   const order = (key: string) => {
     const index = institutionOrder.indexOf(key)
@@ -53,8 +61,8 @@ export function ProjectInstitutions({ projects, locale = 'id' }: { projects: Pro
   const list = (copy: boolean) => brands.map(brand => {
     const width = brand.mark?.width ?? 248
     const maximum = Math.min(238, Math.floor(width / 2))
-    return <li key={brand.mark?.id || brand.projects[0].id} className={styles.brand}>
-    <Link href={localizedPath(`/portofolio/${brand.projects[0].slug}`, locale)} tabIndex={copy ? -1 : undefined} aria-label={`${english ? 'View project' : 'Lihat project'} ${brand.projects[0].title}`}>
+    return <li key={brand.href} className={styles.brand}>
+    <Link href={localizedPath(brand.href, locale)} tabIndex={copy ? -1 : undefined} aria-label={`${english ? 'View work' : 'Lihat karya'} ${brand.title}`}>
       <span className={styles.mark}>{brand.mark?.src ? <Image src={brand.mark.src} alt="" width={width} height={brand.mark.height || 152} quality={90} style={{ '--logo-max-width': `${maximum}px` } as CSSProperties} sizes={`(max-width: 680px) ${Math.min(150, maximum)}px, ${maximum}px`}/> : <span className={styles.wordmark}>{brand.name}</span>}</span>
       <span className={styles.brandName}>{brand.name}</span>
     </Link>
@@ -64,7 +72,7 @@ export function ProjectInstitutions({ projects, locale = 'id' }: { projects: Pro
     {!!brands.length && <section className={styles.brands} aria-labelledby="project-brands-title"><div className="wrap">
       <div className={styles.heading}>
         <h2 id="project-brands-title">{english ? <>Organisations<br/> <span>we’ve worked with.</span></> : <>Instansi dan bisnis<br/> <span>rekan Wasla.</span></>}</h2>
-        <p>{english ? 'Explore our work with schools, public-service teams, and local businesses. Select an organisation to see its project.' : 'Dari sekolah dan layanan warga hingga bisnis lokal. Pilih instansi untuk melihat website atau aplikasi yang kami kerjakan.'}</p>
+        <p>{english ? 'Explore our work with schools, public-service teams, and businesses. Select a partner to see the website, application, or video.' : 'Dari sekolah dan layanan warga hingga bisnis lokal. Pilih rekan untuk melihat website, aplikasi, atau video yang kami kerjakan.'}</p>
       </div>
       <InstitutionRail duplicate={list(true)}>{list(false)}</InstitutionRail>
     </div></section>}

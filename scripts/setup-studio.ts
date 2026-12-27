@@ -7,6 +7,7 @@ import { seedNewProjects } from './lib/seed-new-projects'
 import { seedNetworkEngineers, seedNetworkSecurity } from './lib/seed-network-security'
 import { seedShowcase } from './lib/seed-showcase'
 import { seedAccountingConsulting } from './lib/seed-accounting-consulting'
+import { publishEntryPrices } from './lib/publish-entry-prices'
 await pool.query(schemaSQL)
 const client = await pool.connect()
 try {
@@ -27,7 +28,8 @@ try {
   }
   await client.query(`SELECT setval(pg_get_serial_sequence('studio_documents','id'),GREATEST((SELECT COALESCE(max(id),0) FROM studio_documents)+1,(SELECT last_value FROM studio_documents_id_seq)+1,1000),false)`)
   console.log(`Added ${await seedVideoLibrary(client)} missing video gallery items.`)
-  console.log(`Added ${await seedNewProjects(client)} missing website projects.`)
+  console.log(`Published ${await seedNewProjects(client)} new or updated website projects.`)
+  if (await publishEntryPrices(client)) console.log('Published entry prices for websites and digital invitations.')
   const networkSecurity = await seedNetworkSecurity(client)
   if (networkSecurity.length) console.log(`Published ${networkSecurity.join(' and ')}.`)
   const accounting = await seedAccountingConsulting(client)

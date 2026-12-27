@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { localizedPath, type Locale } from '@/shared/i18n'
 import { isYearEndPromoActive, yearEndPromo } from '@/shared/year-end-promo'
+import { waslaPromos, type VideoLibraryItem } from '@/shared/video-library'
 import { HeroCarousel } from './hero-carousel'
 import type { HighlightSubject } from './highlight-art'
 import styles from './highlights-hero.module.css'
@@ -28,10 +29,11 @@ const chapters = {
   },
 } satisfies Record<HighlightSubject, unknown>
 
-export function HighlightsHero({ locale }: { locale: Locale }) {
+export function HighlightsHero({ locale, videos }: { locale: Locale; videos: VideoLibraryItem[] }) {
   const subjects: HighlightSubject[] = ['welcome', 'learning', 'career']
   if (isYearEndPromoActive()) subjects.push('offer')
-  return <HeroCarousel chapters={subjects.map(subject => {
+  const promos = waslaPromos.flatMap(promo => videos.filter(item => item.key === promo.key && item.nativeURL))
+  return <HeroCarousel promos={promos} chapters={subjects.map(subject => {
     const chapter = chapters[subject]
     const copy = chapter[locale]
     return { id: subject, content: <div className={`wrap ${styles.chapter}`}>
