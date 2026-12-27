@@ -35,16 +35,68 @@ test('Nara answers during optional Chrome setup and keeps code intact through tr
   await dismissIntroduction(page)
   await page.getByRole('button', { name: 'Tanya Nara' }).click()
   const chat = page.getByRole('dialog', { name: 'Nara Wasla' })
+  expect(await page.evaluate(() => Reflect.has(window, '__finishNaraDownload'))).toBe(false)
   await chat.getByRole('button', { name: 'Aktifkan AI perangkat' }).click()
-  await expect(chat.getByRole('progressbar', { name: 'Menyiapkan AI perangkat' })).toHaveJSProperty('value', 83)
+  await expect(chat.getByRole('progressbar', { name: 'Mengunduh model AI' })).toHaveJSProperty('value', 50)
   await chat.getByRole('button', { name: 'Berapa harga website?' }).click()
   await expect(chat.getByRole('log').getByText(/Landing page mulai Rp50.000/)).toBeVisible()
+  await chat.getByRole('button', { name: 'Tutup bantuan' }).click()
   await page.evaluate(() => Reflect.get(window, '__finishNaraDownload')())
+  await page.getByRole('button', { name: 'Tanya Nara' }).click()
   await expect(chat.getByText('Gemini Nano · di perangkat')).toBeVisible()
   await chat.getByRole('textbox').fill('Gimana cara jumlahkan angka pakai reduce di JavaScript?')
   await chat.getByRole('button', { name: 'Kirim pertanyaan' }).click()
   await expect(chat.locator('pre code')).toHaveText('const total = [1, 2].reduce((sum, value) => sum + value, 0)')
   expect(await page.evaluate(() => Reflect.get(window, '__naraPrompt'))).toContain('reduce di JavaScript')
+})
+
+test('Nara starts the cached AI ahead of opening chat and skips a new download', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('wasla-nara-device-ai', 'ready')
+    Object.defineProperty(window, 'LanguageModel', { configurable: true, value: {
+      availability: async ({ expectedInputs }: { expectedInputs: { languages: string[] }[] }) =>
+        expectedInputs[0].languages.includes('id') ? 'downloadable' : 'available',
+      create: async ({ expectedInputs }: { expectedInputs: { languages: string[] }[] }) => {
+        Reflect.set(window, '__naraWarmLanguage', expectedInputs[0].languages[0])
+        return { prompt: async () => 'Example', destroy() {} }
+      },
+    } })
+    Object.defineProperty(window, 'Translator', { configurable: true, value: {
+      availability: async () => 'available',
+      create: async () => ({ translate: async (text: string) => text, destroy() {} }),
+    } })
+  })
+  await page.goto('/tentang-kami')
+  await dismissIntroduction(page)
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, '__naraWarmLanguage'))).toBe('en')
+  await page.getByRole('button', { name: 'Tanya Nara' }).click()
+  const chat = page.getByRole('dialog', { name: 'Nara Wasla' })
+  await expect(chat.getByText('Gemini Nano · di perangkat')).toBeVisible()
+  await expect(chat.getByRole('progressbar')).toHaveCount(0)
+})
+
+test('Nara offers an immediate retry when one setup component fails', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'LanguageModel', { configurable: true, value: {
+      availability: async ({ expectedInputs }: { expectedInputs: { languages: string[] }[] }) =>
+        expectedInputs[0].languages.includes('id') ? 'unavailable' : 'downloadable',
+      create: async ({ signal }: { signal: AbortSignal }) => new Promise((_, reject) => signal.addEventListener('abort', () => {
+        Reflect.set(window, '__naraModelCanceled', true)
+        reject(signal.reason)
+      }, { once: true })),
+    } })
+    Object.defineProperty(window, 'Translator', { configurable: true, value: {
+      availability: async () => 'available',
+      create: async () => { throw new Error('Language pack failed') },
+    } })
+  })
+  await page.goto('/tentang-kami')
+  await dismissIntroduction(page)
+  await page.getByRole('button', { name: 'Tanya Nara' }).click()
+  const chat = page.getByRole('dialog', { name: 'Nara Wasla' })
+  await chat.getByRole('button', { name: 'Aktifkan AI perangkat' }).click()
+  await expect(chat.getByRole('button', { name: 'Coba lagi AI perangkat' })).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, '__naraModelCanceled'))).toBe(true)
 })
 
 test('mobile support answers free-form questions, carries context, and hands off to a person', async ({ page }) => {

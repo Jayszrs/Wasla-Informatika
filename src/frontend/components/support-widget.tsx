@@ -2,13 +2,13 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { localizedPath } from '@/shared/i18n'
 import type { ContactPerson } from '@/shared/contacts'
 import { Arrow, Icon } from './icons'
 import { useLocale } from './locale-provider'
 import { naraReply, type NaraReply, type SupportPlan } from './nara-replies'
-import { findBrowserModel, openBrowserModel, type BrowserModelConfig, type BrowserModelSession } from '@/frontend/lib/browser-ai'
+import { findBrowserModel, openBrowserModel, type BrowserModelConfig, type BrowserModelProgress, type BrowserModelSession } from '@/frontend/lib/browser-ai'
 import styles from './support-widget.module.css'
 
 const suggestions = [
@@ -31,6 +31,7 @@ function AnswerText({ text }: { text: string }) {
 
 type Turn = { id: number; question: string; reply?: NaraReply }
 type ModelStatus = 'idle' | 'unavailable' | 'available' | 'initializing' | 'active' | 'error'
+const modelPreference = 'wasla-nara-device-ai'
 
 export function SupportWidget({ contacts, promoActive, plans }: {
   contacts: Pick<ContactPerson, 'id' | 'name' | 'href'>[]
@@ -44,21 +45,27 @@ export function SupportWidget({ contacts, promoActive, plans }: {
   const [busy, setBusy] = useState(false)
   const [modelStatus, setModelStatus] = useState<ModelStatus>('idle')
   const [modelConfig, setModelConfig] = useState<BrowserModelConfig | null>(null)
-  const [progress, setProgress] = useState<number | null>(null)
+  const [progress, setProgress] = useState<BrowserModelProgress | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const serial = useRef(0)
   const pending = useRef<AbortController | null>(null)
   const loadingModel = useRef<AbortController | null>(null)
   const model = useRef<BrowserModelSession | null>(null)
+  const modelDetection = useRef<ReturnType<typeof findBrowserModel> | null>(null)
+  const mounted = useRef(false)
   const trigger = useRef<HTMLElement | null>(null)
 
-  useEffect(() => () => {
-    pending.current?.abort()
-    loadingModel.current?.abort()
-    model.current?.destroy()
-    loadingModel.current = null
-    model.current = null
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      pending.current?.abort()
+      loadingModel.current?.abort()
+      model.current?.destroy()
+      loadingModel.current = null
+      model.current = null
+    }
   }, [])
 
   useEffect(() => {
@@ -106,14 +113,7 @@ export function SupportWidget({ contacts, promoActive, plans }: {
     }
   }
 
-  async function prepareModel() {
-    const config = await findBrowserModel(locale).catch(() => null)
-    setModelConfig(config)
-    setModelStatus(config ? 'available' : 'unavailable')
-    if (config?.ready) void enableModel(config)
-  }
-
-  async function enableModel(config: BrowserModelConfig) {
+  const enableModel = useCallback(async (config: BrowserModelConfig) => {
     if (loadingModel.current || model.current) return
     const request = new AbortController()
     loadingModel.current = request
@@ -124,21 +124,42 @@ export function SupportWidget({ contacts, promoActive, plans }: {
       request.abort()
       loadingModel.current = null
       setModelStatus('error')
-    }, 180_000)
+    }, config.ready ? 20_000 : 180_000)
     try {
       const connection = await openBrowserModel(config, request.signal, value => {
-        if (!request.signal.aborted) setProgress(value)
+        if (!request.signal.aborted) setProgress(current => current?.phase === value.phase && current.percent === value.percent ? current : value)
       })
       if (request.signal.aborted) { connection.destroy(); return }
       model.current = connection
+      setModelConfig({ ...config, ready: true, availability: 'available', translators: config.translators && ['available', 'available'] })
       setModelStatus('active')
+      try { localStorage.setItem(modelPreference, 'ready') } catch { /* Storage can be disabled. */ }
     } catch {
       if (!request.signal.aborted) setModelStatus('error')
     } finally {
       window.clearTimeout(timeout)
       if (loadingModel.current === request) loadingModel.current = null
     }
-  }
+  }, [])
+
+  const prepareModel = useCallback(async (readyOnly = false) => {
+    const detection = modelDetection.current ??= findBrowserModel(locale).catch(() => null)
+    const config = await detection
+    if (modelDetection.current === detection) modelDetection.current = null
+    if (!mounted.current || model.current || loadingModel.current || (readyOnly && !config?.ready)) return
+    setModelConfig(config)
+    setModelStatus(config ? 'available' : 'unavailable')
+    if (config?.ready) void enableModel(config)
+  }, [enableModel, locale])
+
+  useEffect(() => {
+    const warm = window.setTimeout(() => {
+      try {
+        if (document.visibilityState === 'visible' && localStorage.getItem(modelPreference) === 'ready') void prepareModel(true)
+      } catch { /* Storage can be disabled. */ }
+    }, 1200)
+    return () => window.clearTimeout(warm)
+  }, [prepareModel])
 
   function cancelModel() {
     loadingModel.current?.abort()
@@ -198,6 +219,10 @@ export function SupportWidget({ contacts, promoActive, plans }: {
     field.focus()
   }
 
+  const progressLabel = progress?.phase === 'model' ? (en ? 'Downloading AI model' : 'Mengunduh model AI')
+    : progress?.phase === 'language' ? (en ? 'Preparing translation' : 'Menyiapkan penerjemah')
+    : (en ? 'Starting on-device AI' : 'Membuka AI perangkat')
+
   return <aside className={styles.support} aria-label={en ? 'Wasla support' : 'Bantuan Wasla'}>
     <div className={styles.launchers}>
       <button type="button" className={styles.chatLauncher} aria-haspopup="dialog" aria-controls="wasla-support" onClick={() => open('chat')}>
@@ -255,12 +280,18 @@ export function SupportWidget({ contacts, promoActive, plans }: {
           </div>
           {modelConfig && (modelStatus === 'available' || modelStatus === 'error') && <div className={styles.modelSetup}>
             <button className={styles.model} type="button" onClick={() => void enableModel(modelConfig)}>{modelStatus === 'error' ? (en ? 'Retry device AI' : 'Coba lagi AI perangkat') : (en ? 'Enable on-device AI' : 'Aktifkan AI perangkat')}</button>
-            <span>{en ? 'For general questions. Browser download may be required.' : 'Untuk tanya hal umum. Browser mungkin perlu mengunduh model.'}</span>
+            <span>{modelStatus === 'error'
+              ? (en ? 'The browser couldn’t start the model. Nara can still answer Wasla questions.' : 'Browser belum bisa membuka model. Nara tetap bisa jawab soal Wasla.')
+              : (en ? 'The first setup may require a browser download.' : 'Browser mungkin perlu mengunduh model saat pertama kali dipakai.')}</span>
           </div>}
           {modelStatus === 'initializing' && <div className={styles.modelProgress}>
-            <span id="nara-model-progress" role="status">{en ? 'Preparing device AI' : 'Menyiapkan AI perangkat'}</span>
-            <progress aria-labelledby="nara-model-progress" max={100} value={progress !== null && progress < 100 ? progress : undefined}/>
-            {progress !== null && progress < 100 && <span aria-hidden="true">{progress}%</span>}
+            <div className={styles.modelProgressCopy}>
+              <span id="nara-model-progress" role="status">{progressLabel}</span>
+              {progress?.percent !== undefined && <div className={styles.progressValue}>
+                <progress aria-labelledby="nara-model-progress" max={100} value={progress.percent}/><span aria-hidden="true">{progress.percent}%</span>
+              </div>}
+              <small>{en ? 'You can keep asking about Wasla.' : 'Kamu tetap bisa tanya soal Wasla.'}</small>
+            </div>
             <button className={styles.model} type="button" onClick={cancelModel}>{en ? 'Cancel' : 'Batal'}</button>
           </div>}
         </div>

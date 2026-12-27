@@ -80,11 +80,13 @@
 .handoff:hover, .model:hover { text-decoration: underline; }
 .model:disabled { color: #547087; cursor: default; }
 .modelProgress {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin-bottom: 10px; color: #365875; font-size: 12px;
 }
-.modelProgress progress { flex: 1; min-width: 32px; height: 7px; accent-color: #1760a1; }
-.modelProgress .model { min-height: 32px; }
+.modelProgressCopy { display: grid; flex: 1; gap: 3px; }
+.modelProgressCopy small { font-size: 11px; }
+.progressValue { display: flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.progressValue progress { flex: 1; min-width: 32px; height: 7px; accent-color: #1760a1; }
 .modelSetup { display: flex; align-items: center; gap: 8px 12px; padding-bottom: 6px; color: #365875; font-size: 11px; }
 .modelSetup .model { flex: none; min-height: 44px; }
 .support :is(a, button, textarea, [tabindex]):focus-visible { outline: 2px solid #1760a1; outline-offset: 2px; }
