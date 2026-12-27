@@ -20,6 +20,7 @@ test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', asy
     await expect(members.locator('a strong')).toHaveText([
       'Jaelani Surya Saputra', 'Al Hafiz Taufikur Rohman', 'Muhammad Lakchamana', 'Adelya Amanda',
       'Sandi Sanjaya', 'Riski Al Hadian Wijaya',
+      'Muhammad Faiz Satrio Adhi',
     ])
     const cards = await chart.getByRole('link').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
     expect(cards[0].top).toBe(cards[1].top)
@@ -77,10 +78,10 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   const members = chart.locator(':scope > li > div > ul > li > div > ul > li')
   const adelya = members.getByRole('link', { name: /Adelya Amanda/ })
   await expect(adelya).toHaveAttribute('href', '/tentang-kami/adelya-amanda')
-  for (const [name, slug] of [['Sandi Sanjaya', 'sandi-sanjaya'], ['Riski Al Hadian Wijaya', 'riski-al-hadian-wijaya']]) {
+  for (const [name, slug, role] of [['Sandi Sanjaya', 'sandi-sanjaya', 'Network & Cybersecurity Engineer'], ['Riski Al Hadian Wijaya', 'riski-al-hadian-wijaya', 'Network & Cybersecurity Engineer'], ['Muhammad Faiz Satrio Adhi', 'muhammad-faiz-satrio-adhi', 'Anggota Tim']]) {
     const card = members.getByRole('link', { name: new RegExp(name) })
     await expect(card).toHaveAttribute('href', `/tentang-kami/${slug}`)
-    await expect(card).toContainText('Network & Cybersecurity Engineer')
+    await expect(card).toContainText(role)
     const portrait = card.locator('img')
     await portrait.scrollIntoViewIfNeeded()
     await expect(portrait).toHaveAttribute('src', new RegExp(`${slug}-cutout\\.webp`))

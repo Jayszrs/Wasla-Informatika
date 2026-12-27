@@ -25,6 +25,8 @@ const english: Record<string, string> = {
   'Lihat semua layanan': 'Explore our services',
   'Karier': 'Careers',
   'Lihat profil tim': 'Meet the team',
+  'Anggota Tim': 'Team Member',
+  'Anggota tim Wasla Informatika.': 'Member of the Wasla Informatika team.',
   'Pengembangan website bisnis': 'Business website development',
   'Pengembangan website sekolah': 'School website development',
   'Pengembangan software custom': 'Custom software development',
