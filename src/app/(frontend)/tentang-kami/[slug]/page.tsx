@@ -32,13 +32,17 @@ export async function generateMetadata(props: Props) {
   return member ? localizedPageMeta(member.name + ' | ' + translate(member.role, locale), member.biography, teamPath(member), teamPortrait(member)?.url || undefined) : {}
 }
 
+function TechnologyTags({ items, kind }: { items: NonNullable<Team['stack']>; kind: 'code' | 'tools' }) {
+  return <ul className={styles.tags}>{items.map(item => {
+    const brand = technologyBrand(item.name)
+    return <li key={item.id || item.name}>{brand ? <Image src={'/images/technology/' + brand[0] + '.svg'} width={18} height={18} alt="" unoptimized/> : <Icon name={kind} size={17}/>} {item.name}</li>
+  })}</ul>
+}
+
 function ProfileTools({ title, items, kind }: { title: string; items: NonNullable<Team['stack']>; kind: 'code' | 'tools' }) {
   return <section className={styles.section}>
     <h2><Icon name={kind}/>{title}</h2>
-    <ul className={styles.tags}>{items.map(item => {
-      const brand = technologyBrand(item.name)
-      return <li key={item.id || item.name}>{brand ? <Image src={'/images/technology/' + brand[0] + '.svg'} width={18} height={18} alt="" unoptimized/> : <Icon name={kind} size={17}/>} {item.name}</li>
-    })}</ul>
+    <TechnologyTags items={items} kind={kind}/>
   </section>
 }
 
@@ -46,7 +50,7 @@ export default async function Page(props: Props) {
   const [member, { docs: projects }, { docs: services }, locale] = await Promise.all([findMember(props), getProjects(), getServices(), getLocale()])
   if (!member) notFound()
   const [person] = teamProfiles([member])
-  const { experience, projects: assignments, stack, tools, focus, sources } = teamDetails(member)
+  const { experience, projects: assignments, stack, tools, focus, roleToolkit, sources } = teamDetails(member)
   const isSubandri = teamPath(member) === '/tentang-kami/subandri'
   const hasService = isSubandri && services.some(service => service.slug === networkSecuritySlug)
   const photo = teamPortrait(member)
@@ -105,6 +109,13 @@ export default async function Page(props: Props) {
           {!!stack?.length && <ProfileTools title="Tech stack" items={stack} kind="code"/>}
           {!!tools?.length && <ProfileTools title="Software & alat" items={tools} kind="tools"/>}
         </div>}
+        {!!roleToolkit?.length && <section className={`${styles.section} ${styles.roleToolkit}`} aria-labelledby="role-toolkit">
+          <h2 id="role-toolkit"><Icon name="tools"/>Teknologi dan tools untuk peran ini</h2>
+          <div className={styles.toolGrid}>{roleToolkit.map(group => <div className={styles.toolGroup} key={group.title}>
+            <h3>{group.title}</h3>
+            <TechnologyTags items={group.items} kind="tools"/>
+          </div>)}</div>
+        </section>}
         {!!sources?.length && <section className={styles.section}>
           <h2><Icon name="globe"/>Referensi profil</h2>
           <ul className={styles.entries}>{sources.map(source => <li key={source.href}><a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<Arrow diagonal/></a></li>)}</ul>

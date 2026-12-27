@@ -32,13 +32,27 @@ export function teamFilm(member: Team) {
 
 type ProfileDetails = Pick<Team, 'experience' | 'projects' | 'stack' | 'tools'> & {
   focus?: string[]
+  roleToolkit?: { title: string; items: NonNullable<Team['tools']> }[]
   sources?: { label: string; href: string }[]
 }
 const stack = (...names: string[]) => names.map(name => ({ name }))
+const networkEngineerProfile: ProfileDetails = {
+  focus: ['Server Linux', 'Infrastruktur jaringan', 'Firewall dan VPN', 'Keamanan defensif'],
+  roleToolkit: [
+    { title: 'Sistem operasi dan server', items: stack('Linux', 'Ubuntu Server', 'Kali Linux', 'Debian', 'OpenSSH', 'systemd', 'Bash', 'Ansible') },
+    { title: 'Routing dan simulasi jaringan', items: stack('MikroTik RouterOS', 'WinBox', 'Cisco IOS', 'Cisco Packet Tracer', 'GNS3', 'EVE-NG') },
+    { title: 'Diagnostik jaringan', items: stack('Wireshark', 'tcpdump', 'iperf3', 'mtr', 'dig', 'traceroute', 'ping') },
+    { title: 'Firewall, VPN, dan kontrol akses', items: stack('pfSense', 'OPNsense', 'FortiGate', 'nftables', 'WireGuard', 'OpenVPN', 'FreeRADIUS') },
+    { title: 'Monitoring dan log', items: stack('Zabbix', 'Prometheus', 'Grafana', 'LibreNMS', 'rsyslog') },
+    { title: 'Deteksi ancaman dan audit sistem', items: stack('Wazuh', 'Suricata', 'Zeek', 'OpenVAS', 'Lynis') },
+  ],
+}
 const project = (title: string, slug: string, detail?: string) => ({ title, href: `/portofolio/${slug}`, detail })
 const payroll = (detail: string) => project('Sistem Penggajian Wasla', 'penggajian-wasla', detail)
 const mahameru = () => project('Mahameru Baja Indonesia', 'mahameru-baja-indonesia', 'Kontributor repositori website.')
 const profiles: Record<string, ProfileDetails> = {
+  'sandi-sanjaya': networkEngineerProfile,
+  'riski-al-hadian-wijaya': networkEngineerProfile,
   subandri: {
     experience: subandriExperience.map(([title, detail]) => ({ title, detail })),
     projects: [
@@ -106,6 +120,7 @@ export function teamDetails(member: Team): ProfileDetails {
     stack: member.stack ?? defaults.stack,
     tools: member.tools ?? defaults.tools,
     focus: defaults.focus,
+    roleToolkit: defaults.roleToolkit,
     sources: defaults.sources,
   }
 }

@@ -92,6 +92,24 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   await expect(page.getByRole('heading', { name: 'Adelya Amanda' })).toBeVisible()
 })
 
+test('network engineer profiles show the role toolkit on mobile in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const slug of ['sandi-sanjaya', 'riski-al-hadian-wijaya']) {
+    await page.goto(`/tentang-kami/${slug}`)
+    const toolkit = page.getByRole('region', { name: 'Teknologi dan tools untuk peran ini' })
+    await expect(toolkit.getByRole('heading', { level: 3 })).toHaveCount(6)
+    for (const tool of ['Linux', 'Ubuntu Server', 'Kali Linux', 'MikroTik RouterOS', 'Wireshark', 'WireGuard', 'Zabbix', 'Suricata']) {
+      await expect(toolkit.getByText(tool, { exact: true })).toBeVisible()
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+  }
+
+  await page.goto('/en/tentang-kami/riski-al-hadian-wijaya')
+  const toolkit = page.getByRole('region', { name: 'Technologies and tools for this role' })
+  await expect(toolkit.getByRole('heading', { name: 'Network diagnostics' })).toBeVisible()
+  await expect(toolkit.getByText('Kali Linux', { exact: true })).toBeVisible()
+})
+
 test('hero plays the films with their original scene text and simplified controls', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
