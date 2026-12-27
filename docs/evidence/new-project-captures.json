@@ -271,31 +271,52 @@
   },
   {
     "project": "kiyometa",
-    "name": "home",
-    "sourceFile": "KIYOMETA/kiyometaapp/docs/screenshots/home.png",
-    "url": "/images/projects/new/kiyometa-home.webp",
-    "width": 1371,
-    "height": 705,
-    "caption": "Dasbor Kiyometa dengan pintasan ke pesanan, pemindaian dokumen, produksi, dan persediaan.",
-    "redaction": "Cropped out the order records below the overview."
+    "name": "company-desktop",
+    "sourceURL": "https://kiyometa.rf.gd/?i=1",
+    "url": "/images/projects/new/kiyometa-company-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda company profile Kiyometa dalam bahasa Jepang.",
+    "capturedAt": "2026-12-27T11:42:35.537Z"
   },
   {
     "project": "kiyometa",
-    "name": "production-progress",
-    "sourceFile": "KIYOMETA/kiyometaapp/docs/screenshots/production-progress.png",
-    "url": "/images/projects/new/kiyometa-production-progress.webp",
-    "width": 1371,
-    "height": 589,
-    "caption": "Ringkasan pesanan dan tahapan pengerjaan pada dasbor produksi Kiyometa.",
-    "redaction": "Cropped out the order records below the overview."
+    "name": "company-about",
+    "sourceURL": "https://kiyometa.rf.gd/about.php?lang=en",
+    "url": "/images/projects/new/kiyometa-company-about.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Profil perusahaan Kiyometa dalam bahasa Inggris.",
+    "capturedAt": "2026-12-27T11:42:36.719Z"
   },
   {
     "project": "kiyometa",
-    "name": "calendar",
-    "sourceFile": "KIYOMETA/kiyometaapp/docs/screenshots/calendar.png",
-    "url": "/images/projects/new/kiyometa-calendar.webp",
-    "width": 1371,
-    "height": 1002,
-    "caption": "Kalender produksi dengan filter status dan pilihan rentang jadwal."
+    "name": "company-technology",
+    "sourceURL": "https://kiyometa.rf.gd/technology.php?lang=en",
+    "url": "/images/projects/new/kiyometa-company-technology.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman teknologi dan layanan pengelasan Kiyometa.",
+    "capturedAt": "2026-12-27T11:42:41.303Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "company-english",
+    "sourceURL": "https://kiyometa.rf.gd/?lang=en",
+    "url": "/images/projects/new/kiyometa-company-english.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda Kiyometa dalam bahasa Inggris.",
+    "capturedAt": "2026-12-27T11:42:42.976Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "company-mobile",
+    "sourceURL": "https://kiyometa.rf.gd/?lang=en",
+    "url": "/images/projects/new/kiyometa-company-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Tampilan company profile Kiyometa pada layar ponsel.",
+    "capturedAt": "2026-12-27T11:42:44.180Z"
   }
 ]

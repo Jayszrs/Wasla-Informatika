@@ -132,16 +132,18 @@
   {
     "title": "Kiyometa",
     "slug": "kiyometa",
-    "category": "Aplikasi Web",
-    "excerpt": "Aplikasi manufaktur untuk mengelola penawaran, pesanan, jadwal produksi, dan persediaan dari satu dasbor.",
-    "challenge": "Tim manufaktur perlu mencatat pesanan dari dokumen pelanggan, membagi jadwal kerja, dan memantau pengerjaan serta ketersediaan material.",
-    "solution": "Kiyometa menghubungkan pencatatan penawaran dan pesanan dengan kalender produksi, data produk, dan persediaan. Operator dapat memindai dokumen pesanan dengan OCR dan memeriksa hasilnya sebelum menyimpan data. Antarmuka tersedia dalam bahasa Jepang dan Inggris.",
-    "results": "Galeri menampilkan dasbor, pemantauan tahapan produksi, dan kalender kapasitas kerja. Detail pesanan disamarkan pada tangkapan layar publik.",
-    "authenticatedCapture": true,
+    "category": "Company Profile",
+    "excerpt": "Company profile Kiyometa untuk memperkenalkan layanan pengelasan industri, fabrikasi logam, dan mesin produksi dalam bahasa Jepang dan Inggris.",
+    "challenge": "Calon pelanggan perlu memahami kemampuan teknis Kiyometa, melihat contoh pekerjaan, dan menemukan jalur yang jelas untuk menghubungi perusahaan.",
+    "solution": "Website menghubungkan profil perusahaan, teknologi pengelasan, katalog mesin, studi kasus, dan halaman kontak. Navigasi utama menyediakan pilihan bahasa Jepang dan Inggris.",
+    "results": "Galeri memperlihatkan tampilan terbaru website Kiyometa, termasuk beranda Jepang dan Inggris, profil perusahaan, teknologi, dan tampilan ponsel.",
+    "externalLink": "https://kiyometa.rf.gd/",
     "screens": [
-      { "name": "home", "caption": "Dasbor Kiyometa dengan pintasan ke pesanan, pemindaian dokumen, produksi, dan persediaan." },
-      { "name": "production-progress", "caption": "Ringkasan pesanan dan tahapan pengerjaan pada dasbor produksi Kiyometa." },
-      { "name": "calendar", "caption": "Kalender produksi dengan filter status dan pilihan rentang jadwal." }
+      { "name": "company-desktop", "caption": "Beranda company profile Kiyometa dalam bahasa Jepang." },
+      { "name": "company-about", "path": "/about.php?lang=en", "caption": "Profil perusahaan Kiyometa dalam bahasa Inggris." },
+      { "name": "company-technology", "path": "/technology.php?lang=en", "caption": "Halaman teknologi dan layanan pengelasan Kiyometa." },
+      { "name": "company-english", "path": "/index.php?lang=en", "caption": "Beranda Kiyometa dalam bahasa Inggris." },
+      { "name": "company-mobile", "path": "/index.php?lang=en", "mobile": true, "caption": "Tampilan company profile Kiyometa pada layar ponsel." }
     ]
   }
 ]

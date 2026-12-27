@@ -20,7 +20,7 @@ async function settle(page) {
 }
 
 async function capture(project) {
-  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const context = await browser.newContext({ reducedMotion: project.slug === 'kiyometa' ? 'no-preference' : 'reduce' })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
   try {
@@ -33,6 +33,11 @@ async function capture(project) {
         if (!response?.ok()) throw new Error(`Could not load ${url}: ${response?.status()}`)
       }
       await page.locator('body').waitFor({ state: 'visible' })
+      if (project.slug === 'kiyometa') {
+        await page.waitForFunction(() => document.title.endsWith('| Kiyometa'))
+        await page.waitForLoadState('load')
+        await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'visible' })
+      }
       if (project.slug === 'surat-pengantar-digital-cimuning') {
         // The hosting provider sets a browser cookie before redirecting to the app.
         await page.getByRole('link', { name: /Surat Pengantar Digital/ }).first().waitFor()
@@ -69,6 +74,10 @@ async function capture(project) {
       if (previous >= 0) captures.splice(previous, 1, record)
       else captures.push(record)
       console.log(`Captured ${file}`)
+    }
+    const names = new Set(project.screens.map(screen => screen.name))
+    for (let index = captures.length - 1; index >= 0; index--) {
+      if (captures[index].project === project.slug && !names.has(captures[index].name)) captures.splice(index, 1)
     }
   } finally { await context.close() }
 }

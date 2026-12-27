@@ -12,6 +12,7 @@ type ProjectVersion = {
 }
 
 const isOldKiyometa = (version: ProjectVersion | null) => version?.externalLink === 'https://kiyometa.rf.gd/index.php'
+  || (version?.title === 'Kiyometa' && version.category === 'Aplikasi Web' && !version.externalLink)
 
 export async function seedNewProjects(client: PoolClient, onlySlug?: string) {
   const pending = []
@@ -47,7 +48,7 @@ export async function seedNewProjects(client: PoolClient, onlySlug?: string) {
     }
     if (existing) {
       const refresh = (version: ProjectVersion | null) => version && isOldKiyometa(version)
-        ? { ...version, ...showcase, externalLink: null, seo: { ...version.seo, ...showcase.seo } }
+        ? { ...version, ...showcase, seo: { ...version.seo, ...showcase.seo } }
         : version
       const data = refresh(existing.data)
       await client.query("UPDATE studio_documents SET data=$2,published=$3,revision=revision+1,updated_at=now() WHERE collection='projects' AND id=$1", [existing.id, data, refresh(existing.published)])

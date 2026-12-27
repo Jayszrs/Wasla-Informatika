@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject, type TouchEvent } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { heroFilms, heroPlaybackAsset, heroPortraitMedia as portraitMedia, type HeroFilmName } from '@/shared/hero-films'
@@ -19,17 +19,18 @@ function setSource(video: HTMLVideoElement, name: HeroFilmName, portrait: boolea
   if (video.getAttribute('src') !== source) video.src = source
 }
 
-function PromoPlayer({ promo, title, video, requested, sound, onSoundChange, onEnded }: {
-  promo: VideoLibraryItem; title: string; video: RefObject<HTMLVideoElement | null>; requested: boolean;
+function PromoPlayer({ promo, title, sound, onSoundChange, onEnded }: {
+  promo: VideoLibraryItem; title: string;
   sound: boolean; onSoundChange: (enabled: boolean) => void; onEnded: () => void;
 }) {
+  const video = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const player = video.current
     if (!player) return
     const motion = matchMedia(motionMedia)
     const pause = () => player.pause()
     const visibility = () => { if (document.hidden) pause() }
-    const motionChange = () => { if (motion.matches && !requested) pause() }
+    const motionChange = () => { if (motion.matches) pause() }
     const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause() })
     observer.observe(player)
     motion.addEventListener('change', motionChange)
@@ -37,7 +38,7 @@ function PromoPlayer({ promo, title, video, requested, sound, onSoundChange, onE
     window.addEventListener('wasla:introduction-open', pause)
     window.addEventListener('wasla:offer-open', pause)
     const bounds = player.getBoundingClientRect()
-    if ((!motion.matches || requested) && !document.hidden && !document.querySelector('dialog[open]')
+    if (!motion.matches && !document.hidden && !document.querySelector('dialog[open]')
       && bounds.bottom > 0 && bounds.top < window.innerHeight) {
       void player.play().catch((error: DOMException) => {
         if (error.name !== 'NotAllowedError' || !player.isConnected || player.muted) return
@@ -53,7 +54,7 @@ function PromoPlayer({ promo, title, video, requested, sound, onSoundChange, onE
       window.removeEventListener('wasla:introduction-open', pause)
       window.removeEventListener('wasla:offer-open', pause)
     }
-  }, [requested, video])
+  }, [])
   return <figure className={styles.promoPlayer} data-portrait={promo.portrait || undefined}>
     <video ref={video} src={promo.nativeURL} poster={promo.posterURL} aria-label={title} controls playsInline muted={!sound} preload="none"
       onVolumeChange={event => onSoundChange(!event.currentTarget.muted)} onEnded={onEnded}/>
@@ -65,12 +66,10 @@ export function HeroCarousel({ chapters, promos }: { chapters: { id: Exclude<Her
   const locale = useLocale()
   const en = locale === 'en'
   const [slide, setSlide] = useState(0)
-  const [requestedPromo, setRequestedPromo] = useState(false)
   const [sound, setSound] = useState(false)
   const [manualMotion, setManualMotion] = useState(false)
   const carousel = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const promoVideo = useRef<HTMLVideoElement>(null)
   const finger = useRef<{ x: number; y: number } | null>(null)
   const firstChapter = promos.length + 1
   const promo = slide > 0 && slide < firstChapter ? promos[slide - 1] : undefined
@@ -79,6 +78,7 @@ export function HeroCarousel({ chapters, promos }: { chapters: { id: Exclude<Her
   const name = chapter?.id ?? 'film'
   const compact = Boolean(chapter && name !== 'welcome')
   const count = firstChapter + chapters.length
+  const firstPromo = promos[0]
   function restoreHeroTop() {
     const top = carousel.current?.getBoundingClientRect().top
     if (top !== undefined && top < -4 && matchMedia(portraitMedia).matches) {
@@ -86,20 +86,11 @@ export function HeroCarousel({ chapters, promos }: { chapters: { id: Exclude<Her
     }
   }
   const step = (direction: number) => {
-    setRequestedPromo(false)
     setSlide(index => (index + direction + count) % count)
     restoreHeroTop()
   }
   function finishFilm() {
-    setRequestedPromo(false)
     setSlide(index => index === slide ? (slide + 1) % count : index)
-  }
-
-  function selectPromo(index: number) {
-    setRequestedPromo(true)
-    if (slide !== index + 1) setSlide(index + 1)
-    else void promoVideo.current?.play().catch(() => { /* The native play button remains available. */ })
-    restoreHeroTop()
   }
 
   useEffect(() => {
@@ -215,9 +206,10 @@ export function HeroCarousel({ chapters, promos }: { chapters: { id: Exclude<Her
   const soundLabel = sound ? (en ? 'Mute sound' : 'Bisukan suara') : (en ? 'Turn on sound' : 'Nyalakan suara')
   return <section ref={carousel} className={styles.carousel} data-hero-in-view="true" data-chapter-active={Boolean(chapter)} data-promo-active={promoActive} data-compact={compact} aria-label={en ? 'Wasla highlights' : 'Sorotan Wasla'}
     onTouchStart={event => {
-      if (event.target instanceof Element && event.target.closest('video')) return
       const point = event.touches[0]
-      if (point) finger.current = { x: point.clientX, y: point.clientY }
+      if (!point) return
+      if (event.target instanceof HTMLVideoElement && point.clientY > event.target.getBoundingClientRect().bottom - 52) return
+      finger.current = { x: point.clientX, y: point.clientY }
     }} onTouchEnd={swipe} onTouchCancel={() => { finger.current = null }}
     onKeyDown={event => {
       if (!(event.target instanceof Element && event.target.closest('[data-hero-controls]'))) return
@@ -231,22 +223,16 @@ export function HeroCarousel({ chapters, promos }: { chapters: { id: Exclude<Her
         <Image fill unoptimized loading="eager" fetchPriority="high" src={heroPlaybackAsset(opening.poster)} alt=""/>
       </picture>
     </div>
-    {promos.length > 0 && <div id="hero-promos" className={styles.promos} hidden={!promoActive}>
-      <div className={`wrap ${styles.promoLayout}`}>
-        <div className={styles.promoCopy}>
-          <h2>{en ? 'Website and invitation videos' : 'Video website dan undangan'}</h2>
-          <ul className={styles.promoList}>{promos.map((item, index) => <li key={item.key}>
-            <button type="button" aria-pressed={promo?.key === item.key} onClick={() => selectPromo(index)}>
-              {item.posterURL && <Image src={item.posterURL} width={96} height={54} alt=""/>}
-              <span>{translate(item.title, locale)}</span><Icon name="play" size={16}/>
-            </button>
-          </li>)}</ul>
-          <Link href={localizedPath('/paket-website', locale)} className="feature-action">{en ? 'See packages and prices' : 'Lihat paket dan harga'}<Arrow diagonal/></Link>
-        </div>
-        {promo && <PromoPlayer key={promo.key} promo={promo} video={promoVideo} requested={requestedPromo} sound={sound} onSoundChange={setSound}
-          title={translate(promo.title, locale)} onEnded={finishFilm}/>}
+    {promos.map((item, index) => {
+      const active = slide === index + 1
+      const title = translate(item.title, locale)
+      return <div key={item.key} id={`hero-${item.key}`} className={styles.promoSlide} data-promo-slide={item.key} role="group" aria-label={title} hidden={!active}>
+        {active && <>
+          <PromoPlayer promo={item} sound={sound} onSoundChange={setSound} title={title} onEnded={finishFilm}/>
+          <Link href={localizedPath('/paket-website#paket-layanan', locale)} className={styles.promoAction}>{en ? 'See packages and prices' : 'Lihat paket dan harga'}<Arrow diagonal/></Link>
+        </>}
       </div>
-    </div>}
+    })}
     {chapters.map((item, index) => <div key={item.id} id={`hero-${item.id}`} className={styles.panel} data-chapter={item.id} hidden={slide !== index + firstChapter}>
       <picture className={styles.chapterPoster}>
         <source media={portraitMedia} srcSet={heroPlaybackAsset(heroFilms[item.id].mobilePoster)}/>
@@ -258,12 +244,11 @@ export function HeroCarousel({ chapters, promos }: { chapters: { id: Exclude<Her
       {!promoActive && <button type="button" className={styles.sound} aria-label={soundLabel} title={soundLabel} aria-pressed={sound} onClick={toggleSound}>
         <Icon name={sound ? 'speaker' : 'speakerOff'} size={16}/>
       </button>}
-      {promos.length > 0 && <button type="button" className={styles.promoJump} aria-controls="hero-promos" aria-expanded={promoActive} onClick={() => {
-        setRequestedPromo(false)
+      {firstPromo && <button type="button" className={styles.promoJump} aria-controls={promoActive ? undefined : `hero-${firstPromo.key}`} onClick={() => {
         setSlide(promoActive ? firstChapter % count : 1)
         restoreHeroTop()
       }}>
-        {!promoActive && promos[0].posterURL && <Image src={promos[0].posterURL} width={56} height={32} alt=""/>}
+        {!promoActive && firstPromo.posterURL && <Image src={firstPromo.posterURL} width={56} height={32} alt=""/>}
         <Icon name={promoActive ? 'monitor' : 'play'} size={16}/>{promoActive ? (en ? 'Back to highlights' : 'Kembali ke sorotan') : (en ? 'Promotional videos' : 'Video promosi')}
       </button>}
       <button type="button" className={`${styles.direction} ${styles.previous}`} aria-label={en ? 'Previous slide' : 'Slide sebelumnya'} onClick={() => step(-1)}><Arrow className={styles.reverse}/></button>

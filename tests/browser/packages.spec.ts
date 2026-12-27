@@ -34,7 +34,7 @@ test('service packages show public entry prices and reach the correct consultati
   await expect(page.locator('.website-packages .package-card')).toHaveCount(7)
   const kiyometa = page.locator('.homepage-projects .project-card').filter({ has: page.getByRole('heading', { name: 'Kiyometa', exact: true }) })
   await expect(kiyometa.getByRole('link', { name: 'Lihat project', exact: true })).toHaveAttribute('href', '/portofolio/kiyometa')
-  await expect(kiyometa.getByRole('link', { name: /Buka website/ })).toHaveCount(0)
+  await expect(kiyometa.getByRole('link', { name: /Buka website/ })).toHaveAttribute('href', 'https://kiyometa.rf.gd/')
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
   await expect(page.locator('.website-packages')).toContainText('Website mulai Rp50.000. Undangan digital Rp5.000.')
 })

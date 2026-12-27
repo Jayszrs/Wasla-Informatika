@@ -58,11 +58,11 @@ const translations: Record<string, { excerpt: string; challenge: string; solutio
     captions: ['Daily transaction dashboard with revenue summaries by school unit.', 'Demo student directory with search and class filters.', 'Payment form and bill details for a demo student.', 'School revenue and transaction report with sample data.', 'School Tuition Payment System sign-in page.', 'School Tuition Payment System on a phone.'],
   },
   kiyometa: {
-    excerpt: 'A manufacturing application for managing quotations, orders, production schedules, and inventory from one dashboard.',
-    challenge: 'Manufacturing teams need to enter orders from customer documents, schedule work, and track production and material availability.',
-    solution: 'Kiyometa connects quotations and order entry with the production calendar, product records, and inventory. Operators can scan order documents with OCR and review the results before saving them. The interface is available in Japanese and English.',
-    results: 'The gallery shows the dashboard, production stage tracking, and scheduling calendar. Order details have been redacted from the public screenshots.',
-    captions: ['Kiyometa dashboard with shortcuts for orders, document scanning, production, and inventory.', 'Order and production stage summary in the Kiyometa production dashboard.', 'Production calendar with status filters and adjustable schedule views.'],
+    excerpt: 'A company profile introducing Kiyometa’s industrial welding, metal fabrication, and production machinery in Japanese and English.',
+    challenge: 'Prospective customers need to understand Kiyometa’s capabilities, see examples of its work, and find a clear way to contact the company.',
+    solution: 'The website connects the company profile, welding technologies, machinery catalogue, case studies, and contact page. The main navigation offers Japanese and English.',
+    results: 'The gallery shows the current Kiyometa website, including the Japanese and English homepages, company profile, technology page, and mobile layout.',
+    captions: ['Kiyometa’s company profile homepage in Japanese.', 'Kiyometa’s company profile in English.', 'Kiyometa’s welding technologies and services page.', 'Kiyometa’s homepage in English.', 'Kiyometa’s company profile on a mobile screen.'],
   },
 }
 

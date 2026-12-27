@@ -143,7 +143,7 @@ test('hero plays the films with their original scene text and simplified control
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     const next = controls.getByRole('button', { name: 'Slide berikutnya' })
     const previous = controls.getByRole('button', { name: 'Slide sebelumnya' })
-    const promo = hero.locator('#hero-promos video')
+    const promo = hero.locator('[data-promo-slide] video')
     await next.click()
     await expect(promo).toHaveAttribute('src', `/videos/${promos[0]}.mp4`)
     await previous.click()
@@ -152,6 +152,8 @@ test('hero plays the films with their original scene text and simplified control
     await film.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15 })
     for (const slug of promos) {
       await expect(promo).toHaveAttribute('src', `/videos/${slug}.mp4`)
+      await expect(hero.locator('[data-promo-slide]:visible')).toHaveAttribute('data-promo-slide', slug)
+      await expect(hero.locator('[data-promo-slide] video')).toHaveCount(1)
       await expect.poll(() => promo.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
       expect(await promo.evaluate(v => (v as HTMLVideoElement).videoHeight > (v as HTMLVideoElement).videoWidth)).toBe(slug.endsWith('-vertikal'))
       await promo.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15 })
