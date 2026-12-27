@@ -111,6 +111,7 @@ test('network engineer profiles show the role toolkit on mobile in both language
 })
 
 test('hero plays the films with their original scene text and simplified controls', async ({ page }) => {
+  const promos = ['wasla-website-50rb', 'wasla-katalog-produk', 'wasla-undangan-5rb', 'wasla-katalog-produk-vertikal']
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
@@ -140,7 +141,21 @@ test('hero plays the films with their original scene text and simplified control
     expect(hitArea.x + hitArea.width <= language.x || hitArea.y >= language.y + language.height).toBe(true)
     await sound.click()
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
-    await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
+    const next = controls.getByRole('button', { name: 'Slide berikutnya' })
+    const previous = controls.getByRole('button', { name: 'Slide sebelumnya' })
+    const promo = hero.locator('#hero-promos video')
+    await next.click()
+    await expect(promo).toHaveAttribute('src', `/videos/${promos[0]}.mp4`)
+    await previous.click()
+    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? heroFilms.film.mobileSource : heroFilms.film.source))
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeGreaterThan(0)
+    await film.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15 })
+    for (const slug of promos) {
+      await expect(promo).toHaveAttribute('src', `/videos/${slug}.mp4`)
+      await expect.poll(() => promo.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+      expect(await promo.evaluate(v => (v as HTMLVideoElement).videoHeight > (v as HTMLVideoElement).videoWidth)).toBe(slug.endsWith('-vertikal'))
+      await promo.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15 })
+    }
     await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? heroFilms.welcome.mobileSource : heroFilms.welcome.source))
     await expect(hero.getByRole('link', { name: 'Tonton film' })).toHaveCount(0)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 2560)
