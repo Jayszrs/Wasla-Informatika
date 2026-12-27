@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { dismissIntroduction } from './helpers/introduction'
 
-test('opening Nara starts the Chrome model and keeps code intact through translation', async ({ page }) => {
+test('Nara answers during optional Chrome setup and keeps code intact through translation', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'LanguageModel', { configurable: true, value: {
-      availability: async () => 'downloadable',
+      availability: async ({ expectedInputs }: { expectedInputs: { languages: string[] }[] }) => expectedInputs[0].languages.includes('id') ? 'unavailable' : 'downloadable',
       create: async ({ monitor }: { monitor: (target: EventTarget) => void }) => {
         if (!navigator.userActivation.isActive) throw new DOMException('Click required for download', 'NotAllowedError')
         const target = new EventTarget()
@@ -31,10 +31,14 @@ test('opening Nara starts the Chrome model and keeps code intact through transla
       }),
     } })
   })
-  await page.goto('/layanan')
+  await page.goto('/tentang-kami')
+  await dismissIntroduction(page)
   await page.getByRole('button', { name: 'Tanya Nara' }).click()
   const chat = page.getByRole('dialog', { name: 'Nara Wasla' })
-  await expect(chat.getByRole('progressbar', { name: 'Menyiapkan Gemini' })).toHaveJSProperty('value', 83)
+  await chat.getByRole('button', { name: 'Aktifkan AI perangkat' }).click()
+  await expect(chat.getByRole('progressbar', { name: 'Menyiapkan AI perangkat' })).toHaveJSProperty('value', 83)
+  await chat.getByRole('button', { name: 'Berapa harga website?' }).click()
+  await expect(chat.getByRole('log').getByText(/Landing page mulai Rp50.000/)).toBeVisible()
   await page.evaluate(() => Reflect.get(window, '__finishNaraDownload')())
   await expect(chat.getByText('Gemini Nano · di perangkat')).toBeVisible()
   await chat.getByRole('textbox').fill('Gimana cara jumlahkan angka pakai reduce di JavaScript?')
@@ -61,7 +65,6 @@ test('mobile support answers free-form questions, carries context, and hands off
 
   await question.fill('berapa harga nya buat website company profile')
   await question.press('Enter')
-  await expect(log.getByRole('status')).toContainText('Nara lagi membalas')
   await expect(log.getByText(/Kalau untuk .*Company Profile.*CMS/)).toBeVisible()
   await question.fill('kalau 5 juta bisa?')
   await question.press('Enter')
@@ -77,6 +80,13 @@ test('mobile support answers free-form questions, carries context, and hands off
   await question.fill('Kalau biayanya berapa?')
   await question.press('Enter')
   await expect(log.getByRole('link', { name: 'Minta estimasi' })).toHaveAttribute('href', '/kontak#konsultasi-form')
+
+  await question.fill('Undangan digital berapa?')
+  await question.press('Enter')
+  await expect(log.getByText(/Undangan digital Rp5.000 per undangan/)).toBeVisible()
+  await question.fill('Ada contoh Danau Cipeucang?')
+  await question.press('Enter')
+  await expect(log.getByRole('link', { name: 'Lihat proyek' })).toHaveAttribute('href', '/portofolio/danau-cipeucang')
 
   await question.fill('Tebak hasil bola dunia')
   await dialog.getByRole('button', { name: 'Kirim pertanyaan' }).click()

@@ -8,13 +8,14 @@ import type { ContactPerson } from '@/shared/contacts'
 import { Arrow, Icon } from './icons'
 import { useLocale } from './locale-provider'
 import { naraReply, type NaraReply, type SupportPlan } from './nara-replies'
-import { geminiAvailability, openGemini, type GeminiSession } from '@/frontend/lib/gemini-nano'
+import { findBrowserModel, openBrowserModel, type BrowserModelConfig, type BrowserModelSession } from '@/frontend/lib/browser-ai'
 import styles from './support-widget.module.css'
 
 const suggestions = [
   { id: 'Saya ingin konsultasi', en: 'Book a consultation', icon: 'chat' },
   { id: 'Berapa harga website?', en: 'How much does a website cost?', icon: 'package' },
-  { id: 'Bisa dari luar Bekasi?', en: 'Do you work remotely?', icon: 'globe' },
+  { id: 'Berapa harga undangan digital?', en: 'How much is a digital invitation?', icon: 'globe' },
+  { id: 'Lihat contoh project', en: 'Show me your portfolio', icon: 'layers' },
   { id: 'Kelas IT apa saja?', en: 'What IT classes can I take?', icon: 'school' },
 ] as const
 
@@ -29,7 +30,7 @@ function AnswerText({ text }: { text: string }) {
 }
 
 type Turn = { id: number; question: string; reply?: NaraReply }
-type GeminiStatus = 'idle' | 'unavailable' | 'initializing' | 'active' | 'error'
+type ModelStatus = 'idle' | 'unavailable' | 'available' | 'initializing' | 'active' | 'error'
 
 export function SupportWidget({ contacts, promoActive, plans }: {
   contacts: Pick<ContactPerson, 'id' | 'name' | 'href'>[]
@@ -41,14 +42,15 @@ export function SupportWidget({ contacts, promoActive, plans }: {
   const [mode, setMode] = useState<'chat' | 'whatsapp'>('chat')
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
-  const [geminiStatus, setGeminiStatus] = useState<GeminiStatus>('idle')
+  const [modelStatus, setModelStatus] = useState<ModelStatus>('idle')
+  const [modelConfig, setModelConfig] = useState<BrowserModelConfig | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const serial = useRef(0)
   const pending = useRef<AbortController | null>(null)
   const loadingModel = useRef<AbortController | null>(null)
-  const model = useRef<GeminiSession | null>(null)
+  const model = useRef<BrowserModelSession | null>(null)
   const trigger = useRef<HTMLElement | null>(null)
 
   useEffect(() => () => {
@@ -83,7 +85,7 @@ export function SupportWidget({ contacts, promoActive, plans }: {
 
   function open(next: typeof mode) {
     setMode(next)
-    if (next === 'chat' && geminiStatus === 'idle') void enableGemini()
+    if (next === 'chat' && modelStatus === 'idle') void prepareModel()
     const modal = dialog.current
     if (!modal || modal.open) return
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -104,63 +106,86 @@ export function SupportWidget({ contacts, promoActive, plans }: {
     }
   }
 
-  async function enableGemini() {
+  async function prepareModel() {
+    const config = await findBrowserModel(locale).catch(() => null)
+    setModelConfig(config)
+    setModelStatus(config ? 'available' : 'unavailable')
+    if (config?.ready) void enableModel(config)
+  }
+
+  async function enableModel(config: BrowserModelConfig) {
     if (loadingModel.current || model.current) return
     const request = new AbortController()
     loadingModel.current = request
-    setGeminiStatus('initializing')
+    setModelStatus('initializing')
     setProgress(null)
+    const timeout = window.setTimeout(() => {
+      if (loadingModel.current !== request) return
+      request.abort()
+      loadingModel.current = null
+      setModelStatus('error')
+    }, 180_000)
     try {
-      const available = await geminiAvailability(locale)
-      if (request.signal.aborted) return
-      if (!available) {
-        setGeminiStatus('unavailable')
-        return
-      }
-      const connection = await openGemini(locale, request.signal, value => {
+      const connection = await openBrowserModel(config, request.signal, value => {
         if (!request.signal.aborted) setProgress(value)
       })
       if (request.signal.aborted) { connection.destroy(); return }
       model.current = connection
-      setGeminiStatus('active')
+      setModelStatus('active')
     } catch {
-      if (!request.signal.aborted) setGeminiStatus('error')
+      if (!request.signal.aborted) setModelStatus('error')
     } finally {
+      window.clearTimeout(timeout)
       if (loadingModel.current === request) loadingModel.current = null
     }
+  }
+
+  function cancelModel() {
+    loadingModel.current?.abort()
+    loadingModel.current = null
+    setModelStatus('available')
   }
 
   async function ask(value: string) {
     const question = value.trim().slice(0, 1600)
     if (!question || pending.current) return
-    const request = new AbortController()
-    pending.current = request
     const id = ++serial.current
     const local = naraReply(question, locale, promoActive, plans, turns.at(-1)?.reply)
+    const aboutWasla = Boolean(local.intent || local.plan || local.link || !local.contact || /\bwasla\b/i.test(question))
+    const browserModel = model.current
+    if (!browserModel || aboutWasla) {
+      setTurns(history => [...history.slice(-11), { id, question, reply: local }])
+      return
+    }
+    const request = new AbortController()
+    pending.current = request
     setTurns(history => [...history.slice(-11), { id, question }])
     setBusy(true)
     let reply = local
-    const aboutWasla = Boolean(local.plan || /\b(wasla|konsultasi it|paket website|promo wasla|harga website|jasa (?:website|akuntansi)|kelas it|website pricing|your services|your portfolio|it classes)\b/i.test(question))
     try {
-      const gemini = model.current
-      if (gemini && !local.recipient && !(local.contact && local.intent === 'contact')) {
-        const history = turns.flatMap(turn => turn.reply ? [{ question: turn.question, answer: turn.reply.text }] : [])
-        const signal = AbortSignal.any([request.signal, AbortSignal.timeout(45_000)])
-        const text = await gemini.answer(question, history, aboutWasla ? local.text : undefined, signal)
-        reply = aboutWasla ? { ...local, text } : { text }
-      } else {
-        await new Promise(resolve => window.setTimeout(resolve, Math.min(880, 360 + local.text.length * 2)))
-      }
+      const history = turns.flatMap(turn => turn.reply ? [{ question: turn.question, answer: turn.reply.text }] : [])
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(18_000)])
+      reply = { text: await browserModel.answer(question, history, signal) }
     } catch {
-      if (!aboutWasla && !request.signal.aborted) {
-        reply = { ...local, text: en ? 'Gemini didn’t finish that reply. Try a shorter question or ask one thing at a time.' : 'Jawaban Gemini belum selesai. Coba pendekkan pertanyaannya atau kirim satu hal dulu, ya.' }
-      }
+      if (!request.signal.aborted) reply = { ...local, text: en ? 'The on-device model couldn’t finish the reply. Try a shorter question.' : 'AI perangkat belum bisa menyelesaikan jawaban. Coba kirim pertanyaan yang lebih singkat.' }
     } finally {
-      pending.current = null
+      if (pending.current === request) pending.current = null
       if (!request.signal.aborted) {
         setTurns(history => history.map(turn => turn.id === id ? { ...turn, reply } : turn))
         setBusy(false)
       }
+    }
+  }
+
+  function resetChat() {
+    pending.current?.abort()
+    pending.current = null
+    setBusy(false)
+    setTurns([])
+    if (model.current && modelConfig) {
+      model.current.destroy()
+      model.current = null
+      void enableModel(modelConfig)
     }
   }
 
@@ -185,20 +210,20 @@ export function SupportWidget({ contacts, promoActive, plans }: {
       <div className={styles.header}>
         <span className={styles.headerIcon}>{mode === 'chat' ? <NaraAvatar size={42}/> : <Icon name="team" size={21}/>}</span>
         <div><h2 id="wasla-support-title">{mode === 'chat' ? 'Nara Wasla' : 'WhatsApp Wasla'}</h2>
-          <p>{mode === 'chat' ? (geminiStatus === 'active' ? 'Gemini Nano · ' + (en ? 'on device' : 'di perangkat') : en ? 'Wasla’s virtual assistant' : 'Asisten virtual Wasla') : (en ? 'Choose a team contact' : 'Pilih kontak tim Wasla')}</p></div>
+          <p>{mode === 'chat' ? (modelStatus === 'active' && modelConfig ? `${modelConfig.name} · ${en ? 'on device' : 'di perangkat'}` : en ? 'Wasla’s virtual assistant' : 'Asisten virtual Wasla') : (en ? 'Choose a team contact' : 'Pilih kontak tim Wasla')}</p></div>
         <button type="button" className={styles.close} aria-label={en ? 'Close support' : 'Tutup bantuan'} onClick={close}><Icon name="x"/></button>
       </div>
       {mode === 'chat' ? <>
         <div className={styles.conversation} ref={scroller} tabIndex={0} aria-label={en ? 'Chat messages' : 'Pesan bantuan'}>
           <div className={styles.greeting}>
             <span className={styles.avatar}><NaraAvatar size={30}/></span>
-            <p className={styles.answer}>{geminiStatus === 'active'
+            <p className={styles.answer}>{modelStatus === 'active'
               ? en ? 'Hi, I’m Nara. What are you working on? I can help with Wasla, everyday tasks, or code.' : 'Halo, aku Nara. Lagi ngerjain apa? Kamu bisa tanya soal Wasla, tugas sehari-hari, atau coding.'
               : en ? 'Hi, I’m Nara. Tell me what you’d like to build, or ask me about Wasla.' : 'Halo, aku Nara. Mau bahas website, aplikasi, atau layanan Wasla? Ceritain aja.'}</p>
           </div>
           {!turns.length && <div className={styles.suggestions}>
             {suggestions.map(item => <button key={item.id} type="button" onClick={() => void ask(item[locale])}><Icon name={item.icon} size={16}/>{item[locale]}</button>)}
-            {geminiStatus === 'active' && <button type="button" onClick={() => void ask(en ? 'How do I map an array in JavaScript?' : 'Gimana cara pakai map di JavaScript?')}><Icon name="code" size={16}/>{en ? 'JavaScript help' : 'Bantu coding'}</button>}
+            {modelStatus === 'active' && <button type="button" onClick={() => void ask(en ? 'How do I map an array in JavaScript?' : 'Gimana cara pakai map di JavaScript?')}><Icon name="code" size={16}/>{en ? 'JavaScript help' : 'Bantu coding'}</button>}
           </div>}
           <ol className={styles.log} role="log" aria-label={en ? 'Conversation' : 'Percakapan'} aria-live="polite">
             {turns.map(turn => {
@@ -226,12 +251,17 @@ export function SupportWidget({ contacts, promoActive, plans }: {
           </form>
           <div className={styles.composerActions}>
             <button className={styles.handoff} type="button" onClick={() => open('whatsapp')}><Icon name="team" size={16}/>{en ? 'Talk to our team' : 'Hubungi tim Wasla'}</button>
-            {geminiStatus === 'error' && <button className={styles.model} type="button" onClick={() => void enableGemini()}>{en ? 'Retry Gemini' : 'Coba lagi Gemini'}</button>}
+            {!!turns.length && <button className={styles.model} type="button" onClick={resetChat}>{en ? 'New chat' : 'Chat baru'}</button>}
           </div>
-          {geminiStatus === 'initializing' && <div className={styles.modelProgress}>
-            <span id="nara-model-progress" role="status">{en ? 'Preparing Gemini' : 'Menyiapkan Gemini'}</span>
+          {modelConfig && (modelStatus === 'available' || modelStatus === 'error') && <div className={styles.modelSetup}>
+            <button className={styles.model} type="button" onClick={() => void enableModel(modelConfig)}>{modelStatus === 'error' ? (en ? 'Retry device AI' : 'Coba lagi AI perangkat') : (en ? 'Enable on-device AI' : 'Aktifkan AI perangkat')}</button>
+            <span>{en ? 'For general questions. Browser download may be required.' : 'Untuk tanya hal umum. Browser mungkin perlu mengunduh model.'}</span>
+          </div>}
+          {modelStatus === 'initializing' && <div className={styles.modelProgress}>
+            <span id="nara-model-progress" role="status">{en ? 'Preparing device AI' : 'Menyiapkan AI perangkat'}</span>
             <progress aria-labelledby="nara-model-progress" max={100} value={progress !== null && progress < 100 ? progress : undefined}/>
             {progress !== null && progress < 100 && <span aria-hidden="true">{progress}%</span>}
+            <button className={styles.model} type="button" onClick={cancelModel}>{en ? 'Cancel' : 'Batal'}</button>
           </div>}
         </div>
       </> : <div className={styles.contacts}>

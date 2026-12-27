@@ -22,6 +22,9 @@ const marks: Record<string, BrandMark> = {
   'siak-mutiara-hikmah': { id: 'mutiara-hikmah', name: 'Yayasan Mutiara Hikmah', src: '/images/clients/mutiara-hikmah.webp', width: 264, height: 264 },
   'istiqlal-bilingual-school': { id: 'istiqlal-bilingual', name: 'Istiqlal Bilingual School', src: '/images/clients/istiqlal-bilingual.webp', width: 457, height: 274 },
   'surat-pengantar-digital-cimuning': { id: 'rw-019-cimuning', name: 'RW 019 Cimuning' },
+  'rw-007-cimuning': { id: 'rw-007-cimuning', name: 'RW 007 Cimuning' },
+  'rw-024-cimuning': { id: 'rw-024-cimuning', name: 'RW 024 Cimuning' },
+  'danau-cipeucang': { id: 'danau-cipeucang', name: 'Danau Cipeucang' },
   'kiyometa': { id: 'kiyometa', name: 'Kiyometa', src: '/images/clients/kiyometa.webp', width: 820, height: 820 },
   'dh-operation-command-center': { id: 'darma-henwa', name: 'Darma Henwa', src: '/images/clients/darma-henwa.webp', width: 492, height: 195 },
 }
@@ -31,7 +34,7 @@ const creativePartners = [
   { mark: { id: 'fulday', name: 'Fulday', src: '/images/clients/fulday.webp', width: 189, height: 261 }, href: '/portofolio#work-channel-work-1' },
 ]
 
-const institutionOrder = ['mahameru-baja', 'kiyometa', 'darma-henwa', 'sman-71-jakarta', 'fulday', 'mutiara-hikmah', 'istiqlal-bilingual', 'sit-permata-hati', 'bani-saleh', 'ipnu-kota-bekasi', 'cimuning', 'rw-019-cimuning', 'fazma-stone']
+const institutionOrder = ['mahameru-baja', 'kiyometa', 'darma-henwa', 'sman-71-jakarta', 'fulday', 'mutiara-hikmah', 'istiqlal-bilingual', 'sit-permata-hati', 'bani-saleh', 'ipnu-kota-bekasi', 'cimuning', 'rw-007-cimuning', 'rw-019-cimuning', 'rw-024-cimuning', 'danau-cipeucang', 'fazma-stone']
 
 function projectBrands(projects: Project[]) {
   const brands = new Map<string, { mark?: BrandMark; name: string; title: string; href: string }>()

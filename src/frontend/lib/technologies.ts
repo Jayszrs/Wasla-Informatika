@@ -13,6 +13,17 @@ export const technologies = [
   ['nginx', 'NGINX', 'https://nginx.org/'], ['bootstrap', 'Bootstrap', 'https://getbootstrap.com/'],
 ] as const
 
+export const infrastructureTechnologies = [
+  ['ubuntu', 'Ubuntu Server', 'https://ubuntu.com/server'], ['debian', 'Debian', 'https://www.debian.org/'],
+  ['linux', 'Linux', 'https://www.kernel.org/'], ['gnubash', 'Bash', 'https://www.gnu.org/software/bash/'],
+  ['ansible', 'Ansible', 'https://docs.ansible.com/'], ['proxmox', 'Proxmox VE', 'https://www.proxmox.com/en/proxmox-virtual-environment/overview'],
+  ['kubernetes', 'Kubernetes', 'https://kubernetes.io/'], ['mikrotik', 'MikroTik RouterOS', 'https://mikrotik.com/software'],
+  ['cisco', 'Cisco Packet Tracer', 'https://www.netacad.com/cisco-packet-tracer'], ['wireshark', 'Wireshark', 'https://www.wireshark.org/'],
+  ['pfsense', 'pfSense', 'https://www.pfsense.org/'], ['opnsense', 'OPNsense', 'https://opnsense.org/'],
+  ['wireguard', 'WireGuard', 'https://www.wireguard.com/'], ['openvpn', 'OpenVPN', 'https://openvpn.net/community/'],
+  ['prometheus', 'Prometheus', 'https://prometheus.io/'], ['grafana', 'Grafana', 'https://grafana.com/oss/grafana/'],
+] as const
+
 export function technologyBrand(name: string) {
-  return technologies.find(([, label]) => label.toLowerCase() === name.trim().toLowerCase())
+  return [...technologies, ...infrastructureTechnologies].find(([, label]) => label.toLowerCase() === name.trim().toLowerCase())
 }

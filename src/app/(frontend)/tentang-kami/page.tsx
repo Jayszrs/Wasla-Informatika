@@ -105,8 +105,10 @@ export default async function AboutPage() {
     <section className={`wrap ${styles.services}`} id="layanan" aria-labelledby="about-services">
       <h2 id="about-services" className={styles.sectionTitle}><Icon name="layers" size={32}/>{en ? 'Our services' : 'Layanan yang kami sediakan'}</h2>
       <div className={styles.catalog}>{services.map(service => <article key={service.id}>
-        <span className={styles.serviceIcon}><Icon name={serviceIcon(service.slug)} size={25}/></span>
-        <div><h3><Link href={path(`/layanan/${service.slug}`)}>{translate(service.title, locale)}<Arrow diagonal/></Link></h3><p>{translate(service.excerpt, locale)}</p></div>
+        <Link href={path(`/layanan/${service.slug}`)} aria-labelledby={`about-service-${service.slug}`}>
+          <span className={styles.serviceIcon}><Icon name={serviceIcon(service.slug)} size={25}/></span>
+          <div><h3 id={`about-service-${service.slug}`}>{translate(service.title, locale)}</h3><p>{translate(service.excerpt, locale)}</p></div>
+        </Link>
       </article>)}</div>
       <nav className={styles.topicLinks} aria-label={en ? 'Explore services, learning and careers' : 'Jelajahi layanan, kelas, dan karier'}>{copy.links.map(({ href, label, icon }) => <Link href={path(href)} key={href}><Icon name={icon} size={17}/>{label}<Arrow diagonal/></Link>)}</nav>
     </section>

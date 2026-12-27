@@ -110,6 +110,37 @@ test('network engineer profiles show the role toolkit on mobile in both language
   await expect(toolkit.getByText('Kali Linux', { exact: true })).toBeVisible()
 })
 
+test('About links to the community projects and loads the new network logos', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/tentang-kami')
+  await dismissIntroduction(page)
+  const partners = page.getByRole('group', { name: 'Daftar instansi rekan' })
+  for (const slug of ['rw-007-cimuning', 'rw-024-cimuning', 'danau-cipeucang']) {
+    await expect(partners.getByRole('link').and(page.locator(`a[href="/portofolio/${slug}"]`))).toHaveCount(1)
+  }
+  const service = page.locator('#layanan article').filter({ has: page.getByRole('heading', { name: 'Website Development', exact: true }) })
+  await expect(service.locator('h3 svg')).toHaveCount(0)
+  const ubuntu = page.getByRole('link', { name: 'Kenali Ubuntu Server' })
+  await ubuntu.scrollIntoViewIfNeeded()
+  await expect.poll(() => ubuntu.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await service.locator('p').click()
+  await expect(page).toHaveURL(/\/layanan\/website-development$/)
+})
+
+test('Sandi and Riski play distinct profile films on desktop and mobile', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    const mobile = width < 800
+    for (const slug of ['sandi-sanjaya', 'riski-al-hadian-wijaya']) {
+      await page.goto(`/tentang-kami/${slug}`)
+      const video = page.locator('main video')
+      await expect(video).toHaveAttribute('src', new RegExp(`/team/${slug}${mobile ? '-mobile' : ''}\\.mp4`))
+      await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).videoWidth)).toBe(mobile ? 900 : 1440)
+      await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+    }
+  }
+})
+
 test('hero plays the films with their original scene text and simplified controls', async ({ page }) => {
   const promos = ['wasla-website-50rb', 'wasla-katalog-produk', 'wasla-undangan-5rb']
   for (const [width, height] of [[1440, 900], [390, 844]]) {

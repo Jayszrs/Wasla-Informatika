@@ -18,7 +18,7 @@
 .portrait { flex-shrink: 0; border-radius: 50%; object-fit: cover; }
 .dialog {
   position: fixed; inset: auto var(--support-edge) calc(var(--support-gap) + var(--support-keyboard, 0px)) auto;
-  width: min(400px, calc(100vw - 2 * var(--support-edge)));
+  width: min(432px, calc(100vw - 2 * var(--support-edge)));
   max-height: calc(100vh - 32px);
   max-height: calc(var(--support-height, 100dvh) - var(--support-gap) - max(12px, env(safe-area-inset-top, 0px)));
   margin: 0; padding: 0; overflow: hidden; border: 1px solid #adcae4;
@@ -55,7 +55,7 @@
 .answerText pre { margin: 8px 0; padding: 9px; overflow-x: auto; border-radius: 6px; background: #eaf2fa; font-size: .9em; }
 .answer :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #155087; font-size: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .answer svg { width: 15px; }
-.suggestions { display: flex; flex-wrap: wrap; gap: 7px; }
+.suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .suggestions button {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 44px; padding: 6px 10px; border: 1px solid #bbd3ea; border-radius: 9px;
@@ -84,6 +84,9 @@
   margin-bottom: 10px; color: #365875; font-size: 12px;
 }
 .modelProgress progress { flex: 1; min-width: 32px; height: 7px; accent-color: #1760a1; }
+.modelProgress .model { min-height: 32px; }
+.modelSetup { display: flex; align-items: center; gap: 8px 12px; padding-bottom: 6px; color: #365875; font-size: 11px; }
+.modelSetup .model { flex: none; min-height: 44px; }
 .support :is(a, button, textarea, [tabindex]):focus-visible { outline: 2px solid #1760a1; outline-offset: 2px; }
 .header .close:focus-visible { outline-color: #fff; }
 .contacts { display: grid; gap: 9px; overflow: auto; padding: 16px; }
@@ -103,4 +106,7 @@
   .conversation { height: auto; padding: 13px 12px; }
   .answer, .question { font-size: 14px; line-height: 1.55; }
   .composer { padding-inline: 12px; }
+}
+@media(max-width: 360px) {
+  .modelSetup { flex-wrap: wrap; gap: 0; }
 }

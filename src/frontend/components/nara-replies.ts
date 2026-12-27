@@ -1,21 +1,22 @@
 import { accountingConsulting } from '@/shared/accounting-consulting'
 import type { Locale } from '@/shared/i18n'
-import { websitePackages, type WebsitePackage } from '@/shared/website-packages'
+import { formatRupiah, hasPublicPackagePrice, websitePackages, type WebsitePackage } from '@/shared/website-packages'
 import { supportAnswer } from './support-answers'
 
-const websiteSlugs = ['landing-page', 'company-profile-cms', 'web-application'] as const
+const websiteSlugs = ['landing-page', 'company-profile-cms', 'web-application', 'undangan-digital'] as const
 type PlanSlug = typeof websiteSlugs[number]
-export type SupportPlan = Pick<WebsitePackage, 'name'> & { slug: PlanSlug }
+export type SupportPlan = Pick<WebsitePackage, 'name' | 'startingPrice'> & { slug: PlanSlug; price?: number }
 export type NaraReply = ReturnType<typeof supportAnswer> & { plan?: PlanSlug; recipient?: 'jaelani' | 'amat' }
 
 export function supportPlans(plans: WebsitePackage[] | null | undefined): SupportPlan[] {
   return websiteSlugs.flatMap(slug => {
     const plan = (plans ?? websitePackages).find(candidate => candidate.slug === slug)
-    return plan ? [{ slug, name: plan.name }] : []
+    return plan ? [{ slug, name: plan.name, price: hasPublicPackagePrice(plan) ? plan.price : undefined, startingPrice: plan.startingPrice }] : []
   })
 }
 
 function planFrom(text: string): PlanSlug | undefined {
+  if (/\b(undangan (?:digital|online|nikah|pernikahan)|digital invitation|wedding invitation)\b/.test(text)) return 'undangan-digital'
   if (/\b(landing\s?page|halaman promosi|satu halaman)\b/.test(text)) return 'landing-page'
   if (/\b(company\s?profi?le?|company website|profil (?:perusahaan|usaha|bisnis)|compro|cms)\b/.test(text)) return 'company-profile-cms'
   if (/\b(aplikasi web|web app(?:lication)?|aplikasi bisnis)\b/.test(text)) return 'web-application'
@@ -32,6 +33,23 @@ export function naraReply(question: string, locale: Locale, promoActive: boolean
   const catalog = { label: en ? 'See packages' : 'Lihat rincian paket', href: '/paket-website' }
   const consultation = { label: en ? 'Discuss my project' : 'Bahas proyek saya', href: '/kontak#konsultasi-form' }
   const asksPrice = /\b(harga(?:nya)?|biaya(?:nya)?|budget|estimasi|ongkos(?:nya)?|tarif|berapa duit|berapa juta|cost|price|pricing|how much)\b/.test(text)
+  const project = /\b(?:rw\s*0{0,2}(7|24)|danau\s+cipeucang|cipeucang\s+lake|kiyometa)\b/.exec(text)
+
+  if (project && !asksPrice) {
+    const rw = project[1]?.padStart(3, '0')
+    const danau = project[0].includes('cipeucang')
+    const slug = rw ? `rw-${rw}-cimuning` : danau ? 'danau-cipeucang' : 'kiyometa'
+    const description = rw
+      ? (en ? `RW ${rw} Cimuning is a demo neighbourhood website with residents’ guides, a management directory, facilities, and a gallery.` : `Profil RW ${rw} Cimuning adalah rancangan website warga dengan panduan layanan, daftar pengurus, fasilitas, dan galeri.`)
+      : danau
+        ? (en ? 'The Danau Cipeucang profile includes visitor information, a map, and a gallery of illustrations.' : 'Profil Danau Cipeucang memuat informasi kunjungan, peta, dan galeri ilustrasi.')
+        : (en ? 'The Kiyometa company profile showcases its brand, services, and contact information.' : 'Company profile Kiyometa memperkenalkan merek, layanan, dan kontak perusahaan.')
+    return { text: description, intent: 'portfolio', link: { label: en ? 'Open project' : 'Lihat proyek', href: `/portofolio/${slug}` } }
+  }
+  if (/\b(ubuntu|mikrotik|wireshark|pfsense|wireguard|tools jaringan|network tools)\b/.test(text) && /\b(pakai|tools|teknologi|wasla|stack|use)\b/.test(text)) return {
+    text: en ? 'We use tools such as Ubuntu Server for server administration, MikroTik RouterOS for routing, Wireshark for diagnostics, and WireGuard for remote access.' : 'Contoh perangkat yang kami gunakan antara lain Ubuntu Server untuk administrasi server, MikroTik RouterOS untuk routing, Wireshark untuk diagnostik, dan WireGuard untuk akses jarak jauh.',
+    link: { label: en ? 'See our network tools' : 'Lihat teknologi jaringan', href: '/tentang-kami#teknologi-tim' }, intent: 'networking',
+  }
 
   if (/^(?:halo|hai|hi|hello|hey|pagi|siang|malam|permisi)[!.,\s]*$/.test(text)) return {
     text: en ? 'Hi, I’m Nara. What are you working on?' : 'Halo, aku Nara. Lagi mau bikin sesuatu atau ada yang ingin ditanyain tentang Wasla?',
@@ -55,6 +73,17 @@ export function naraReply(question: string, locale: Locale, promoActive: boolean
     link: { label: en ? 'Accounting implementation' : 'Layanan aplikasi akuntansi', href: accountingConsulting.path },
     intent: 'consult',
   }
+  if (plan?.price !== undefined && (asksPrice || budget || plan.slug === 'undangan-digital')) {
+    const price = formatRupiah(plan.price)
+    const amount = plan.startingPrice ? (en ? `starts at ${price}` : `mulai ${price}`) : price
+    const invitation = plan.slug === 'undangan-digital'
+    return {
+      text: invitation
+        ? (en ? `A digital invitation is ${amount} per invitation. You get a template, event details, and a shareable link.` : `Undangan digital ${amount} per undangan. Kamu bisa memilih tema, menambahkan detail acara, dan membagikan tautannya.`)
+        : (en ? `A landing page ${amount}. It works well for promoting one service or product. What do you want visitors to do on the page?` : `Landing page ${amount}, cocok untuk promosi satu layanan atau produk. Kamu ingin pengunjung lihat katalog, isi formulir, atau langsung chat?`),
+      link: catalog, plan: plan.slug, intent: 'price',
+    }
+  }
   if (plan && (asksPrice || budget) && !/\b(promo|diskon|discount)\b/.test(text)) {
     const scope = plan.slug === 'company-profile-cms'
       ? (en ? 'That includes a CMS so your team can update the site.' : 'Sudah termasuk CMS, jadi tim kamu bisa update konten sendiri.')
@@ -70,12 +99,14 @@ export function naraReply(question: string, locale: Locale, promoActive: boolean
       link: budget ? consultation : catalog, plan: plan.slug, intent: 'price',
     }
   }
-  if (reply.intent === 'price' && plans.length && !chosenPlan) {
+  if (asksPrice && reply.link?.href === '/paket-website' && plans.length && !chosenPlan) {
+    const from = plans.find(item => item.slug === 'landing-page')?.price
+    const starting = from === undefined ? '' : en ? `A landing page starts at ${formatRupiah(from)}. ` : `Landing page mulai ${formatRupiah(from)}. `
     return {
       ...reply, link: catalog,
       text: en
-        ? 'We can adapt the project scope to your budget. Is the website for a campaign, a company profile, or something your team will use for daily operations?'
-        : 'Bisa disesuaikan sama budget kamu. Websitenya buat promosi satu layanan, profil usaha, atau dipakai tim untuk kerja sehari-hari? Dari situ kita bisa pilih paket yang paling dekat.',
+        ? `${starting}Is the website for a campaign, a company profile, or something your team will use for daily operations?`
+        : `${starting}Websitenya buat promosi, profil usaha, atau dipakai tim untuk kerja sehari-hari? Dari situ kita bisa pilih paket yang sesuai.`,
     }
   }
   if (/\b(cms|dashboard konten)\b/.test(text) && /\b(artinya|maksudnya|apa itu|apa sih|what is)\b/.test(text)) return {

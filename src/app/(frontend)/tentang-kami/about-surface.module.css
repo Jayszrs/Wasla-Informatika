@@ -36,13 +36,13 @@
 
 .services { scroll-margin-top: 82px; padding-block: clamp(40px,7vw,88px); }
 .catalog { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-.catalog article { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 12px; align-items: start; min-width: 0; padding: 14px; border: 1px solid #c8dcec; border-radius: 12px; background: #f6fafe; }
+.catalog article > a { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 12px; align-items: start; min-height: 100%; min-width: 0; padding: 14px; border: 1px solid #c8dcec; border-radius: 12px; background: #f6fafe; }
 .catalog article:nth-child(3n+2) .serviceIcon { background: #fff1d7; color: #88500e; }
 .serviceIcon { width: 44px; height: 44px; }
-.catalog h3 { font-size: 16px; line-height: 1.35; }
-.catalog h3 a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-.catalog h3 a:hover { color: #145d99; }
-.catalog h3 svg, .topicLinks svg { flex: none; width: 15px; height: 15px; }
+.catalog h3 { display: flex; align-items: center; min-height: 44px; font-size: 16px; line-height: 1.35; }
+.catalog a:hover, .catalog a:focus-visible { border-color: #7daed3; }
+.catalog a:hover h3 { color: #145d99; }
+.topicLinks svg { flex: none; width: 15px; height: 15px; }
 .catalog p { margin-top: 3px; color: #36506c; font-size: 14px; }
 .topicLinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .topicLinks a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 7px 10px; border: 1px solid #caddec; border-radius: 8px; color: #164d7f; font-size: 13px; font-weight: 600; }
@@ -60,5 +60,5 @@
   .personIntro { padding: 11px 9px 8px; }
   .profileArrow { position: static; margin-top: 6px; }
   .tags { padding-inline: 9px; }
-  .catalog article { padding: 12px; }
+  .catalog article > a { padding: 12px; }
 }

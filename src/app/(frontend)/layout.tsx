@@ -109,7 +109,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <div className="footer-bottom"><span>&copy; {new Date().getFullYear()} Wasla Informatika</span><div><Link href={path('/privasi')}>{en ? 'Privacy' : 'Privasi'}</Link><a href="#top">{en ? 'Back to top' : 'Kembali ke atas'}</a></div></div>
       </div>
     </footer>
-    <SupportWidget contacts={contacts} promoActive={isYearEndPromoActive()} plans={supportPlans(settings.websitePackages)}/>
+    <SupportWidget key={locale} contacts={contacts} promoActive={isYearEndPromoActive()} plans={supportPlans(settings.websitePackages)}/>
     {process.env.VERCEL === '1' && <SiteMeasurements/>}
   </LocaleProvider></body></html>
 }

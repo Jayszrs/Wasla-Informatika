@@ -14,6 +14,8 @@ const members = {
   'muhammad-lakchamana': ['laksa.png', '#d6a58c', 'M-80 39h42V-34H1v73h42V-49h36'],
   'adelya-amanda': ['adelya-amanda-hd.png', '#c8a6d7', 'M-65-61h54v122h-54zm78 16h55v106H13zM-65 42h54m24 0h55'],
   marhakim: ['marhakim.webp', '#cdbb83', 'M-74-58H75V58H-74zM-74-20H75M-74 18H75M19-58V58'],
+  'sandi-sanjaya': ['sandi-sanjaya-cutout.webp', '#6fc4c4', 'M0-40V-4M-56 40V16H56V40M0-4V40M-10-59H10V-40H-10ZM-66 40H-46V58H-66ZM-10 40H10V58H-10ZM46 40H66V58H46Z'],
+  'riski-al-hadian-wijaya': ['riski-al-hadian-wijaya-cutout.webp', '#9dadf0', 'M-66-50H66V-12H-66ZM-66 2H66V40H-66ZM-49-31H-39M-49 21H-39M5-31H48M5 21H48M-28 54H28', .73],
 }
 
 const ffmpeg = process.env.WASLA_FFMPEG || 'ffmpeg'
@@ -97,13 +99,13 @@ try {
   for (const name of names) {
     const member = members[name]
     if (!member) throw new Error(`Unknown team member: ${name}`)
-    const [filename, accent, motif] = member
+    const [filename, accent, motif, mobileWidth = .6] = member
     const source = resolve('public/images/team', filename)
     for (const portrait of [false, true]) {
       const [width, height] = portrait ? [900, 1066] : [1440, 1020]
       const face = await sharp(source)
         .trim({ background: '#00000000', threshold: 8 })
-        .resize({ width: Math.floor(width * (portrait ? .6 : .54)), height: Math.floor(height * .74), fit: 'inside' })
+        .resize({ width: Math.floor(width * (portrait ? mobileWidth : .54)), height: Math.floor(height * .74), fit: 'inside' })
         .png().toBuffer()
       const layers = await Promise.all([
         sharp(backdrop(width, height, accent)).png().toBuffer(),

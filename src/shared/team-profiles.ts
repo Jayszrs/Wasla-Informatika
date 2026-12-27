@@ -23,6 +23,7 @@ export function teamPortrait(member: Team) {
 const teamFilms = new Set([
   'ahmad-suroso', 'subandri', 'bayu-saputra', 'jaelani-surya-saputra',
   'al-hafiz-taufikur-rohman', 'muhammad-lakchamana', 'adelya-amanda', 'marhakim',
+  'sandi-sanjaya', 'riski-al-hadian-wijaya',
 ])
 
 export function teamFilm(member: Team) {
