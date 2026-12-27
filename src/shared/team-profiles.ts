@@ -65,7 +65,7 @@ const profiles: Record<string, ProfileDetails> = {
     cardLabels: ['Figma', 'FigJam', 'Penpot', 'React'],
     focus: ['Riset pengguna', 'Alur pengguna dan prototipe', 'Sistem desain', 'Aksesibilitas antarmuka'],
     tools: stack('Figma', 'FigJam', 'Penpot', 'Framer', 'Adobe Illustrator', 'Adobe Photoshop', 'Storybook'),
-    stack: stack('HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Tailwind CSS'),
+    stack: stack('HTML', 'CSS', 'JavaScript', 'TypeScript', 'Python', 'PHP', 'SQL', 'React', 'Next.js', 'Tailwind CSS'),
   },
   subandri: {
     experience: subandriExperience.map(([title, detail]) => ({ title, detail })),
