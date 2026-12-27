@@ -73,7 +73,7 @@ async function capture(project) {
 
 try {
   // Two independent sites at a time keeps browser and image memory bounded.
-  const selected = only ? projects.filter(project => only.split(',').includes(project.slug)) : projects
+  const selected = projects.filter(project => !project.authenticatedCapture && (!only || only.split(',').includes(project.slug)))
   for (let index = 0; index < selected.length; index += 2) {
     const results = await Promise.allSettled(selected.slice(index, index + 2).map(capture))
     await fs.writeFile('docs/evidence/new-project-captures.json', JSON.stringify(captures, null, 2) + '\n')

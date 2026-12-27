@@ -109,5 +109,24 @@
       { "name": "pemulihan", "path": "/forgot-password", "caption": "Halaman pemulihan akses DH OCC tanpa mengirim permintaan reset." },
       { "name": "mobile", "mobile": true, "caption": "Halaman login DH OCC pada layar ponsel; dashboard memerlukan akun." }
     ]
+  },
+  {
+    "title": "Sistem Pembayaran SPP",
+    "slug": "sistem-pembayaran-spp",
+    "category": "Aplikasi Web",
+    "excerpt": "Aplikasi administrasi pembayaran SPP dengan pencatatan tagihan siswa dan laporan penerimaan per unit sekolah.",
+    "challenge": "Operator sekolah membutuhkan satu tempat untuk memeriksa tagihan siswa, mencatat penerimaan, dan meninjau transaksi menurut unit serta periode.",
+    "solution": "Aplikasi memisahkan akses per unit, daftar siswa, pencatatan pembayaran, status tagihan, dan laporan keuangan. Dasbor merangkum aktivitas transaksi harian.",
+    "results": "Galeri menampilkan antarmuka aplikasi dari instalasi lokal dengan data contoh.",
+    "externalLink": "https://wasla-payment.cimuning.com/login.php",
+    "authenticatedCapture": true,
+    "screens": [
+      { "name": "dashboard", "caption": "Dasbor transaksi harian dengan ringkasan penerimaan per unit." },
+      { "name": "data-siswa", "caption": "Daftar siswa demo dengan pencarian dan filter kelas." },
+      { "name": "pembayaran", "caption": "Formulir pembayaran dan rincian tagihan untuk siswa demo." },
+      { "name": "laporan", "caption": "Laporan penerimaan dan transaksi sekolah dengan data contoh." },
+      { "name": "login", "caption": "Halaman masuk Sistem Pembayaran SPP." },
+      { "name": "mobile", "mobile": true, "caption": "Tampilan Sistem Pembayaran SPP pada layar ponsel." }
+    ]
   }
 ]

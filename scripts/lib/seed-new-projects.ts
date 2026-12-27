@@ -5,9 +5,10 @@ import { stat } from 'node:fs/promises'
 import projects from '../../src/shared/data/website-projects.json' with { type: 'json' }
 import { validateDocument } from '../../src/backend/content-validation'
 
-export async function seedNewProjects(client: PoolClient) {
+export async function seedNewProjects(client: PoolClient, onlySlug?: string) {
   const pending = []
   for (const [index, project] of projects.entries()) {
+    if (onlySlug && project.slug !== onlySlug) continue
     const existing = await client.query("SELECT 1 FROM studio_documents WHERE collection='projects' AND data->>'slug'=$1", [project.slug])
     if (existing.rowCount) continue
     const { screens, ...content } = project

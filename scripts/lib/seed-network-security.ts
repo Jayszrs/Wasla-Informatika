@@ -23,31 +23,52 @@ async function insertPublished(client: PoolClient, collection: string, data: Rec
 
 export async function seedNetworkEngineers(client: PoolClient) {
   const engineers = [
-    { name: 'Sandi Sanjaya', filename: 'sandi-sanjaya.webp', order: 9 },
-    { name: 'RISKI AL HADIAN WIJAYA', filename: 'riski-al-hadian-wijaya.webp', order: 10 },
+    { name: 'Sandi Sanjaya', slug: 'sandi-sanjaya', order: 9 },
+    { name: 'Riski Al Hadian Wijaya', slug: 'riski-al-hadian-wijaya', order: 10 },
   ]
-  const added: string[] = []
+  const published: string[] = []
 
-  for (const { name, filename, order } of engineers) {
-    const existing = await client.query("SELECT 1 FROM studio_documents WHERE collection='team' AND lower(trim(data->>'name'))=$1", [name.toLowerCase()])
-    if (existing.rowCount) continue
+  for (const { name, slug, order } of engineers) {
+    const { rows: [existing] } = await client.query(`
+      SELECT member.id,member.data,media.data->>'url' AS photo_url
+      FROM studio_documents member
+      LEFT JOIN studio_documents media ON media.collection='media' AND media.id::text=member.data->>'photo'
+      WHERE member.collection='team' AND lower(trim(member.data->>'name'))=$1
+      LIMIT 1 FOR UPDATE OF member
+    `, [name.toLowerCase()])
+    const replacePortrait = !existing?.data.photo || existing.photo_url === `/images/team/${slug}.webp`
+    const formatName = existing && existing.data.name === name.toUpperCase()
+    if (existing && !replacePortrait && !formatName) continue
 
-    const url = `/images/team/${filename}`
-    const file = `public${url}`
-    const [{ width, height }, { size: filesize }] = await Promise.all([sharp(file).metadata(), stat(file)])
-    const media = await client.query("SELECT id FROM studio_documents WHERE collection='media' AND data->>'url'=$1 LIMIT 1", [url])
-    const photo = media.rows[0] ? Number(media.rows[0].id) : await insertPublished(client, 'media', {
-      filename, url, width, height, filesize, mimeType: 'image/webp', alt: `Foto profil ${name}`,
-    })
+    let photo = existing?.data.photo
+    if (replacePortrait) {
+      const filename = `${slug}-cutout.webp`
+      const url = `/images/team/${filename}`
+      const file = `public${url}`
+      const [{ width, height, hasAlpha }, { size: filesize }] = await Promise.all([sharp(file).metadata(), stat(file)])
+      if (!width || !height || !hasAlpha) throw new Error(`Expected a transparent portrait for ${name}.`)
+      const media = await client.query("SELECT id FROM studio_documents WHERE collection='media' AND data->>'url'=$1 LIMIT 1", [url])
+      photo = media.rows[0] ? Number(media.rows[0].id) : await insertPublished(client, 'media', {
+        filename, url, width, height, filesize, mimeType: 'image/webp', alt: `Foto profil ${name}`,
+      })
+    }
+
+    if (existing) {
+      const data = { ...existing.data, photo, name: formatName ? name : existing.data.name }
+      await client.query("UPDATE studio_documents SET data=$2,published=$2,revision=revision+1,updated_at=now() WHERE collection='team' AND id=$1", [existing.id, data])
+      await client.query("INSERT INTO studio_revisions(collection,document_id,data,actor) VALUES('team',$1,$2,'owner-request:team-portraits')", [existing.id, data])
+      published.push(name)
+      continue
+    }
     const parsed = validateDocument('team', {
       name, role: 'Network & Cybersecurity Engineer', biography: 'Menangani infrastruktur jaringan dan keamanan siber di Wasla Informatika.', order, photo,
     })
     if (!parsed.data) throw new Error(parsed.error)
     await insertPublished(client, 'team', parsed.data)
-    added.push(name)
+    published.push(name)
   }
 
-  return added
+  return published
 }
 
 export async function seedNetworkSecurity(client: PoolClient) {

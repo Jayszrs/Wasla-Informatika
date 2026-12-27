@@ -50,30 +50,4 @@ export const heroFilms = {
 export type HeroFilmName = keyof typeof heroFilms
 export const heroFilmPath = (film: Film) => '/film/' + film.slug
 
-// These cue points match the scene cuts in scripts/render-hero-motion.mjs.
-export const heroSceneStarts = [0, 7.5, 17, 27.5, 38, 49] as const
-
-export const heroSceneTitles = {
-  welcome: {
-    id: ['Desain dan pengembangan web', 'Website untuk bisnis', 'Aplikasi untuk operasional', 'Portal layanan warga', 'Sistem untuk sekolah', 'Jelajahi karya Wasla'],
-    en: ['Web design and development', 'Websites for businesses', 'Apps for daily operations', 'Resident service portals', 'Systems for schools', 'Explore Wasla’s work'],
-  },
-  learning: {
-    id: ['Materi, latihan, dan kuis', 'Coding web dasar', 'Jaringan komputer', 'Keamanan siber defensif', 'Belajar sesuai waktumu', 'Pilih kelas IT'],
-    en: ['Lessons, exercises, and quizzes', 'Web coding basics', 'Computer networks', 'Defensive cybersecurity', 'Learn at your own pace', 'Choose an IT class'],
-  },
-  career: {
-    id: ['Temukan peluang karier', 'Pilih bidang yang cocok', 'Periksa lokasi, syarat, dan tenggat', 'Siapkan CV dan portofolio', 'Lamar dari sumber resmi', 'Jelajahi direktori Karier'],
-    en: ['Find career opportunities', 'Choose a field that fits', 'Check location, requirements, and deadline', 'Prepare your CV and portfolio', 'Apply through the original listing', 'Explore the career directory'],
-  },
-  offer: {
-    id: ['Mulai dari kebutuhanmu', 'Tentukan tujuan website', 'Desain desktop dan ponsel', 'Bahas fitur dan anggaran', 'Siapkan brief singkat', 'Konsultasi dengan Wasla'],
-    en: ['Start with what you need', 'Set goals for your website', 'Desktop and phone design', 'Discuss features and budget', 'Prepare a short brief', 'Talk to Wasla'],
-  },
-} satisfies Record<Exclude<HeroFilmName, 'film'>, Record<'id' | 'en', readonly string[]>>
-
 export const heroPlaybackAsset = (path: string) => path + '?v=20261226-hd'
-
-export function heroBackdropAsset(name: HeroFilmName, path: string) {
-  return heroPlaybackAsset(name === 'film' ? path : path.replace(/\.(mp4|webp)$/, '-backdrop.$1'))
-}

@@ -50,6 +50,13 @@ const translations: Record<string, { excerpt: string; challenge: string; solutio
     results: 'The portal provides publicly accessible login and account recovery pages. Mockups show only those public pages on desktop and mobile; authenticated dashboard features and operational data are not shown or claimed to have been tested.',
     captions: ['DH OCC login page introducing the operator assignment system.', 'The DH OCC account recovery page, without sending a reset request.', 'The DH OCC login page on a phone; the dashboard requires an account.'],
   },
+  'sistem-pembayaran-spp': {
+    excerpt: 'A web application for school tuition administration, with student bills and revenue reports by school unit.',
+    challenge: 'School operators need one place to check student bills, record payments, and review transactions by school unit and period.',
+    solution: 'The app provides unit-based access, a student directory, payment entry, bill status, and financial reports. A dashboard summarises daily transactions.',
+    results: 'The gallery shows the application running locally with sample data.',
+    captions: ['Daily transaction dashboard with revenue summaries by school unit.', 'Demo student directory with search and class filters.', 'Payment form and bill details for a demo student.', 'School revenue and transaction report with sample data.', 'School Tuition Payment System sign-in page.', 'School Tuition Payment System on a phone.'],
+  },
 }
 
 export const englishProjects: Record<string, string> = {
@@ -58,6 +65,7 @@ export const englishProjects: Record<string, string> = {
   'Profil RW 024 Cimuning': 'RW 024 Cimuning Profile',
   'Profil RW 007 Cimuning': 'RW 007 Cimuning Profile',
   'Surat Pengantar Digital Cimuning': 'Cimuning Digital Letter Service',
+  'Sistem Pembayaran SPP': 'School Tuition Payment System',
 }
 for (const project of projects) {
   const translated = translations[project.slug]

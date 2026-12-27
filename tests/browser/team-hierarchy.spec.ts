@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { dismissDailyOffer, dismissIntroduction } from './helpers/introduction'
-import { heroBackdropAsset, heroFilms } from '../../src/shared/hero-films'
+import { heroFilms, heroPlaybackAsset } from '../../src/shared/hero-films'
 
 test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -19,7 +19,7 @@ test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', asy
     await expect(deputy.locator('a strong').first()).toHaveText('Bayu Saputra')
     await expect(members.locator('a strong')).toHaveText([
       'Jaelani Surya Saputra', 'Al Hafiz Taufikur Rohman', 'Muhammad Lakchamana', 'Adelya Amanda',
-      'Sandi Sanjaya', 'RISKI AL HADIAN WIJAYA',
+      'Sandi Sanjaya', 'Riski Al Hadian Wijaya',
     ])
     const cards = await chart.getByRole('link').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
     expect(cards[0].top).toBe(cards[1].top)
@@ -77,13 +77,13 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   const members = chart.locator(':scope > li > div > ul > li > div > ul > li')
   const adelya = members.getByRole('link', { name: /Adelya Amanda/ })
   await expect(adelya).toHaveAttribute('href', '/tentang-kami/adelya-amanda')
-  for (const [name, slug] of [['Sandi Sanjaya', 'sandi-sanjaya'], ['RISKI AL HADIAN WIJAYA', 'riski-al-hadian-wijaya']]) {
+  for (const [name, slug] of [['Sandi Sanjaya', 'sandi-sanjaya'], ['Riski Al Hadian Wijaya', 'riski-al-hadian-wijaya']]) {
     const card = members.getByRole('link', { name: new RegExp(name) })
     await expect(card).toHaveAttribute('href', `/tentang-kami/${slug}`)
     await expect(card).toContainText('Network & Cybersecurity Engineer')
     const portrait = card.locator('img')
     await portrait.scrollIntoViewIfNeeded()
-    await expect(portrait).toHaveAttribute('src', new RegExp(`${slug}\\.webp`))
+    await expect(portrait).toHaveAttribute('src', new RegExp(`${slug}-cutout\\.webp`))
     await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   }
   await expect(chart.getByRole('link', { name: /Difa Alfaruq/i })).toHaveCount(0)
@@ -92,14 +92,15 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   await expect(page.getByRole('heading', { name: 'Adelya Amanda' })).toBeVisible()
 })
 
-test('hero preserves the original opening and carries sound across one-minute slides', async ({ page }) => {
+test('hero plays the films with their original scene text and simplified controls', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
     await dismissDailyOffer(page)
     const film = page.locator('main video').first()
-    const caption = page.locator('[data-hero-caption]')
-    await expect(caption).toHaveText(heroFilms.film.id.title)
+    const hero = page.getByRole('region', { name: 'Sorotan Wasla' })
+    await expect(hero.locator('[data-hero-caption]')).toHaveCount(0)
+    await expect(hero.getByRole('button', { name: /Jeda.*video hero/i })).toHaveCount(0)
     await expect(film).toBeVisible()
     const bounds = (await film.boundingBox())!
     expect(bounds.x).toBe(0)
@@ -110,7 +111,7 @@ test('hero preserves the original opening and carries sound across one-minute sl
     expect(await film.evaluate(v => (v as HTMLVideoElement).controls)).toBe(false)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(true)
-    await expect(film).toHaveAttribute('src', heroBackdropAsset('film', width <= 730 ? heroFilms.film.mobileSource : heroFilms.film.source))
+    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? heroFilms.film.mobileSource : heroFilms.film.source))
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 1920)
     const controls = page.getByRole('group', { name: 'Pilih slide' })
     const sound = controls.getByRole('button', { name: 'Nyalakan suara' })
@@ -122,19 +123,16 @@ test('hero preserves the original opening and carries sound across one-minute sl
     await sound.click()
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
-    await expect(film).toHaveAttribute('src', heroBackdropAsset('welcome', width <= 730 ? heroFilms.welcome.mobileSource : heroFilms.welcome.source))
-    await expect(caption).toHaveText('Desain dan pengembangan web')
-    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 1920)
+    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? heroFilms.welcome.mobileSource : heroFilms.welcome.source))
+    await expect(hero.getByRole('link', { name: 'Tonton film' })).toHaveCount(0)
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 2560)
     await expect(controls.getByRole('button', { name: 'Kelas IT', exact: true })).toHaveCount(0)
     await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
-    await expect(film).toHaveAttribute('src', heroBackdropAsset('learning', width <= 730 ? heroFilms.learning.mobileSource : heroFilms.learning.source))
+    await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? heroFilms.learning.mobileSource : heroFilms.learning.source))
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeCloseTo(60, 0)
-    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 864 : 1920)
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 2560)
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
     expect(await film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
-    await expect(caption).toHaveText('Materi, latihan, dan kuis')
-    await film.evaluate(video => { (video as HTMLVideoElement).currentTime = 8 })
-    await expect(caption).toHaveText('Coding web dasar')
     await expect(page.locator('main video')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Tanya Nara' })).toBeHidden()
     if (width <= 730) {
@@ -145,10 +143,9 @@ test('hero preserves the original opening and carries sound across one-minute sl
       if (!(await page.locator(`#hero-${chapter}`).count())) continue
       await controls.getByRole('button', { name: 'Slide berikutnya' }).click()
       const media = heroFilms[chapter]
-      await expect(film).toHaveAttribute('src', heroBackdropAsset(chapter, width <= 730 ? media.mobileSource : media.source))
-      await expect(caption).toHaveText(chapter === 'career' ? 'Temukan peluang karier' : 'Mulai dari kebutuhanmu')
+      await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? media.mobileSource : media.source))
       await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
-      await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 864 : 1920)
+      await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).videoWidth)).toBe(width <= 730 ? 1080 : 2560)
     }
   }
 })
