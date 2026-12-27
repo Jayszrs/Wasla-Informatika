@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { localizedPath, type Locale } from '@/shared/i18n'
 import { isYearEndPromoActive, yearEndPromo } from '@/shared/year-end-promo'
-import { waslaPromos, type VideoLibraryItem } from '@/shared/video-library'
-import { HeroCarousel } from './hero-carousel'
+import { waslaPromos, waslaPromoMobile, type VideoLibraryItem } from '@/shared/video-library'
+import { HeroCarousel, type HeroPromo } from './hero-carousel'
 import type { HighlightSubject } from './highlight-art'
 import styles from './highlights-hero.module.css'
 
@@ -32,7 +32,12 @@ const chapters = {
 export function HighlightsHero({ locale, videos }: { locale: Locale; videos: VideoLibraryItem[] }) {
   const subjects: HighlightSubject[] = ['welcome', 'learning', 'career']
   if (isYearEndPromoActive()) subjects.push('offer')
-  const promos = waslaPromos.flatMap(promo => videos.filter(item => item.key === promo.key && item.nativeURL))
+  const promos = waslaPromos.filter(item => !item.portrait).flatMap(({ key }): HeroPromo[] => {
+    const film = videos.find(item => item.key === key && item.nativeURL)
+    if (!film?.nativeURL) return []
+    const mobile = waslaPromoMobile(film)
+    return [{ key, title: film.title, source: film.nativeURL, poster: film.posterURL, mobileSource: mobile?.nativeURL ?? film.nativeURL, mobilePoster: mobile?.posterURL ?? film.posterURL }]
+  })
   return <HeroCarousel promos={promos} chapters={subjects.map(subject => {
     const chapter = chapters[subject]
     const copy = chapter[locale]

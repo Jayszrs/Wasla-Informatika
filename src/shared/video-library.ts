@@ -20,6 +20,15 @@ export const waslaPromos: VideoLibraryItem[] = [
   nativeURL: `/videos/${item.key}.mp4`, posterURL: `/images/video-portfolio/${item.key}.jpg`, featured: false,
 }))
 
+export const waslaCataloguePortraitKey = 'wasla-katalog-produk-vertikal'
+
+export function waslaPromoMobile(item: VideoLibraryItem) {
+  const promo = waslaPromos.find(candidate => !candidate.portrait && candidate.nativeURL === item.nativeURL)
+  if (!promo) return
+  const key = `${promo.key}-vertikal`
+  return { nativeURL: `/videos/${key}.mp4`, posterURL: `/images/video-portfolio/${key}.jpg`, portrait: true }
+}
+
 export const initialVideoItems: VideoLibraryItem[] = [
   ...portfolioVideos.map(video => ({
     key: video.id, title: video.title, category: video.kind, channel: 'Pilihan', provider: 'youtube' as const,

@@ -111,7 +111,7 @@ test('network engineer profiles show the role toolkit on mobile in both language
 })
 
 test('hero plays the films with their original scene text and simplified controls', async ({ page }) => {
-  const promos = ['wasla-website-50rb', 'wasla-katalog-produk', 'wasla-undangan-5rb', 'wasla-katalog-produk-vertikal']
+  const promos = ['wasla-website-50rb', 'wasla-katalog-produk', 'wasla-undangan-5rb']
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
@@ -119,7 +119,7 @@ test('hero plays the films with their original scene text and simplified control
     const film = page.locator('main video').first()
     const hero = page.getByRole('region', { name: 'Sorotan Wasla' })
     await expect(hero.locator('[data-hero-caption]')).toHaveCount(0)
-    await expect(hero.getByRole('button', { name: /Jeda.*video hero/i })).toHaveCount(0)
+    await expect(hero.getByRole('button', { name: /^(Video promosi|Kembali ke sorotan)$/ })).toHaveCount(0)
     await expect(film).toBeVisible()
     const bounds = (await film.boundingBox())!
     expect(bounds.x).toBe(0)
@@ -143,20 +143,28 @@ test('hero plays the films with their original scene text and simplified control
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).muted)).toBe(false)
     const next = controls.getByRole('button', { name: 'Slide berikutnya' })
     const previous = controls.getByRole('button', { name: 'Slide sebelumnya' })
-    const promo = hero.locator('[data-promo-slide] video')
+    const promoSource = (slug: string) => heroPlaybackAsset(`/videos/${slug}${width <= 730 ? '-vertikal' : ''}.mp4`)
     await next.click()
-    await expect(promo).toHaveAttribute('src', `/videos/${promos[0]}.mp4`)
+    await expect(film).toHaveAttribute('src', promoSource(promos[0]))
+    await controls.getByRole('button', { name: 'Jeda video', exact: true }).click()
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).paused)).toBe(true)
+    await controls.getByRole('button', { name: 'Putar video', exact: true }).click()
+    await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).paused)).toBe(false)
     await previous.click()
     await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? heroFilms.film.mobileSource : heroFilms.film.source))
     await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).duration)).toBeGreaterThan(0)
     await film.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15 })
     for (const slug of promos) {
-      await expect(promo).toHaveAttribute('src', `/videos/${slug}.mp4`)
+      await expect(film).toHaveAttribute('src', promoSource(slug))
       await expect(hero.locator('[data-promo-slide]:visible')).toHaveAttribute('data-promo-slide', slug)
-      await expect(hero.locator('[data-promo-slide] video')).toHaveCount(1)
-      await expect.poll(() => promo.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
-      expect(await promo.evaluate(v => (v as HTMLVideoElement).videoHeight > (v as HTMLVideoElement).videoWidth)).toBe(slug.endsWith('-vertikal'))
-      await promo.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15 })
+      await expect(hero.locator('video')).toHaveCount(1)
+      await expect.poll(() => film.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+      expect(await film.evaluate(v => (v as HTMLVideoElement).videoHeight > (v as HTMLVideoElement).videoWidth)).toBe(width <= 730)
+      const promoBounds = (await film.boundingBox())!
+      expect(promoBounds).toMatchObject({ x: 0, y: 0, width })
+      expect(promoBounds.height).toBeGreaterThanOrEqual(height)
+      await expect(film).toHaveCSS('object-fit', 'cover')
+      await film.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15 })
     }
     await expect(film).toHaveAttribute('src', heroPlaybackAsset(width <= 730 ? heroFilms.welcome.mobileSource : heroFilms.welcome.source))
     await expect(hero.getByRole('link', { name: 'Tonton film' })).toHaveCount(0)

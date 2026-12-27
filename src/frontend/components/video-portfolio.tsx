@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
-import { initialVideoItems, type VideoLibraryItem } from '@/shared/video-library'
+import { initialVideoItems, waslaCataloguePortraitKey, waslaPromoMobile, type VideoLibraryItem } from '@/shared/video-library'
+import { heroPortraitMedia } from '@/shared/hero-films'
 import { parseVideoSource } from '@/shared/video-source'
 import { useLocale } from './locale-provider'
 import { Arrow } from './icons'
@@ -32,8 +33,9 @@ export function PortfolioNavigation() {
   return <nav className={`${styles.navigation} wrap`} aria-label={en ? 'Portfolio formats' : 'Format portofolio'}><a href="#website-portfolio">{en ? 'Websites & applications' : 'Website & aplikasi'}</a><a href="#video-portfolio">{en ? 'Video & creative work' : 'Video & karya kreatif'}<Arrow/></a></nav>
 }
 
-export function VideoPortfolio({ showAll = false, items = initialVideoItems }: { showAll?: boolean; items?: VideoLibraryItem[] }) {
+export function VideoPortfolio({ showAll = false, items: galleryItems = initialVideoItems }: { showAll?: boolean; items?: VideoLibraryItem[] }) {
   const en = useLocale() === 'en'
+  const items = galleryItems.filter(item => item.key !== waslaCataloguePortraitKey)
   const heading = useId()
   const galleryId = useId()
   const playerTitle = useId()
@@ -49,7 +51,12 @@ export function VideoPortfolio({ showAll = false, items = initialVideoItems }: {
   const channelItems = items.filter(item => item.channel !== 'Pilihan' && (channel === 'all' || item.channel === channel))
   const visibleChannelItems = showAll || expanded ? channelItems : channelItems.slice(0, 6)
   const queue = selected?.channel === 'Pilihan' ? items.filter(item => item.channel === 'Pilihan') : channelItems
-  const open = useCallback((item: VideoLibraryItem) => { setStatus('loading'); setRetry(0); setSelected(item) }, [])
+  const open = useCallback((item: VideoLibraryItem) => {
+    const mobile = matchMedia(heroPortraitMedia).matches ? waslaPromoMobile(item) : undefined
+    setStatus('loading')
+    setRetry(0)
+    setSelected(mobile ? { ...item, ...mobile } : item)
+  }, [])
 
   useEffect(() => {
     const modal = dialog.current
