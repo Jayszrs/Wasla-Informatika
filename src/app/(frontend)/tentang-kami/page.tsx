@@ -88,11 +88,11 @@ export default async function AboutPage() {
           const photo = teamPortrait(member)
           const details = teamDetails(member)
           const technologies = [...(details.stack ?? []), ...(details.tools ?? [])].map(item => item.name)
-          const labels = [...new Set((technologies.length ? technologies : details.focus ?? []))].slice(0, 4)
+          const labels = [...new Set(details.cardLabels ?? (technologies.length ? technologies : details.focus ?? []))].slice(0, 4)
           return <article className={styles.person} key={member.id}>
             <Link className={styles.personLink} href={path(teamPath(member))}>
               <span className={styles.portrait}>{photo?.url ? <Image src={mediaSource(photo.url)} alt="" fill quality={90} sizes="(max-width: 630px) 46vw, (max-width: 1050px) 30vw, 285px"/> : <Icon name="person" size={56}/>}</span>
-              <div className={styles.personIntro}><h3>{member.name}</h3><p>{translate(member.role, locale)}</p><span className={styles.profileArrow}><Arrow diagonal/></span></div>
+              <div className={styles.personIntro}><h3>{member.name}</h3><p>{translate(member.role, locale)}</p></div>
             </Link>
             {!!labels.length && <ul className={styles.tags}>{labels.map(label => {
               const brand = technologyBrand(label)

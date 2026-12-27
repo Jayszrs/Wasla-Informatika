@@ -2,16 +2,16 @@ import type { Media, Project, Service, Post, Team, Faq, Testimonial, ContactSubm
 import { pool } from './database'
 import { editorialCollections } from '../shared/studio-schema'
 import { publicBlobSource } from '@/shared/media'
-import { teamSlug } from '@/shared/team-profiles'
 export type CareerOpportunity = { id: number; title: string; company: string; category: 'lowongan' | 'magang' | 'program'; location?: string; summary?: string; url: string; publishedAt: string; expiresAt?: string }
 export type ContentMap = { media: Media; projects: Project; services: Service; posts: Post; team: Team; faqs: Faq; testimonials: Testimonial; 'contact-submissions': ContactSubmission; 'video-projects': VideoProject; careers: CareerOpportunity }
 export type Doc = Record<string, unknown> & { id: number; revision?: number; updatedAt?: string; createdAt?: string }
 type Row = { id: string; data: Record<string, unknown>; published: Record<string, unknown> | null; revision: number; updated_at: Date; created_at: Date }
 const mediaFields = new Set(['image', 'thumbnail', 'illustration', 'photo', 'heroImage', 'featureImage', 'favicon', 'logoWhite', 'logoNavy', 'clientLogo', 'video'])
-const isRemovedPortrait = (value: unknown) => typeof value === 'string' && /(?:^|\/)difa-alfaruq(?:[.-]|$)/i.test(value)
+const isRemovedPortrait = (value: unknown) => typeof value === 'string'
+  && /(?:^|\/)difa-alfaruq(?:[.-]|$)/i.test(value)
+  && !/(?:^|\/)difa-alfaruq-cutout\.webp$/i.test(value)
 
 function isPublicDocument(collection: string, doc: Doc) {
-  if (collection === 'team') return !/^difa-alfaruq(?:-|$)/.test(teamSlug(String(doc.name || '')))
   if (collection === 'media') return !isRemovedPortrait(doc.filename) && !isRemovedPortrait(doc.url)
   if (collection === 'testimonials') return doc.approved === true
   return true

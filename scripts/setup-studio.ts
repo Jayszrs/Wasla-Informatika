@@ -8,7 +8,7 @@ import { seedNetworkEngineers, seedNetworkSecurity } from './lib/seed-network-se
 import { seedShowcase } from './lib/seed-showcase'
 import { seedAccountingConsulting } from './lib/seed-accounting-consulting'
 import { publishEntryPrices } from './lib/publish-entry-prices'
-import { seedTeamMember } from './lib/seed-team-member'
+import { seedTeamMember, teamAdditions } from './lib/seed-team-member'
 await pool.query(schemaSQL)
 const client = await pool.connect()
 try {
@@ -37,7 +37,9 @@ try {
   if (accounting.length) console.log(`Published ${accounting.join(' and ')}.`)
   const engineers = await seedNetworkEngineers(client)
   if (engineers.length) console.log(`Published ${engineers.join(' and ')}.`)
-  if (await seedTeamMember(client)) console.log('Published Muhammad Faiz Satrio Adhi.')
+  for (const member of Object.values(teamAdditions)) {
+    if (await seedTeamMember(client, member)) console.log(`Published ${member.name}.`)
+  }
   const showcase = await seedShowcase(client)
   console.log(`Published ${showcase.projects} showcase project updates and ${showcase.articles} case studies.`)
   await client.query('COMMIT')

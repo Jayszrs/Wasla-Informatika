@@ -21,6 +21,7 @@ test('Ahmad, Subandri and Marhakim share a branch above Bayu on both pages', asy
       'Jaelani Surya Saputra', 'Al Hafiz Taufikur Rohman', 'Muhammad Lakchamana', 'Adelya Amanda',
       'Sandi Sanjaya', 'Riski Al Hadian Wijaya',
       'Muhammad Faiz Satrio Adhi',
+      'Difa Alfaruq',
     ])
     const cards = await chart.getByRole('link').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
     expect(cards[0].top).toBe(cards[1].top)
@@ -78,7 +79,12 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
   const members = chart.locator(':scope > li > div > ul > li > div > ul > li')
   const adelya = members.getByRole('link', { name: /Adelya Amanda/ })
   await expect(adelya).toHaveAttribute('href', '/tentang-kami/adelya-amanda')
-  for (const [name, slug, role] of [['Sandi Sanjaya', 'sandi-sanjaya', 'Network & Cybersecurity Engineer'], ['Riski Al Hadian Wijaya', 'riski-al-hadian-wijaya', 'Network & Cybersecurity Engineer'], ['Muhammad Faiz Satrio Adhi', 'muhammad-faiz-satrio-adhi', 'Anggota Tim']]) {
+  for (const [name, slug, role] of [
+    ['Sandi Sanjaya', 'sandi-sanjaya', 'Network & Cybersecurity Engineer'],
+    ['Riski Al Hadian Wijaya', 'riski-al-hadian-wijaya', 'Network & Cybersecurity Engineer'],
+    ['Muhammad Faiz Satrio Adhi', 'muhammad-faiz-satrio-adhi', 'Full Stack Engineer'],
+    ['Difa Alfaruq', 'difa-alfaruq', 'UI/UX Specialist'],
+  ]) {
     const card = members.getByRole('link', { name: new RegExp(name) })
     await expect(card).toHaveAttribute('href', `/tentang-kami/${slug}`)
     await expect(card).toContainText(role)
@@ -87,7 +93,10 @@ test('phone layout keeps team members accessible without horizontal scrolling', 
     await expect(portrait).toHaveAttribute('src', new RegExp(`${slug}-cutout\\.webp`))
     await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   }
-  await expect(chart.getByRole('link', { name: /Difa Alfaruq/i })).toHaveCount(0)
+  const difa = page.locator('#tim-wasla article').filter({ has: page.getByRole('heading', { name: 'Difa Alfaruq' }) })
+  await expect(difa.getByRole('link')).toHaveAttribute('href', '/tentang-kami/difa-alfaruq')
+  await expect(difa.getByRole('link').locator('svg')).toHaveCount(0)
+  await expect(difa.getByText('Figma', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   await adelya.click()
   await expect(page.getByRole('heading', { name: 'Adelya Amanda' })).toBeVisible()
@@ -128,16 +137,18 @@ test('About links to the community projects and loads the new network logos', as
   await expect(page).toHaveURL(/\/layanan\/website-development$/)
 })
 
-test('Sandi and Riski play distinct profile films on desktop and mobile', async ({ page }) => {
+test('team members play distinct profile films on desktop and mobile', async ({ page }) => {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height })
     const mobile = width < 800
-    for (const slug of ['sandi-sanjaya', 'riski-al-hadian-wijaya']) {
+    for (const slug of ['sandi-sanjaya', 'riski-al-hadian-wijaya', 'muhammad-faiz-satrio-adhi', 'difa-alfaruq']) {
       await page.goto(`/tentang-kami/${slug}`)
       const video = page.locator('main video')
       await expect(video).toHaveAttribute('src', new RegExp(`/team/${slug}${mobile ? '-mobile' : ''}\\.mp4`))
       await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).videoWidth)).toBe(mobile ? 900 : 1440)
       await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0)
+      if (slug === 'difa-alfaruq') await expect(page.getByText('Figma', { exact: true })).toBeVisible()
+      if (slug === 'muhammad-faiz-satrio-adhi') await expect(page.getByText('Rust', { exact: true })).toBeVisible()
     }
   }
 })

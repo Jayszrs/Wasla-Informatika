@@ -93,7 +93,6 @@ test('team profiles include LinkedIn portraits independently of WhatsApp availab
     await expect(page.getByRole('main').getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', `https://www.linkedin.com/in/${profile}/`)
     await expect(page.getByRole('main').locator('a[href^="https://wa.me/"]')).toHaveCount(0)
   }
-  expect((await page.goto('/tentang-kami/difa-alfaruq'))?.status()).toBe(404)
 })
 
 test('phone film is portrait, tablet film is landscape, and the intro dismisses from any viewing area', async ({ page }) => {

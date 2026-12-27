@@ -24,6 +24,7 @@ const teamFilms = new Set([
   'ahmad-suroso', 'subandri', 'bayu-saputra', 'jaelani-surya-saputra',
   'al-hafiz-taufikur-rohman', 'muhammad-lakchamana', 'adelya-amanda', 'marhakim',
   'sandi-sanjaya', 'riski-al-hadian-wijaya',
+  'muhammad-faiz-satrio-adhi', 'difa-alfaruq',
 ])
 
 export function teamFilm(member: Team) {
@@ -32,6 +33,7 @@ export function teamFilm(member: Team) {
 }
 
 type ProfileDetails = Pick<Team, 'experience' | 'projects' | 'stack' | 'tools'> & {
+  cardLabels?: string[]
   focus?: string[]
   roleToolkit?: { title: string; items: NonNullable<Team['tools']> }[]
   sources?: { label: string; href: string }[]
@@ -54,6 +56,17 @@ const mahameru = () => project('Mahameru Baja Indonesia', 'mahameru-baja-indones
 const profiles: Record<string, ProfileDetails> = {
   'sandi-sanjaya': networkEngineerProfile,
   'riski-al-hadian-wijaya': networkEngineerProfile,
+  'muhammad-faiz-satrio-adhi': {
+    focus: ['Pengembangan lintas bahasa', 'Frontend dan backend', 'API dan basis data'],
+    stack: stack('JavaScript', 'TypeScript', 'Python', 'PHP', 'Java', 'C#', 'Go', 'C', 'C++', 'Ruby', 'Rust', 'SQL', 'HTML', 'CSS', 'React', 'Next.js', 'Node.js', 'Laravel', 'PostgreSQL', 'MySQL'),
+    tools: stack('Git', 'GitHub', 'Docker', 'Postman', 'VS Code'),
+  },
+  'difa-alfaruq': {
+    cardLabels: ['Figma', 'FigJam', 'Penpot', 'React'],
+    focus: ['Riset pengguna', 'Alur pengguna dan prototipe', 'Sistem desain', 'Aksesibilitas antarmuka'],
+    tools: stack('Figma', 'FigJam', 'Penpot', 'Framer', 'Adobe Illustrator', 'Adobe Photoshop', 'Storybook'),
+    stack: stack('HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Tailwind CSS'),
+  },
   subandri: {
     experience: subandriExperience.map(([title, detail]) => ({ title, detail })),
     projects: [
@@ -120,6 +133,7 @@ export function teamDetails(member: Team): ProfileDetails {
     projects: member.projects ?? defaults.projects,
     stack: member.stack ?? defaults.stack,
     tools: member.tools ?? defaults.tools,
+    cardLabels: defaults.cardLabels,
     focus: defaults.focus,
     roleToolkit: defaults.roleToolkit,
     sources: defaults.sources,

@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import dotenv from 'dotenv'
-import { seedTeamMember } from './lib/seed-team-member'
+import { seedTeamMember, teamAdditions } from './lib/seed-team-member'
 
 const production = process.argv.includes('--production')
+const member = process.argv.includes('--difa') ? teamAdditions.difa : teamAdditions.faiz
 if (production) {
   const env = dotenv.parse(await readFile('.local/vercel.production.env'))
   const connection = env.DATABASE_URL_UNPOOLED || env.DATABASE_URL
@@ -15,9 +16,9 @@ const client = await pool.connect()
 try {
   await client.query('BEGIN')
   await client.query('SELECT pg_advisory_xact_lock(771091)')
-  const added = await seedTeamMember(client)
+  const added = await seedTeamMember(client, member)
   await client.query('COMMIT')
-  console.log(added ? 'Published Muhammad Faiz Satrio Adhi.' : 'Team member already exists. Existing edits preserved.')
+  console.log(added ? `Published ${member.name}.` : 'Team member already exists. Existing edits preserved.')
 } catch (error) {
   await client.query('ROLLBACK')
   throw error

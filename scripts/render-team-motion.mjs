@@ -16,6 +16,8 @@ const members = {
   marhakim: ['marhakim.webp', '#cdbb83', 'M-74-58H75V58H-74zM-74-20H75M-74 18H75M19-58V58'],
   'sandi-sanjaya': ['sandi-sanjaya-cutout.webp', '#6fc4c4', 'M0-40V-4M-56 40V16H56V40M0-4V40M-10-59H10V-40H-10ZM-66 40H-46V58H-66ZM-10 40H10V58H-10ZM46 40H66V58H46Z'],
   'riski-al-hadian-wijaya': ['riski-al-hadian-wijaya-cutout.webp', '#9dadf0', 'M-66-50H66V-12H-66ZM-66 2H66V40H-66ZM-49-31H-39M-49 21H-39M5-31H48M5 21H48M-28 54H28', .73],
+  'muhammad-faiz-satrio-adhi': ['muhammad-faiz-satrio-adhi-cutout.webp', '#dfa56d', 'M-55-34-80-10-55 14M55-34 80-10 55 14M15-48l-30 76M-64 48h128', .72],
+  'difa-alfaruq': ['difa-alfaruq-cutout.webp', '#b8a9e7', 'M-74-56H74V56H-74ZM-74-31H74M-53-12h39v46h-39zm56 0h48M3 8h48M3 28h30', .72],
 }
 
 const ffmpeg = process.env.WASLA_FFMPEG || 'ffmpeg'
