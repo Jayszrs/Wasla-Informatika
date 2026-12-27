@@ -268,5 +268,85 @@
     "height": 844,
     "caption": "Beranda Surat Pengantar Digital pada layar ponsel.",
     "capturedAt": "2026-11-15T12:01:57.410Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "desktop",
+    "sourceURL": "https://kiyometa.rf.gd/index.php?i=1",
+    "url": "/images/projects/new/kiyometa-desktop.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda Yamato Welding Industries dalam bahasa Jepang pada desktop.",
+    "capturedAt": "2026-12-27T06:32:29.060Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "profil",
+    "sourceURL": "https://kiyometa.rf.gd/about.php",
+    "url": "/images/projects/new/kiyometa-profil.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman profil Yamato Welding Industries.",
+    "capturedAt": "2026-12-27T06:32:30.734Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "teknologi",
+    "sourceURL": "https://kiyometa.rf.gd/technology.php",
+    "url": "/images/projects/new/kiyometa-teknologi.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman teknologi dan layanan industri.",
+    "capturedAt": "2026-12-27T06:32:31.342Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "produk",
+    "sourceURL": "https://kiyometa.rf.gd/products.php",
+    "url": "/images/projects/new/kiyometa-produk.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Katalog produk dan peralatan industri.",
+    "capturedAt": "2026-12-27T06:32:34.541Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "studi-kasus",
+    "sourceURL": "https://kiyometa.rf.gd/projects.php",
+    "url": "/images/projects/new/kiyometa-studi-kasus.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Daftar studi kasus dan contoh penerapan layanan.",
+    "capturedAt": "2026-12-27T06:32:36.739Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "kontak",
+    "sourceURL": "https://kiyometa.rf.gd/contact.php",
+    "url": "/images/projects/new/kiyometa-kontak.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Halaman kontak dan formulir pertanyaan.",
+    "capturedAt": "2026-12-27T06:32:37.777Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "english",
+    "sourceURL": "https://kiyometa.rf.gd/index.php?lang=en",
+    "url": "/images/projects/new/kiyometa-english.webp",
+    "width": 1440,
+    "height": 1000,
+    "caption": "Beranda website dalam bahasa Inggris.",
+    "capturedAt": "2026-12-27T06:32:38.844Z"
+  },
+  {
+    "project": "kiyometa",
+    "name": "mobile",
+    "sourceURL": "https://kiyometa.rf.gd/index.php?lang=ja",
+    "url": "/images/projects/new/kiyometa-mobile.webp",
+    "width": 390,
+    "height": 844,
+    "caption": "Beranda Yamato Welding Industries pada layar ponsel.",
+    "capturedAt": "2026-12-27T06:32:39.863Z"
   }
 ]

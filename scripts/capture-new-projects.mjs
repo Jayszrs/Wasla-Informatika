@@ -31,6 +31,10 @@ async function capture(project) {
         if (!response?.ok()) throw new Error(`Could not load ${url}: ${response?.status()}`)
       }
       await page.locator('body').waitFor({ state: 'visible' })
+      if (project.slug === 'kiyometa') {
+        // Wait for the site after the hosting provider's browser redirect.
+        await page.locator('main h1').waitFor()
+      }
       if (project.slug === 'surat-pengantar-digital-cimuning') {
         // The hosting provider sets a browser cookie before redirecting to the app.
         await page.getByRole('link', { name: /Surat Pengantar Digital/ }).first().waitFor()

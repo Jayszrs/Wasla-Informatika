@@ -128,5 +128,25 @@
       { "name": "login", "caption": "Halaman masuk Sistem Pembayaran SPP." },
       { "name": "mobile", "mobile": true, "caption": "Tampilan Sistem Pembayaran SPP pada layar ponsel." }
     ]
+  },
+  {
+    "title": "Kiyometa — Yamato Welding Industries",
+    "slug": "kiyometa",
+    "category": "Company Profile",
+    "excerpt": "Website profil industri untuk Yamato Welding Industries dengan pilihan bahasa Jepang dan Inggris, katalog produk, dan studi kasus.",
+    "challenge": "Pengunjung perlu memahami layanan pengelasan dan pengolahan logam, menemukan produk yang relevan, dan melihat contoh penerapannya sebelum menghubungi perusahaan.",
+    "solution": "Navigasi menghubungkan profil perusahaan, teknologi dan layanan, katalog produk dan peralatan, studi kasus, serta halaman kontak. Pemilih bahasa Jepang dan Inggris tersedia di menu utama.",
+    "results": "Galeri memperlihatkan alur penelusuran website, dari pengenalan perusahaan hingga katalog, studi kasus, dan kontak. Beranda didokumentasikan dalam bahasa Jepang dan Inggris, termasuk tampilan pada ponsel.",
+    "externalLink": "https://kiyometa.rf.gd/index.php",
+    "screens": [
+      { "name": "desktop", "caption": "Beranda Yamato Welding Industries dalam bahasa Jepang pada desktop." },
+      { "name": "profil", "path": "/about.php", "caption": "Halaman profil Yamato Welding Industries." },
+      { "name": "teknologi", "path": "/technology.php", "caption": "Halaman teknologi dan layanan industri." },
+      { "name": "produk", "path": "/products.php", "caption": "Katalog produk dan peralatan industri." },
+      { "name": "studi-kasus", "path": "/projects.php", "caption": "Daftar studi kasus dan contoh penerapan layanan." },
+      { "name": "kontak", "path": "/contact.php", "caption": "Halaman kontak dan formulir pertanyaan." },
+      { "name": "english", "path": "/index.php?lang=en", "caption": "Beranda website dalam bahasa Inggris." },
+      { "name": "mobile", "path": "/index.php?lang=ja", "mobile": true, "caption": "Beranda Yamato Welding Industries pada layar ponsel." }
+    ]
   }
 ]
